@@ -4748,37 +4748,84 @@ padding:5px;
             }
           }
 
+          let readyPdfBlob = null;
+
+          function shareFileData(blob) {
+            const pdfFile = new File([blob], fileName, { type: "application/pdf" });
+            return { files: [pdfFile], title: shareTitle, text: shareText };
+          }
+
+          function fallbackDownload(blob, message) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 2500);
+            if (message) alert(message);
+          }
+
           async function sharePdf() {
             const button = document.getElementById("sharePdfBtn");
-            const oldText = button.textContent;
+
+            /* Second tap: PDF already prepared -> share instantly (fresh user gesture) */
+            if (readyPdfBlob) {
+              const blob = readyPdfBlob;
+              const data = shareFileData(blob);
+              readyPdfBlob = null;
+              button.textContent = button.dataset.label || "Share PDF";
+              button.style.background = "";
+              try {
+                await navigator.share(data);
+              } catch (error) {
+                if (error.name !== "AbortError") {
+                  fallbackDownload(blob, "Sharing is not available. PDF downloaded; attach it manually in WhatsApp.");
+                }
+              }
+              return;
+            }
+
+            button.dataset.label = button.dataset.label || button.textContent;
             button.disabled = true;
             button.textContent = "Preparing...";
 
             try {
               const blob = await createPdfBlob();
-              const pdfFile = new File([blob], fileName, { type: "application/pdf" });
-              const shareData = { files: [pdfFile], title: shareTitle, text: shareText };
+              const shareData = shareFileData(blob);
+              let canShare = false;
+              try { canShare = !!(navigator.share && navigator.canShare && navigator.canShare(shareData)); } catch (e) {}
 
-              if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
-                await navigator.share(shareData);
-              } else {
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement("a");
-                link.href = url;
-                link.download = fileName;
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 2500);
-                alert("File sharing is not supported by this browser. PDF downloaded; attach it manually in WhatsApp.");
+              if (!canShare) {
+                button.textContent = button.dataset.label;
+                fallbackDownload(blob, "File sharing is not supported by this browser. PDF downloaded; attach it manually in WhatsApp.");
+                return;
               }
+
+              const ua = navigator.userActivation;
+              if (ua && ua.isActive) {
+                try {
+                  await navigator.share(shareData);
+                  button.textContent = button.dataset.label;
+                  return;
+                } catch (error) {
+                  if (error.name === "AbortError") { button.textContent = button.dataset.label; return; }
+                  if (error.name !== "NotAllowedError") throw error;
+                }
+              }
+
+              /* Tap expired while PDF was being created -> ask for one more tap */
+              readyPdfBlob = blob;
+              button.textContent = "\u2714 PDF ready - Tap to Share";
+              button.style.background = "#128c4a";
             } catch (error) {
+              button.textContent = button.dataset.label;
               if (error.name !== "AbortError") {
                 alert("Unable to share PDF: " + error.message);
               }
             } finally {
               button.disabled = false;
-              button.textContent = oldText;
             }
           }
 

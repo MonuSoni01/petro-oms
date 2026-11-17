@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/css/oms-home.css?v=20261109.9">
+  <link rel="stylesheet" href="/css/oms-home.css?v=20261116.cachefix1">
 </head>
 
 <body>
@@ -24,7 +24,7 @@
     <div class="profile-menu" id="profileMenu" hidden>
       <div class="pm-name" id="profileName">My profile</div>
       <div class="pm-role" id="profileRole"></div><a id="fullDashboardLink" href="sales-dashboard.html">Full dashboard
-        <i class="fa-solid fa-arrow-up-right-from-square"></i></a><button id="logoutBtn"><i
+        <i class="fa-solid fa-arrow-up-right-from-square"></i></a><button id="menuClearCacheBtn" type="button" style="background:#eefaf7;color:#07605c"><i class="fa-solid fa-broom"></i> Clear cache &amp; refresh</button><button id="logoutBtn"><i
           class="fa-solid fa-right-from-bracket"></i> Log out</button>
     </div>
     <main id="appMain">
@@ -232,10 +232,11 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
   <script src="/firebaseconfig.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <script src="/js/petro-pdf.js"></script>
-  <script src="/js/oms-home.js?v=20261109.2"></script>
+  <script src="/js/petro-app-tools.js?v=20261116.cachefix1"></script>
+  <script src="/js/petro-pdf.js?v=20261116.cachefix1"></script>
+  <script src="/js/oms-home.js?v=20261116.cachefix1"></script>
   <script>
-    if ("serviceWorker" in navigator) {
+    if (false && "serviceWorker" in navigator) {
       window.addEventListener("load", async function () {
         try {
           const registration = await navigator.serviceWorker.register(
@@ -269,6 +270,21 @@
     }
   </script>
 
+
+  <script>
+  /* PETRO OMS login navigation fallback: independent of dashboard initialization. */
+  (function () {
+    document.querySelectorAll('#roleChooser [data-login]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        // The primary app handler runs first and changes the role chooser.
+        // If it did not run, use the standalone login page.
+        if (!document.getElementById('roleChooser').hidden) {
+          window.location.assign(button.dataset.login === 'admin' ? '/login.html' : '/sales-login.html');
+        }
+      });
+    });
+  })();
+  </script>
   <script src="/js/subscription-manager.js?v=2026.09.02.3"></script>
 </body>
 

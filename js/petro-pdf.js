@@ -42,12 +42,10 @@
 
   function normalizeOrder(order = {}) {
     const party = order.party || order.partyDetails || {};
-    const rawItems =
-      order.cartItems ||
-      order.items ||
-      order.orderItems ||
-      order.productList ||
-      [];
+    const rawItems = [
+      order.cartItems, order.items, order.orderItems,
+      order.productList, order.cart, order.products, order.lineItems
+    ].find(value => Array.isArray(value) && value.length > 0) || [];
 
     const items = Array.isArray(rawItems)
       ? rawItems.map((item) => {
@@ -565,7 +563,8 @@
   }
 
   async function download(order, options = {}) {
-    const blob = await createBlob(order, options);
+    const { _win, ...pdfOptions } = options || {};
+    const blob = await getBlob(order, pdfOptions);
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -577,22 +576,48 @@
     return filename(order);
   }
 
-  async function share(order, options = {}) {
-    const blob = await createBlob(order, options);
-    const name = filename(order);
-    const file = new File([blob], name, { type: "application/pdf" });
-    const data = {
-      files: [file],
-      title: `PETRO OMS - ${normalizeOrder(order).orderNo}`,
-      text: `Order / Quotation ${normalizeOrder(order).orderNo}`
-    };
+  function cacheKey(order) {
+    try {
+      const o = normalizeOrder(order);
+      let size = 0;
+      try { size = JSON.stringify(order).length; } catch (e) {}
+      return `${o.orderNo}|${size}`;
+    } catch (e) {
+      return "";
+    }
+  }
 
-    if (navigator.share && navigator.canShare && navigator.canShare(data)) {
-      await navigator.share(data);
-      return true;
+  async function getBlob(order, options = {}) {
+    const tools = global.PetroTools;
+    const key = cacheKey(order);
+    const hit = tools && tools.cachedBlob(key);
+    if (hit) return hit;
+    const blob = await createBlob(order, options);
+    if (tools) tools.storeBlob(key, blob);
+    return blob;
+  }
+
+  async function share(order, options = {}) {
+    const { _win, ...pdfOptions } = options || {};
+    const win = _win || global;
+    const blob = await getBlob(order, pdfOptions);
+    const name = filename(order);
+    const o = normalizeOrder(order);
+    const title = `PETRO OMS - ${o.orderNo}`;
+    const text = `Order / Quotation ${o.orderNo}`;
+
+    // Safe path: handles the expired "user gesture" after slow PDF generation
+    if (global.PetroTools && global.PetroTools.sharePdfBlob) {
+      return global.PetroTools.sharePdfBlob(blob, name, { win, title, text });
     }
 
-    await download(order, options);
+    const file = new win.File([blob], name, { type: "application/pdf" });
+    const data = { files: [file], title, text };
+    if (win.navigator.share && win.navigator.canShare && win.navigator.canShare(data)) {
+      await win.navigator.share(data);
+      return true;
+    }
+    await download(order, pdfOptions);
     return false;
   }
 
@@ -651,7 +676,7 @@
       w.opener.PetroPDF.download(order, options).catch((e) => w.alert(e.message));
     });
     doc.getElementById("petroPreviewShare")?.addEventListener("click", () => {
-      w.opener.PetroPDF.share(order, options).catch((e) => w.alert(e.message));
+      w.opener.PetroPDF.share(order, { ...options, _win: w }).catch((e) => { if (e && e.name !== "AbortError") w.alert(e.message); });
     });
 
     if (options.autoPrint) {
