@@ -1571,6 +1571,28 @@
                 const docRef = await addDoc(collection(db, "products"), orderData);
                 console.log("Order submitted successfully:", docRef.id);
 
+                // ACTIVITY LOG – order created (never blocks the order)
+                try {
+                    if (window.PetroActivity) {
+                        await window.PetroActivity.log({
+                            orderId: docRef.id,
+                            orderNo: orderData.partyDetails?.orderNo || orderData.orderNo || "",
+                            source: "products",
+                            action: "created",
+                            message: `${window.PetroActivity.currentUser()} created order ${orderData.partyDetails?.orderNo || ""} (with images) for ${orderData.partyDetails?.name || "-"}`,
+                            details: {
+                                party: orderData.partyDetails?.name || "",
+                                items: `${(orderData.cartItems || orderData.items || []).length} product(s)`,
+                                grandTotal: orderData.grandTotal,
+                                to: "Pending",
+                                via: "Order with images"
+                            }
+                        });
+                    }
+                } catch (logError) {
+                    console.warn("Activity log failed:", logError);
+                }
+
                 localStorage.removeItem("cart");
 
                 alert("✅ Order submitted successfully!");
@@ -2412,6 +2434,9 @@
     <!-- Firebase compat SDK for global subscription/renewal manager -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+    <script src="/js/petro-users.js?v=20261117.team1"></script>
+    <script src="/js/petro-activity.js?v=20261117.team1"></script>
+    <script src="/js/petro-profile.js?v=20261117.team1"></script>
     <!-- Global OMS Subscription & Renewal Manager -->
     <script src="/js/subscription-manager.js?v=2026.09.02.3"></script>
 </body>

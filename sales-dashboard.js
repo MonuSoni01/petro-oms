@@ -45,7 +45,7 @@
       "application/pdf"
     ]),
 
-    SALESMAN_PREFIX: Object.freeze({
+    SALESMAN_PREFIX: Object.freeze(Object.assign({
       "Sariya Murtuza": "SM",
       "Roshan Sharma": "RS",
       "Amit Soni": "AS",
@@ -56,7 +56,7 @@
       "Shubham Meena": "SS",
       "Sumanta Kumar": "SK",
     "Sonia": "SN"
-    })
+    }, window.PetroUsers ? window.PetroUsers.prefixMap() : {}))
   });
 
   const state = {
@@ -1017,17 +1017,31 @@
   async function logActivity({
     orderId = "",
     orderNo = "",
+    source = "",
     action = "",
-    message = ""
+    title = "",
+    message = "",
+    details = {}
   }) {
     try {
+      if (window.PetroActivity) {
+        await window.PetroActivity.log(
+          { orderId, orderNo, source, action, title, message, details, user: getCurrentUserName(), role: localStorage.getItem("user_role") || "sales" },
+          state.db
+        );
+        return;
+      }
       await state.db.collection("order_activities").add({
         orderId,
         orderNo,
+        source,
         action,
+        title,
         message,
+        details,
         user: getCurrentUserName(),
         role: localStorage.getItem("user_role") || "sales",
+        clientTime: new Date().toISOString(),
         timestamp: firebase.firestore.FieldValue.serverTimestamp()
       });
     } catch (error) {
@@ -1470,8 +1484,17 @@
       await logActivity({
         orderId,
         orderNo: order.orderNo || "",
+        source,
         action: "status_changed",
-        message: `${getCurrentUserName()} changed status from "${oldStatus}" to "${newStatus}" for order ${order.orderNo || ""}${reason ? `. Reason: ${reason}` : ""}`
+        title: `Status: ${oldStatus} → ${newStatus}`,
+        message: `${getCurrentUserName()} changed status from "${oldStatus}" to "${newStatus}" for order ${order.orderNo || ""}${reason ? `. Reason: ${reason}` : ""}`,
+        details: {
+          from: oldStatus,
+          to: newStatus,
+          reason: reason || "",
+          party: order.party?.name || "",
+          grandTotal: order.grandTotal
+        }
       });
     } catch (error) {
       fail("Status update failed:", error);
@@ -1534,11 +1557,21 @@
           <div><b>Party:</b> ${escapeHTML(order.party?.name || "-")}</div>
         </div>
 
+        <div class="ubill-pick">
+          <button type="button" class="ubill-pick-btn ubill-pick-camera" id="ubillCameraBtn">
+            <i class="fa fa-camera"></i> Take Photo
+          </button>
+          <button type="button" class="ubill-pick-btn" id="ubillFileBtn">
+            <i class="fa fa-folder-open"></i> Choose File
+          </button>
+        </div>
+        <input type="file" id="modalCamera" accept="image/*" capture="environment" hidden>
+
         <div class="ubill-drop" id="ubillDrop" tabindex="0" role="button" aria-label="Choose bill file">
           <div class="ubill-drop-inner" id="dropPlaceholder">
             <div class="ubill-drop-icon"><i class="fa fa-cloud-upload-alt"></i></div>
-            <div class="ubill-drop-text" id="ubillFileText">Choose File / Drag & Drop</div>
-            <div class="ubill-drop-sub">Supported: JPG, PNG, WEBP, PDF · Maximum 5 MB</div>
+            <div class="ubill-drop-text" id="ubillFileText">Tap to choose file / Drag & Drop</div>
+            <div class="ubill-drop-sub">Photo, JPG, PNG, WEBP or PDF · Big photos are auto-compressed</div>
           </div>
 
           <input type="file" id="modalFile" accept="image/jpeg,image/png,image/webp,.pdf" hidden>
@@ -1564,6 +1597,7 @@
       </div>
     `;
 
+    selectedBillFile = null;
     openModal();
     setupBillDrop();
   }
@@ -1580,13 +1614,97 @@
     }
   }
 
+  let selectedBillFile = null;
+
+  function loadImageFromFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Photo could not be read")); };
+      img.src = url;
+    });
+  }
+
+  function canvasToBlob(canvas, quality) {
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+  }
+
+  /* Camera photos are often 4-12 MB. Resize + compress to a clear, light JPEG. */
+  async function prepareBillFile(file, fromCamera) {
+    if (!file) return file;
+    const isImage = (file.type || "").startsWith("image/") || /\.(heic|heif|jpe?g|png|webp)$/i.test(file.name || "");
+    const needsWork = isImage && (fromCamera || file.size > 1.5 * 1024 * 1024 || !CONFIG.ALLOWED_BILL_TYPES.includes(file.type));
+    if (!needsWork) return file;
+
+    try {
+      const img = await loadImageFromFile(file);
+      const maxSide = 2000;
+      const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      let quality = 0.85;
+      let blob = await canvasToBlob(canvas, quality);
+      while (blob && blob.size > 2.5 * 1024 * 1024 && quality > 0.45) {
+        quality -= 0.1;
+        blob = await canvasToBlob(canvas, quality);
+      }
+      if (!blob) return file;
+
+      const baseName = fromCamera
+        ? `bill_photo_${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, "")}`
+        : (file.name || "bill").replace(/\.[^.]+$/, "");
+      const out = new File([blob], `${baseName}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
+      out.__fromCamera = !!fromCamera;
+      log(`Bill image compressed ${(file.size / 1048576).toFixed(2)} MB -> ${(out.size / 1048576).toFixed(2)} MB`);
+      return out;
+    } catch (error) {
+      warn("Bill image compression failed, using original:", error);
+      return file;
+    }
+  }
+
+  async function handleBillPick(file, fromCamera) {
+    if (!file) return;
+    const text = $("ubillFileText");
+    const placeholder = $("dropPlaceholder");
+    if (placeholder) placeholder.style.display = "";
+    if (text) text.textContent = "Preparing photo...";
+
+    const ready = await prepareBillFile(file, fromCamera);
+    if (fromCamera) ready.__fromCamera = true;
+    selectedBillFile = ready;
+
+    // keep the main input in sync (best effort – some browsers block this)
+    try {
+      const transfer = new DataTransfer();
+      transfer.items.add(ready);
+      const input = $("modalFile");
+      if (input) input.files = transfer.files;
+    } catch (error) {
+      /* selectedBillFile is used instead */
+    }
+
+    showSelectedBillFile(ready);
+  }
+
   function setupBillDrop() {
     const drop = $("ubillDrop");
     const input = $("modalFile");
+    const camera = $("modalCamera");
 
     if (!drop || !input) return;
 
     const selectFile = () => input.click();
+
+    $("ubillFileBtn")?.addEventListener("click", selectFile);
+    $("ubillCameraBtn")?.addEventListener("click", () => camera?.click());
 
     drop.addEventListener("click", selectFile);
     drop.addEventListener("keydown", (event) => {
@@ -1597,7 +1715,12 @@
     });
 
     input.addEventListener("change", () => {
-      if (input.files?.[0]) showSelectedBillFile(input.files[0]);
+      if (input.files?.[0]) handleBillPick(input.files[0], false);
+    });
+
+    camera?.addEventListener("change", () => {
+      if (camera.files?.[0]) handleBillPick(camera.files[0], true);
+      camera.value = "";
     });
 
     drop.addEventListener("dragover", (event) => {
@@ -1615,16 +1738,7 @@
 
       const file = event.dataTransfer?.files?.[0];
       if (!file) return;
-
-      try {
-        const transfer = new DataTransfer();
-        transfer.items.add(file);
-        input.files = transfer.files;
-      } catch (error) {
-        warn("Browser did not allow assigning dropped file:", error);
-      }
-
-      showSelectedBillFile(file);
+      handleBillPick(file, false);
     });
   }
 
@@ -1641,11 +1755,17 @@
       alert(error.message);
       const input = $("modalFile");
       if (input) input.value = "";
+      selectedBillFile = null;
+      const placeholder = $("dropPlaceholder");
+      const text = $("ubillFileText");
+      if (placeholder) placeholder.style.display = "";
+      if (text) text.textContent = "Tap to choose file / Drag & Drop";
       return;
     }
 
-    if (text) text.textContent = file.name;
-    if (placeholder) placeholder.style.display = "none";
+    if (text) text.textContent = `✔ ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB) · tap to change`;
+    if (placeholder) placeholder.style.display = "";
+    $("ubillDrop")?.classList.add("has-file");
 
     if (file.type.startsWith("image/")) {
       if (pdfPreview) pdfPreview.style.display = "none";
@@ -1799,7 +1919,7 @@
       return;
     }
 
-    const file = fileInput?.files?.[0];
+    const file = selectedBillFile || fileInput?.files?.[0];
     const amount = toFiniteNumber(amountInput?.value, 0);
 
     try {
@@ -1859,8 +1979,19 @@
       await logActivity({
         orderId,
         orderNo: order.orderNo || "",
+        source: safeSource(order.source),
         action: "delivered",
-        message: `${getCurrentUserName()} uploaded bill to Google Drive and marked order ${order.orderNo || ""} as Delivered`
+        message: `${getCurrentUserName()} uploaded bill (${file.name}, ₹${amount}) and marked order ${order.orderNo || ""} as Delivered`,
+        details: {
+          from: normalizeStatus(order.status) || "Pending",
+          to: "Delivered",
+          amount,
+          fileName: file.name,
+          fileSize: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
+          via: file.__fromCamera ? "Camera photo" : "File upload",
+          billUrl: driveData.fileUrl,
+          party: order.party?.name || ""
+        }
       });
 
       const modalContent = $("modalContent");
@@ -2054,6 +2185,20 @@
     `;
 
     openModal();
+
+    // Activity log (all old + new log notes for this order)
+    const modalBox = $("modalContent");
+    if (modalBox && window.PetroActivity) {
+      const logBox = document.createElement("div");
+      logBox.id = "salesOrderActivityLog";
+      modalBox.appendChild(logBox);
+      window.PetroActivity.mount(logBox, {
+        orderId: order.id,
+        orderNo: order.orderNo || "",
+        source: safeSource(order.source),
+        db: state.db
+      });
+    }
   }
 
   function editOrder(orderId) {
@@ -2066,6 +2211,7 @@
     void logActivity({
       orderId: order.id,
       orderNo: order.orderNo || "",
+      source: safeSource(order.source),
       action: "edit_order",
       message: `${getCurrentUserName()} opened edit page for order ${order.orderNo || ""}`
     });
@@ -2119,6 +2265,13 @@
 
     const fileName = `${normalizeString(order.orderNo || "Petro-Quotation").replace(/[^a-zA-Z0-9_-]/g, "_")}-PETRO-OMS.pdf`;
     const fileNameJS = JSON.stringify(fileName);
+    const logMetaJS = JSON.stringify({
+      orderId: String(order.id || ""),
+      orderNo: String(order.orderNo || order.partyDetails?.orderNo || ""),
+      source: String(order.source || ""),
+      party: String(order.party?.name || order.partyName || order.partyDetails?.name || ""),
+      grandTotal: Number(order.grandTotal || 0)
+    }).replace(/</g, "\\u003c");
     const shareTitleJS = JSON.stringify(
       `Petro OMS Quotation ${order.orderNo || ""}`
     );
@@ -2224,6 +2377,19 @@ padding:5px;
           const fileName = ${fileNameJS};
           const shareTitle = ${shareTitleJS};
           const shareText = ${shareTextJS};
+          const logMeta = ${logMetaJS};
+          function logPdf(action, verb) {
+            try {
+              const A = window.opener && window.opener.PetroActivity;
+              if (!A) return;
+              A.log({
+                orderId: logMeta.orderId, orderNo: logMeta.orderNo, source: logMeta.source,
+                action: action,
+                message: A.currentUser() + " " + verb + " " + logMeta.orderNo,
+                details: { party: logMeta.party, grandTotal: logMeta.grandTotal }
+              });
+            } catch (e) {}
+          }
 
           async function createPdfBlob() {
 
@@ -2317,6 +2483,7 @@ padding:5px;
               link.click();
               link.remove();
               setTimeout(() => URL.revokeObjectURL(url), 2500);
+              logPdf("pdf_downloaded", "downloaded the PDF of");
             } catch (error) {
               alert("Unable to download PDF: " + error.message);
             } finally {
@@ -2356,6 +2523,7 @@ padding:5px;
               button.style.background = "";
               try {
                 await navigator.share(data);
+                logPdf("pdf_shared", "shared the PDF of");
               } catch (error) {
                 if (error.name !== "AbortError") {
                   fallbackDownload(blob, "Sharing is not available. PDF downloaded; attach it manually in WhatsApp.");
@@ -2384,6 +2552,7 @@ padding:5px;
               if (ua && ua.isActive) {
                 try {
                   await navigator.share(shareData);
+                  logPdf("pdf_shared", "shared the PDF of");
                   button.textContent = button.dataset.label;
                   return;
                 } catch (error) {
@@ -2408,7 +2577,7 @@ padding:5px;
 
           document.getElementById("downloadPdfBtn").addEventListener("click", downloadPdf);
           document.getElementById("sharePdfBtn").addEventListener("click", sharePdf);
-          document.getElementById("printBtn").addEventListener("click", () => window.print());
+          document.getElementById("printBtn").addEventListener("click", () => { logPdf("pdf_printed", "printed"); window.print(); });
         <\/script>
       </body>
       </html>`);
@@ -2420,7 +2589,8 @@ padding:5px;
   /* Events                                                                      */
   /* -------------------------------------------------------------------------- */
 
-  function logoutSalesUser() {
+  async function logoutSalesUser() {
+    try { if (window.PetroActivity) await window.PetroActivity.logout(); } catch (e) {}
     clearLoginSession();
     localStorage.removeItem("admin");
     window.location.replace("index.html");

@@ -2,29 +2,10 @@
 
 const SESSION_DURATION = Number.MAX_SAFE_INTEGER; // Persistent until explicit logout
 
-const SALESMAN_PREFIX = Object.freeze({
-    "Sariya Murtuza": "SM",
-    "Rup Ranjan Bora": "RRB",
-    "Ankit Kalra": "AK",
-    "Amit Soni": "AS",
-    "Vivek Srivastava": "VS",
-    "Prince Gupta": "PG",
-    "Shubham Meena": "SS",
-    "Sumanta Kumar": "SK",
-    "Sonia": "SN"
-});
-
-const SALESMAN_PASSWORDS = Object.freeze({
-    "Sariya Murtuza": "sariya123",
-    "Ankit Kalra": "ankit123",
-    "Amit Soni": "amit123",
-    "Vivek Srivastava": "vivek123",
-    "Rup Ranjan Bora": "rup123",
-    "Prince Gupta": "prince123",
-    "Shubham Meena": "shubham123",
-    "Sumanta Kumar": "sumanta123",
-    "Sonia": "sonia123"
-});
+/* Salesmen now come from the database (Users & Team page) via PetroUsers. */
+function salesmanPrefixMap() {
+    return window.PetroUsers ? window.PetroUsers.prefixMap() : {};
+}
 
 function clearSalesSession() {
     [
@@ -54,9 +35,10 @@ function checkExistingSession() {
 
     if (!role || !name || !loginTime) return;
 
+    const prefixMap = salesmanPrefixMap();
     const validAccount =
         role === "sales" &&
-        Object.prototype.hasOwnProperty.call(SALESMAN_PREFIX, name);
+        Boolean(prefixMap[name] || localStorage.getItem("salesmanPrefix"));
 
     if (!validAccount) {
         clearSalesSession();
@@ -64,8 +46,9 @@ function checkExistingSession() {
     }
 
     // Keep old/new prefix storage keys synchronized for dashboard compatibility.
-    localStorage.setItem("prefix", SALESMAN_PREFIX[name]);
-    localStorage.setItem("salesmanPrefix", SALESMAN_PREFIX[name]);
+    const prefixNow = prefixMap[name] || localStorage.getItem("salesmanPrefix");
+    localStorage.setItem("prefix", prefixNow);
+    localStorage.setItem("salesmanPrefix", prefixNow);
 
     window.top.location.replace("index.html");
 }
@@ -75,10 +58,11 @@ function openPasswordModal() {
     passwordField?.focus();
 }
 
-function verifyPassword() {
+async function verifyPassword() {
     const salesman = document.getElementById("salesman");
     const passwordField = document.getElementById("passwordField");
     const errorMsg = document.getElementById("errorMsg");
+    const loginBtn = document.querySelector(".login-btn");
 
     if (!salesman || !passwordField || !errorMsg) return;
 
@@ -91,21 +75,41 @@ function verifyPassword() {
         return;
     }
 
-    if (!Object.prototype.hasOwnProperty.call(SALESMAN_PASSWORDS, name)) {
-        errorMsg.textContent = "🔒 Your account is not activated yet. Contact Admin Team.";
+    if (!window.PetroUsers) {
+        errorMsg.textContent = "⚠️ Login service did not load. Please refresh the page.";
         errorMsg.style.display = "block";
         return;
     }
 
-    if (password !== SALESMAN_PASSWORDS[name]) {
-        errorMsg.textContent = "❌ Incorrect Password";
+    errorMsg.style.display = "none";
+    const oldBtn = loginBtn ? loginBtn.innerHTML : "";
+    if (loginBtn) {
+        loginBtn.disabled = true;
+        loginBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Checking...';
+    }
+
+    let result;
+    try {
+        result = await window.PetroUsers.verifySalesLogin(name, password);
+    } catch (error) {
+        console.error("Sales login check failed:", error);
+        result = { ok: false, reason: "⚠️ Could not check your login. Please check internet and try again." };
+    } finally {
+        if (loginBtn) {
+            loginBtn.disabled = false;
+            loginBtn.innerHTML = oldBtn;
+        }
+    }
+
+    if (!result.ok) {
+        errorMsg.textContent = result.reason || "❌ Incorrect Password";
         errorMsg.style.display = "block";
         passwordField.focus();
         passwordField.select();
         return;
     }
 
-    const prefix = SALESMAN_PREFIX[name];
+    const prefix = result.prefix;
     if (!prefix) {
         errorMsg.textContent = "⚠️ Salesman prefix is missing. Contact Admin Team.";
         errorMsg.style.display = "block";

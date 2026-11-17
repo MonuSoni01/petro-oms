@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex,nofollow">
+    <title>PETRO OMS | Users &amp; Team</title>
+    <link rel="icon" href="/images/petro-erp.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+    <script src="/firebaseconfig.js"></script>
+
+    <style>
+        :root { --teal: #0c7c7a; --teal-dark: #08605f; --ink: #0b223d; --sub: #66748a; --line: #e4ecef; --bg: #f3f7f9; }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--bg); color: var(--ink); font-family: Poppins, "Segoe UI", Arial, sans-serif; min-height: 100vh; }
+        button, input, select, textarea { font: inherit; }
+        button { cursor: pointer; }
+
+        .topbar { position: sticky; top: 0; z-index: 50; background: linear-gradient(120deg, #0a6668, #11898a); color: #fff; padding: 14px clamp(14px, 3vw, 32px); display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 6px 22px rgba(8, 72, 74, .25); }
+        .tb-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .tb-icon { width: 42px; height: 42px; border-radius: 13px; background: #ffffff22; display: grid; place-items: center; font-size: 19px; flex-shrink: 0; }
+        .tb-title h1 { margin: 0; font-size: clamp(16px, 2.2vw, 21px); font-weight: 800; }
+        .tb-title p { margin: 1px 0 0; font-size: 11.5px; opacity: .85; }
+        .tb-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+        .tb-btn { border: 1px solid #ffffff55; background: #ffffff1a; color: #fff; border-radius: 11px; padding: 9px 14px; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+        .tb-btn.solid { background: #fff; color: var(--teal-dark); border-color: #fff; }
+
+        .wrap { max-width: 1240px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 32px) 70px; }
+
+        .banner { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: linear-gradient(120deg, #fff8e6, #fff2d6); border: 1px solid #f3d79c; color: #7a4d06; border-radius: 18px; padding: 14px 16px; margin-bottom: 14px; }
+        .banner b { display: block; font-size: 14px; }
+        .banner span { font-size: 12.5px; }
+        .btn { border: 0; border-radius: 12px; padding: 10px 16px; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; gap: 8px; }
+        .btn.primary { background: linear-gradient(110deg, #11b69f, #078571); color: #fff; box-shadow: 0 6px 16px rgba(7, 133, 113, .25); }
+        .btn.light { background: #f1f6f8; color: #33475b; }
+        .btn.warn { background: #f59e0b; color: #fff; }
+        .btn:disabled { opacity: .6; cursor: default; }
+
+        .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+        .kpi { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; box-shadow: 0 6px 18px rgba(16, 52, 70, .05); }
+        .kpi i { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font-size: 17px; flex-shrink: 0; }
+        .kpi b { display: block; font-size: 22px; line-height: 1.1; font-weight: 800; }
+        .kpi span { font-size: 11.5px; color: var(--sub); }
+
+        .toolbar { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(16, 52, 70, .05); }
+        .tabs { display: flex; gap: 6px; background: #f1f6f8; padding: 4px; border-radius: 14px; }
+        .tab { border: 0; background: transparent; padding: 9px 14px; border-radius: 11px; font-weight: 700; font-size: 13px; color: #4a5a6c; }
+        .tab.active { background: #fff; color: var(--teal-dark); box-shadow: 0 3px 10px rgba(0, 0, 0, .08); }
+        .tab em { font-style: normal; font-size: 11px; background: #e3eef0; border-radius: 10px; padding: 1px 7px; margin-left: 4px; }
+        .search { position: relative; flex: 1; min-width: 200px; }
+        .search i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #8a99aa; }
+        .input { width: 100%; height: 42px; border: 1px solid #d7e3e7; border-radius: 12px; padding: 0 12px; background: #fbfdfd; color: var(--ink); font-size: 13.5px; outline: none; }
+        .search .input { padding-left: 36px; }
+        .input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px #0c7c7a1f; background: #fff; }
+        select.input { width: auto; min-width: 140px; }
+
+        .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+        .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: 0 6px 18px rgba(16, 52, 70, .05); display: flex; flex-direction: column; gap: 10px; }
+        .card.off { opacity: .72; background: #fbfbfc; }
+        .c-top { display: flex; gap: 12px; align-items: center; }
+        .av { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; font-weight: 800; color: #fff; flex-shrink: 0; }
+        .c-name { min-width: 0; flex: 1; }
+        .c-name b { display: block; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .c-name small { color: var(--sub); font-size: 12px; }
+        .pill { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+        .pill.on { background: #e3f8ee; color: #0f7a4c; }
+        .pill.off { background: #fde8e8; color: #b42318; }
+        .pill.role { background: #eee5ff; color: #6d28d9; }
+        .pill.prefix { background: #e0f5fa; color: #0e7490; letter-spacing: .5px; }
+        .pill.me { background: #fff3d6; color: #a16207; }
+        .c-info { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: #4a5a6c; }
+        .c-info span { display: inline-flex; gap: 6px; align-items: center; }
+        .c-info i { color: #8a99aa; }
+        .c-actions { display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid #eef3f5; padding-top: 10px; }
+        .a { border: 1px solid #dbe6ea; background: #f7fafb; color: #34465b; border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
+        .a:hover { background: #eef5f6; }
+        .a.danger { color: #b42318; border-color: #f4c7c3; background: #fff6f5; }
+        .a.good { color: #0f7a4c; border-color: #bfe8cf; background: #f2fbf5; }
+        .state { text-align: center; color: var(--sub); padding: 50px 12px; font-size: 13px; grid-column: 1 / -1; }
+        .state i { font-size: 30px; display: block; margin-bottom: 10px; color: #a7b5c2; }
+
+        /* modal */
+        .ov { position: fixed; inset: 0; z-index: 1000; background: rgba(9, 25, 52, .5); display: flex; align-items: center; justify-content: center; padding: 14px; }
+        .modal { width: min(560px, 100%); max-height: calc(100dvh - 28px); overflow-y: auto; background: #fff; border-radius: 22px; padding: 22px; box-shadow: 0 25px 70px rgba(0, 0, 0, .3); }
+        .modal h3 { margin: 0 0 4px; font-size: 19px; font-weight: 800; }
+        .modal > p { margin: 0 0 16px; font-size: 12.5px; color: var(--sub); }
+        .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .fld { display: flex; flex-direction: column; gap: 5px; }
+        .fld.full { grid-column: 1 / -1; }
+        .fld label { font-size: 11px; font-weight: 700; color: var(--sub); text-transform: uppercase; letter-spacing: .4px; }
+        .fld label .req { color: #dc2626; }
+        .fld small { font-size: 11px; color: #8a99aa; }
+        .fld textarea.input { height: 96px; padding: 10px 12px; resize: vertical; }
+        .fld .input[readonly] { background: #eef3f5; color: #607080; }
+        .pw { display: flex; gap: 6px; }
+        .pw .input { flex: 1; }
+        .pw button { border: 1px solid #d7e3e7; background: #f7fafb; border-radius: 12px; padding: 0 12px; color: #34465b; font-size: 12px; font-weight: 700; white-space: nowrap; }
+        .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+        .seg button { border: 1px solid #d7e3e7; background: #fbfdfd; border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 13px; color: #34465b; display: inline-flex; gap: 8px; align-items: center; }
+        .seg button.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+        .msg { margin-top: 12px; font-size: 12.5px; border-radius: 10px; padding: 9px 11px; display: none; }
+        .msg.err { display: block; background: #fdecec; color: #a43b42; }
+        .msg.ok { display: block; background: #e6f8ec; color: #137a43; }
+        .msg.info { display: block; background: #eaf4fb; color: #245b84; }
+        .m-actions { display: flex; gap: 10px; margin-top: 18px; }
+        .m-actions .btn { flex: 1; justify-content: center; padding: 12px; }
+        .secret { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 18px; font-weight: 800; letter-spacing: 1px; background: #f1f6f8; border-radius: 12px; padding: 12px; text-align: center; margin-top: 10px; user-select: all; }
+
+        .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #0b223d; color: #fff; padding: 11px 18px; border-radius: 30px; font-size: 13px; font-weight: 700; z-index: 2000; box-shadow: 0 8px 25px rgba(0, 0, 0, .25); }
+
+        @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 640px) {
+            .tb-btn span, .tb-title p { display: none; }
+            .grid2 { grid-template-columns: 1fr; }
+            .cards { grid-template-columns: 1fr; }
+            .toolbar .btn.primary { width: 100%; justify-content: center; }
+            .kpi { padding: 11px; }
+            .kpi b { font-size: 18px; }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="tb-title">
+            <div class="tb-icon"><i class="fa-solid fa-user-gear"></i></div>
+            <div>
+                <h1>Users &amp; Team</h1>
+                <p>Add, edit and control salesmen, managers and admins</p>
+            </div>
+        </div>
+        <div class="tb-actions">
+            <div data-petro-profile-chip></div>
+            <a class="tb-btn" href="/activity.html"><i class="fa-solid fa-clock-rotate-left"></i><span>Activity</span></a>
+            <button class="tb-btn solid" type="button" onclick="history.length > 1 ? history.back() : location.href='/admin-dashboard.html'"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>
+        </div>
+    </header>
+
+    <main class="wrap" id="app">
+        <div class="state"><i class="fa-solid fa-spinner fa-spin"></i>Loading team…</div>
+    </main>
+
+    <script src="/js/petro-activity.js?v=20261117.team1"></script>
+    <script src="/js/petro-users.js?v=20261117.team1"></script>
+    <script src="/js/petro-profile.js?v=20261117.team1"></script>
+    <script>
+    (function () {
+        "use strict";
+        const U = window.PetroUsers;
+        const A = window.PetroActivity;
+        const $ = (id) => document.getElementById(id);
+        const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const ADMIN_ROLES = { super_admin: "Super Admin", admin: "Admin", manager: "Manager" };
+
+        let db;
+        let sales = [];        // salesmen docs (managed ones have prefix)
+        let rawSales = [];     // all docs in salesmen collection
+        let admins = [];
+        let tab = "sales";
+        let q = "";
+        let statusFilter = "";
+
+        const me = {
+            role: U.myRole(),
+            email: (localStorage.getItem("adminEmail") || "").toLowerCase(),
+            name: localStorage.getItem("adminName") || ""
+        };
+
+        function toast(t) {
+            const d = document.createElement("div"); d.className = "toast"; d.textContent = t;
+            document.body.appendChild(d); setTimeout(() => d.remove(), 2800);
+        }
+        function initials(n) { return String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase(); }
+        function colorFor(n) { let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) % 360; return "hsl(" + h + ",55%,42%)"; }
+        function genPassword() {
+            const chars = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+            const a = new Uint8Array(8); crypto.getRandomValues(a);
+            return Array.from(a, (b) => chars[b % chars.length]).join("");
+        }
+        function normRole(r) { r = String(r || "").trim().toLowerCase().replace(/[\s-]+/g, "_"); return r === "superadmin" ? "super_admin" : r; }
+        function log(action, message, details) {
+            if (!A) return;
+            A.log({ action, message: (A.currentUser() + " " + message), details }, db);
+        }
+        const serverTs = () => firebase.firestore.FieldValue.serverTimestamp();
+
+        /* ---------------- access ---------------- */
+        if (!U.canManageSales()) {
+            $("app").innerHTML = '<div class="state"><i class="fa-solid fa-lock"></i>Only admins and managers can manage users.<br><br><a class="btn primary" href="/index.html" style="text-decoration:none">Go to Home</a></div>';
+            return;
+        }
+
+        /* ---------------- data ---------------- */
+        async function load() {
+            db = U.getDb();
+            const [sSnap, aSnap] = await Promise.all([
+                db.collection(U.SALES_COL).get(),
+                U.canManageAdmins() || me.role === "manager" ? db.collection(U.ADMIN_COL).get() : Promise.resolve({ forEach() {} })
+            ]);
+            rawSales = [];
+            sSnap.forEach((d) => rawSales.push({ id: d.id, ...d.data() }));
+            sales = rawSales.map((d) => ({ ...U.normalizeSalesman(d.id, d), raw: d }));
+            admins = [];
+            aSnap.forEach((d) => {
+                const x = d.data() || {};
+                if (!x.email) return;
+                admins.push({
+                    id: d.id, name: x.name || x.fullName || x.displayName || x.email, email: String(x.email).toLowerCase(),
+                    role: normRole(x.role) || "admin", status: String(x.status || "active").toLowerCase() === "active" ? "active" : "disabled",
+                    hasPassword: !!(x.passwordHash || x.password)
+                });
+            });
+            sales.sort((a, b) => a.name.localeCompare(b.name));
+            admins.sort((a, b) => a.name.localeCompare(b.name));
+            await U.loadSalesmen(true).catch(() => {});
+            render();
+        }
+
+        const managed = () => sales.some((s) => s.prefix);
+
+        /* ---------------- render ---------------- */
+        function render() {
+            const showAdmins = U.canManageAdmins() || me.role === "manager";
+            const managedSales = sales.filter((s) => s.prefix);
+            const others = sales.filter((s) => !s.prefix);
+            const activeS = managedSales.filter((s) => s.status === "active").length;
+            const nAdmins = admins.filter((a) => a.role !== "manager").length;
+            const nManagers = admins.filter((a) => a.role === "manager").length;
+
+            let banner = "";
+            if (!managed()) {
+                banner = '<div class="banner"><div><b><i class="fa-solid fa-circle-info"></i> Your salesmen are still fixed inside the app code</b>' +
+                    "<span>Import them once (same names, prefixes, passwords and distributors). After that you manage everyone from this page.</span></div>" +
+                    '<button class="btn warn" id="importBtn" type="button"><i class="fa-solid fa-file-import"></i> Import ' + U.BUILT_IN.length + " salesmen</button></div>";
+            }
+
+            const list = tab === "sales" ? managedSales : admins;
+            const filtered = list.filter((u) => {
+                if (statusFilter && u.status !== statusFilter) return false;
+                if (!q) return true;
+                return [u.name, u.prefix, u.email, u.mobile, u.role, (u.distributors || []).join(" ")].join(" ").toLowerCase().includes(q);
+            });
+
+            $("app").innerHTML = banner +
+                '<section class="kpis">' +
+                kpi("fa-user-tie", "#e3f8ee", "#0f9a5d", activeS, "Active salesmen") +
+                kpi("fa-user-slash", "#fde8e8", "#b42318", managedSales.length - activeS, "Disabled salesmen") +
+                kpi("fa-user-shield", "#eee5ff", "#7833e9", nAdmins, "Admins") +
+                kpi("fa-user-gear", "#e5f0ff", "#276ddd", nManagers, "Managers") +
+                "</section>" +
+                '<section class="toolbar">' +
+                '<div class="tabs"><button class="tab' + (tab === "sales" ? " active" : "") + '" data-tab="sales" type="button"><i class="fa-solid fa-user-tie"></i> Salesmen <em>' + managedSales.length + "</em></button>" +
+                (showAdmins ? '<button class="tab' + (tab === "admins" ? " active" : "") + '" data-tab="admins" type="button"><i class="fa-solid fa-user-shield"></i> Admins &amp; Managers <em>' + admins.length + "</em></button>" : "") + "</div>" +
+                '<div class="search"><i class="fa-solid fa-magnifying-glass"></i><input class="input" id="q" type="search" placeholder="Search name, prefix, email, mobile…" value="' + esc(q) + '"></div>' +
+                '<select class="input" id="st"><option value="">All status</option><option value="active"' + (statusFilter === "active" ? " selected" : "") + '>Active</option><option value="disabled"' + (statusFilter === "disabled" ? " selected" : "") + ">Disabled</option></select>" +
+                '<button class="btn primary" id="addBtn" type="button"><i class="fa-solid fa-user-plus"></i> Add ' + (tab === "sales" ? "salesman" : "admin / manager") + "</button>" +
+                "</section>" +
+                '<section class="cards">' +
+                (filtered.length ? filtered.map(tab === "sales" ? salesCard : adminCard).join("") :
+                    '<div class="state"><i class="fa-regular fa-folder-open"></i>' + (tab === "sales" && !managed() ? "Import your salesmen to start managing them here." : "No users found.") + "</div>") +
+                "</section>" +
+                (tab === "sales" && others.length && managed() ? '<p style="font-size:11.5px;color:#8a99aa;margin-top:14px">' + others.length + " older reminder-only record(s) without a prefix are hidden (managed on the Automation page).</p>" : "");
+
+            bind();
+            if (window.PetroProfile) PetroProfile.mount();
+        }
+
+        function kpi(icon, bg, fg, n, label) {
+            return '<div class="kpi"><i class="fa-solid ' + icon + '" style="background:' + bg + ";color:" + fg + '"></i><div><b>' + n + "</b><span>" + label + "</span></div></div>";
+        }
+
+        function salesCard(s) {
+            const on = s.status === "active";
+            return '<article class="card' + (on ? "" : " off") + '">' +
+                '<div class="c-top"><div class="av" style="background:' + colorFor(s.name) + '">' + esc(initials(s.name)) + "</div>" +
+                '<div class="c-name"><b>' + esc(s.name) + '</b><small>Salesman</small></div>' +
+                '<span class="pill prefix">' + esc(s.prefix) + '</span><span class="pill ' + (on ? "on" : "off") + '">' + (on ? "Active" : "Disabled") + "</span></div>" +
+                '<div class="c-info">' +
+                (s.mobile ? '<span><i class="fa-solid fa-phone"></i>' + esc(s.mobile) + "</span>" : "") +
+                (s.email ? '<span><i class="fa-regular fa-envelope"></i>' + esc(s.email) + "</span>" : "") +
+                '<span><i class="fa-solid fa-store"></i>' + (s.distributors.length ? s.distributors.length + " distributor(s)" : "No distributors") + "</span>" +
+                '<span><i class="fa-solid fa-key"></i>' + (s.hasPassword ? "Password set" : "Old password") + "</span>" +
+                '<span><i class="fa-solid fa-hashtag"></i>Orders: ' + esc(s.prefix) + "-…</span>" +
+                "</div>" +
+                '<div class="c-actions">' +
+                '<button class="a" data-act="edit-s" data-id="' + s.id + '" type="button"><i class="fa-solid fa-pen"></i> Edit</button>' +
+                '<button class="a" data-act="pw-s" data-id="' + s.id + '" type="button"><i class="fa-solid fa-key"></i> Reset password</button>' +
+                (on ? '<button class="a danger" data-act="toggle-s" data-id="' + s.id + '" type="button"><i class="fa-solid fa-user-slash"></i> Disable</button>'
+                    : '<button class="a good" data-act="toggle-s" data-id="' + s.id + '" type="button"><i class="fa-solid fa-user-check"></i> Enable</button>') +
+                '<button class="a" data-act="logs" data-name="' + esc(s.name) + '" type="button"><i class="fa-solid fa-clock-rotate-left"></i> Logs</button>' +
+                (U.canManageAdmins() ? '<button class="a danger" data-act="del-s" data-id="' + s.id + '" type="button" title="Delete"><i class="fa-solid fa-trash-can"></i></button>' : "") +
+                "</div></article>";
+        }
+
+        function adminCard(a) {
+            const on = a.status === "active";
+            const isMe = a.email === me.email;
+            const canEdit = U.canManageAdmins() && (me.role === "super_admin" || a.role !== "super_admin" || isMe);
+            return '<article class="card' + (on ? "" : " off") + '">' +
+                '<div class="c-top"><div class="av" style="background:' + colorFor(a.name) + '">' + esc(initials(a.name)) + "</div>" +
+                '<div class="c-name"><b>' + esc(a.name) + "</b><small>" + esc(a.email) + "</small></div>" +
+                (isMe ? '<span class="pill me">You</span>' : "") +
+                '<span class="pill role">' + esc(ADMIN_ROLES[a.role] || a.role) + '</span><span class="pill ' + (on ? "on" : "off") + '">' + (on ? "Active" : "Disabled") + "</span></div>" +
+                '<div class="c-info"><span><i class="fa-solid fa-shield-halved"></i>' + (a.role === "manager" ? "Can manage orders & salesmen" : "Full access") + "</span></div>" +
+                (canEdit ? '<div class="c-actions">' +
+                    '<button class="a" data-act="edit-a" data-id="' + a.id + '" type="button"><i class="fa-solid fa-pen"></i> Edit</button>' +
+                    '<button class="a" data-act="pw-a" data-id="' + a.id + '" type="button"><i class="fa-solid fa-key"></i> Reset password</button>' +
+                    (!isMe ? (on ? '<button class="a danger" data-act="toggle-a" data-id="' + a.id + '" type="button"><i class="fa-solid fa-user-slash"></i> Disable</button>'
+                        : '<button class="a good" data-act="toggle-a" data-id="' + a.id + '" type="button"><i class="fa-solid fa-user-check"></i> Enable</button>') +
+                        '<button class="a danger" data-act="del-a" data-id="' + a.id + '" type="button" title="Delete"><i class="fa-solid fa-trash-can"></i></button>' : "") +
+                    '<button class="a" data-act="logs" data-name="' + esc(a.name) + '" type="button"><i class="fa-solid fa-clock-rotate-left"></i> Logs</button>' +
+                    "</div>" : "") +
+                "</article>";
+        }
+
+        function bind() {
+            document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => { tab = b.dataset.tab; render(); });
+            const qi = $("q");
+            qi.oninput = () => { q = qi.value.trim().toLowerCase(); const pos = qi.selectionStart; render(); const n = $("q"); n.focus(); n.setSelectionRange(pos, pos); };
+            $("st").onchange = (e) => { statusFilter = e.target.value; render(); };
+            $("addBtn").onclick = () => tab === "sales" ? salesForm(null) : adminForm(null);
+            const imp = $("importBtn"); if (imp) imp.onclick = importBuiltIn;
+            document.querySelectorAll("[data-act]").forEach((b) => b.onclick = () => action(b.dataset.act, b.dataset.id, b.dataset.name));
+        }
+
+        /* ---------------- modal helper ---------------- */
+        function modal(html) {
+            const ov = document.createElement("div");
+            ov.className = "ov";
+            ov.innerHTML = '<div class="modal" role="dialog" aria-modal="true">' + html + "</div>";
+            ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest("[data-close]")) ov.remove(); });
+            document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { ov.remove(); document.removeEventListener("keydown", k); } });
+            document.body.appendChild(ov);
+            const msg = ov.querySelector(".msg");
+            return {
+                el: ov,
+                close: () => ov.remove(),
+                show: (type, text) => { if (msg) { msg.className = "msg " + type; msg.textContent = text; } }
+            };
+        }
+        function pwField(id, required) {
+            return '<div class="fld full"><label>Password ' + (required ? '<span class="req">*</span>' : "") + "</label>" +
+                '<div class="pw"><input class="input" id="' + id + '" type="text" autocomplete="new-password" minlength="6" placeholder="' + (required ? "Minimum 6 characters" : "Leave empty to keep current password") + '">' +
+                '<button type="button" data-gen="' + id + '"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate</button></div>' +
+                "<small>Share this password with the user. It is stored encrypted (hashed).</small></div>";
+        }
+        function bindGen(m) {
+            m.el.querySelectorAll("[data-gen]").forEach((b) => b.onclick = () => { m.el.querySelector("#" + b.dataset.gen).value = genPassword(); });
+        }
+
+        /* ---------------- salesman form ---------------- */
+        function suggestPrefix(name) {
+            const used = new Set(sales.map((s) => s.prefix).concat(Object.values(U.prefixMap())));
+            const parts = name.trim().toUpperCase().replace(/[^A-Z ]/g, "").split(/\s+/).filter(Boolean);
+            const cands = [];
+            if (parts.length) {
+                cands.push(parts.map((p) => p[0]).join("").slice(0, 4));
+                cands.push((parts[0][0] + (parts[0][1] || "X")));
+                cands.push(parts[0].slice(0, 3));
+                if (parts[1]) cands.push(parts[0][0] + parts[1].slice(0, 2));
+            }
+            for (const c of cands) if (c && !used.has(c)) return c;
+            for (let i = 2; i < 99; i++) { const c = (cands[0] || "S") + i; if (!used.has(c)) return c.slice(0, 5); }
+            return "";
+        }
+
+        function salesForm(s) {
+            const isNew = !s;
+            const m = modal(
+                "<h3>" + (isNew ? "Add salesman" : "Edit " + esc(s.name)) + "</h3>" +
+                "<p>" + (isNew ? "The prefix is used in order numbers (e.g. <b>RRB-26-1711-1530</b>) and cannot be changed later." : "Prefix <b>" + esc(s.prefix) + "</b> is fixed because old orders use it.") + "</p>" +
+                '<div class="grid2">' +
+                '<div class="fld"><label>Full name <span class="req">*</span></label><input class="input" id="fName" maxlength="40" value="' + esc(s ? s.name : "") + '"></div>' +
+                '<div class="fld"><label>Order prefix <span class="req">*</span></label><input class="input" id="fPrefix" maxlength="5" style="text-transform:uppercase" value="' + esc(s ? s.prefix : "") + '"' + (isNew ? "" : " readonly") + "><small>2–5 capital letters, unique</small></div>" +
+                '<div class="fld"><label>Mobile</label><input class="input" id="fMobile" inputmode="numeric" maxlength="10" value="' + esc(s ? s.mobile : "") + '"></div>' +
+                '<div class="fld"><label>Email</label><input class="input" id="fEmail" type="email" value="' + esc(s ? s.email : "") + '"><small>Used for reminder emails</small></div>' +
+                '<div class="fld full"><label>Distributors (one per line)</label><textarea class="input" id="fDist" placeholder="Vardhman Traders&#10;Hind Enterprises">' + esc(s ? s.distributors.join("\n") : "") + "</textarea><small>Shown in the Distributor list when this salesman creates a Secondary order</small></div>" +
+                (isNew ? pwField("fPw", true) : "") +
+                '<div class="fld full"><label>Status</label><div class="seg" id="fStatus"><button type="button" data-v="active" class="' + (!s || s.status === "active" ? "active" : "") + '"><i class="fa-solid fa-user-check"></i> Active</button><button type="button" data-v="disabled" class="' + (s && s.status !== "active" ? "active" : "") + '"><i class="fa-solid fa-user-slash"></i> Disabled</button></div></div>' +
+                "</div>" +
+                '<div class="msg"></div>' +
+                '<div class="m-actions"><button class="btn light" data-close type="button">Cancel</button><button class="btn primary" id="fSave" type="button"><i class="fa-solid fa-check"></i> ' + (isNew ? "Add salesman" : "Save changes") + "</button></div>"
+            );
+            bindGen(m);
+            const segBtns = m.el.querySelectorAll("#fStatus button");
+            segBtns.forEach((b) => b.onclick = () => { segBtns.forEach((x) => x.classList.remove("active")); b.classList.add("active"); });
+            const nameEl = m.el.querySelector("#fName"), prefEl = m.el.querySelector("#fPrefix");
+            if (isNew) {
+                let touched = false;
+                prefEl.oninput = () => { touched = true; prefEl.value = prefEl.value.toUpperCase().replace(/[^A-Z]/g, ""); };
+                nameEl.oninput = () => { if (!touched) prefEl.value = suggestPrefix(nameEl.value); };
+            }
+            nameEl.focus();
+
+            m.el.querySelector("#fSave").onclick = async () => {
+                const btn = m.el.querySelector("#fSave");
+                const name = nameEl.value.replace(/\s+/g, " ").trim();
+                const prefix = prefEl.value.trim().toUpperCase();
+                const mobile = m.el.querySelector("#fMobile").value.trim();
+                const email = m.el.querySelector("#fEmail").value.trim().toLowerCase();
+                const distributors = m.el.querySelector("#fDist").value.split(/\n+/).map((x) => x.trim()).filter(Boolean);
+                const status = m.el.querySelector("#fStatus .active").dataset.v;
+                const pw = isNew ? m.el.querySelector("#fPw").value : "";
+
+                if (name.length < 2) return m.show("err", "Enter the salesman's full name.");
+                if (sales.some((x) => x.prefix && x.nameLower === U.lower(name) && (!s || x.id !== s.id))) return m.show("err", "A salesman with this name already exists.");
+                if (isNew) {
+                    if (!/^[A-Z]{2,5}$/.test(prefix)) return m.show("err", "Prefix must be 2 to 5 capital letters.");
+                    const taken = sales.some((x) => x.prefix === prefix) || Object.entries(U.prefixMap()).some(([n, p]) => p === prefix && U.lower(n) !== U.lower(name));
+                    if (taken) return m.show("err", "Prefix " + prefix + " is already used. Choose another.");
+                    if (pw.length < 6) return m.show("err", "Password must be at least 6 characters.");
+                }
+                if (mobile && !/^\d{10}$/.test(mobile)) return m.show("err", "Mobile must be 10 digits.");
+                if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return m.show("err", "Enter a valid email.");
+
+                btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving…';
+                try {
+                    const data = {
+                        name, nameLower: U.lower(name), mobile, email, distributors, status, active: status === "active",
+                        role: "sales", updatedAt: serverTs(), updatedBy: me.name
+                    };
+                    if (isNew) {
+                        Object.assign(data, U.hashPassword(pw), { prefix, reminderEnabled: !!email, createdAt: serverTs(), createdBy: me.name });
+                        await db.collection(U.SALES_COL).add(data);
+                        log("user_added", "added salesman " + name + " (" + prefix + ")", { name, role: "Salesman", prefix, via: status });
+                        m.close();
+                        showSecret("Salesman added", name, pw, "Login: choose <b>" + esc(name) + "</b> on the Salesman login screen.");
+                    } else {
+                        await db.collection(U.SALES_COL).doc(s.id).update(data);
+                        const changes = [];
+                        if (s.name !== name) changes.push({ field: "Name", from: s.name, to: name });
+                        if (s.mobile !== mobile) changes.push({ field: "Mobile", from: s.mobile || "—", to: mobile || "—" });
+                        if (s.email !== email) changes.push({ field: "Email", from: s.email || "—", to: email || "—" });
+                        if (s.status !== status) changes.push({ field: "Status", from: s.status, to: status });
+                        if (s.distributors.join("|") !== distributors.join("|")) changes.push({ field: "Distributors", from: s.distributors.length, to: distributors.length });
+                        log("user_updated", "updated salesman " + name, { name, role: "Salesman", prefix: s.prefix, changes });
+                        m.close(); toast("✅ " + name + " updated");
+                    }
+                    await load();
+                } catch (err) {
+                    console.error(err);
+                    m.show("err", "Could not save: " + (err.message || err));
+                    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check"></i> Try again';
+                }
+            };
+        }
+
+        /* ---------------- admin / manager form ---------------- */
+        function adminForm(a) {
+            if (!U.canManageAdmins()) { toast("Only admins can add or edit admins/managers"); return; }
+            const isNew = !a;
+            const isMe = a && a.email === me.email;
+            const roles = me.role === "super_admin" ? ["manager", "admin", "super_admin"] : ["manager", "admin"];
+            const cur = a ? a.role : "manager";
+            const m = modal(
+                "<h3>" + (isNew ? "Add admin / manager" : "Edit " + esc(a.name)) + "</h3>" +
+                "<p><b>Manager</b>: orders, reports and salesmen. <b>Admin</b>: everything, including admins and managers.</p>" +
+                '<div class="grid2">' +
+                '<div class="fld"><label>Full name <span class="req">*</span></label><input class="input" id="gName" maxlength="40" value="' + esc(a ? a.name : "") + '"></div>' +
+                '<div class="fld"><label>Login email <span class="req">*</span></label><input class="input" id="gEmail" type="email" value="' + esc(a ? a.email : "") + '"' + (isNew ? "" : " readonly") + "></div>" +
+                '<div class="fld full"><label>Role</label><div class="seg" id="gRole">' + roles.map((r) => '<button type="button" data-v="' + r + '" class="' + (r === cur ? "active" : "") + '"' + (isMe ? " disabled" : "") + ">" + ADMIN_ROLES[r] + "</button>").join("") + "</div>" + (isMe ? "<small>You cannot change your own role.</small>" : "") + "</div>" +
+                (isNew ? pwField("gPw", true) : "") +
+                "</div>" +
+                '<div class="msg"></div>' +
+                '<div class="m-actions"><button class="btn light" data-close type="button">Cancel</button><button class="btn primary" id="gSave" type="button"><i class="fa-solid fa-check"></i> ' + (isNew ? "Add user" : "Save changes") + "</button></div>"
+            );
+            bindGen(m);
+            const rb = m.el.querySelectorAll("#gRole button");
+            rb.forEach((b) => b.onclick = () => { rb.forEach((x) => x.classList.remove("active")); b.classList.add("active"); });
+            m.el.querySelector("#gName").focus();
+
+            m.el.querySelector("#gSave").onclick = async () => {
+                const btn = m.el.querySelector("#gSave");
+                const name = m.el.querySelector("#gName").value.replace(/\s+/g, " ").trim();
+                const email = m.el.querySelector("#gEmail").value.trim().toLowerCase();
+                const role = m.el.querySelector("#gRole .active").dataset.v;
+                const pw = isNew ? m.el.querySelector("#gPw").value : "";
+                if (name.length < 2) return m.show("err", "Enter the full name.");
+                if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return m.show("err", "Enter a valid email.");
+                if (isNew && admins.some((x) => x.email === email)) return m.show("err", "This email already has an account.");
+                if (isNew && pw.length < 6) return m.show("err", "Password must be at least 6 characters.");
+
+                btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving…';
+                try {
+                    if (isNew) {
+                        await db.collection(U.ADMIN_COL).add(Object.assign({
+                            name, email, role, status: "active", createdAt: serverTs(), createdBy: me.name
+                        }, U.hashPassword(pw)));
+                        log("user_added", "added " + ADMIN_ROLES[role] + " " + name, { name, role: ADMIN_ROLES[role], email });
+                        m.close();
+                        showSecret(ADMIN_ROLES[role] + " added", name, pw, "Login: <b>Admin login</b> with email <b>" + esc(email) + "</b>.");
+                    } else {
+                        const upd = { name, displayName: name, updatedAt: serverTs(), updatedBy: me.name };
+                        if (!isMe) upd.role = role;
+                        await db.collection(U.ADMIN_COL).doc(a.id).update(upd);
+                        const changes = [];
+                        if (a.name !== name) changes.push({ field: "Name", from: a.name, to: name });
+                        if (!isMe && a.role !== role) changes.push({ field: "Role", from: ADMIN_ROLES[a.role] || a.role, to: ADMIN_ROLES[role] });
+                        log("user_updated", "updated " + (ADMIN_ROLES[role] || "user") + " " + name, { name, email, changes });
+                        if (isMe && a.name !== name) { localStorage.setItem("adminName", name); localStorage.setItem("loggedAdmin", name); localStorage.setItem("user_name", name); }
+                        m.close(); toast("✅ " + name + " updated");
+                    }
+                    await load();
+                } catch (err) {
+                    console.error(err);
+                    m.show("err", "Could not save: " + (err.message || err));
+                    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check"></i> Try again';
+                }
+            };
+        }
+
+        function showSecret(title, name, pw, how) {
+            const m = modal("<h3>✅ " + esc(title) + "</h3><p>" + esc(name) + " can log in now. Copy this password and share it privately – it will not be shown again.</p>" +
+                '<div class="secret" id="sec">' + esc(pw) + "</div><p style=\"margin-top:10px\">" + how + "</p>" +
+                '<div class="m-actions"><button class="btn light" id="cp" type="button"><i class="fa-regular fa-copy"></i> Copy</button><button class="btn primary" data-close type="button">Done</button></div>');
+            m.el.querySelector("#cp").onclick = () => { navigator.clipboard?.writeText(pw).then(() => toast("Password copied")).catch(() => {}); };
+        }
+
+        /* ---------------- actions ---------------- */
+        async function action(act, id, name) {
+            if (act === "logs") { location.href = "/activity.html?user=" + encodeURIComponent(name); return; }
+            const s = sales.find((x) => x.id === id);
+            const a = admins.find((x) => x.id === id);
+
+            if (act === "edit-s") return salesForm(s);
+            if (act === "edit-a") return adminForm(a);
+
+            if (act === "pw-s" || act === "pw-a") {
+                const u = s || a;
+                const m = modal("<h3>Reset password</h3><p>Set a new password for <b>" + esc(u.name) + "</b>.</p><div class=\"grid2\">" + pwField("rPw", true) + "</div><div class=\"msg\"></div>" +
+                    '<div class="m-actions"><button class="btn light" data-close type="button">Cancel</button><button class="btn primary" id="rSave" type="button"><i class="fa-solid fa-key"></i> Save password</button></div>');
+                bindGen(m);
+                m.el.querySelector("#rPw").value = genPassword();
+                m.el.querySelector("#rSave").onclick = async () => {
+                    const pw = m.el.querySelector("#rPw").value;
+                    if (pw.length < 6) return m.show("err", "Password must be at least 6 characters.");
+                    try {
+                        const h = U.hashPassword(pw);
+                        const upd = { passwordHash: h.passwordHash, salt: h.salt, password: firebase.firestore.FieldValue.delete(), passwordChangedAt: serverTs(), updatedBy: me.name };
+                        await db.collection(s ? U.SALES_COL : U.ADMIN_COL).doc(id).update(upd);
+                        log("password_reset", "reset the password of " + u.name, { name: u.name });
+                        m.close();
+                        showSecret("Password changed", u.name, pw, a ? "Note: if this admin also has a Google/Firebase login, the old password may keep working there too." : "The salesman must use this new password from now on.");
+                        await load();
+                    } catch (err) { m.show("err", "Could not save: " + (err.message || err)); }
+                };
+                return;
+            }
+
+            if (act === "toggle-s" || act === "toggle-a") {
+                const u = s || a;
+                const on = u.status === "active";
+                if (!confirm((on ? "Disable " : "Enable ") + u.name + "?" + (on ? "\nThey will be signed out and cannot log in until enabled again." : ""))) return;
+                const upd = { status: on ? "disabled" : "active", updatedAt: serverTs(), updatedBy: me.name };
+                if (s) upd.active = !on;
+                if (a) upd.status = on ? "inactive" : "active";
+                await db.collection(s ? U.SALES_COL : U.ADMIN_COL).doc(id).update(upd);
+                log(on ? "user_disabled" : "user_enabled", (on ? "disabled " : "enabled ") + u.name, { name: u.name });
+                toast((on ? "🚫 Disabled " : "✅ Enabled ") + u.name);
+                return load();
+            }
+
+            if (act === "del-s" || act === "del-a") {
+                const u = s || a;
+                const typed = prompt("Delete " + u.name + " permanently?\nOld orders stay safe. Type the name to confirm:");
+                if (typed === null) return;
+                if (U.lower(typed) !== U.lower(u.name)) { alert("Name did not match. Nothing deleted."); return; }
+                await db.collection(s ? U.SALES_COL : U.ADMIN_COL).doc(id).delete();
+                log("user_deleted", "deleted " + u.name, { name: u.name, prefix: s ? s.prefix : "", email: a ? a.email : "" });
+                toast("🗑️ Deleted " + u.name);
+                return load();
+            }
+        }
+
+        /* ---------------- one-time import of built-in salesmen ---------------- */
+        async function importBuiltIn() {
+            if (!confirm("Import " + U.BUILT_IN.length + " built-in salesmen into the database?\nTheir names, prefixes, current passwords and distributors stay the same.")) return;
+            const btn = $("importBtn"); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Importing…';
+            let dist = {};
+            try { dist = await (await fetch("/Asm-Distributor.json", { cache: "no-store" })).json(); } catch (e) { console.warn("Distributors not loaded", e); }
+            try {
+                for (const b of U.BUILT_IN) {
+                    const existing = rawSales.find((x) => U.lower(x.name) === U.lower(b.name));
+                    const data = {
+                        name: b.name, nameLower: U.lower(b.name), prefix: b.prefix, role: "sales",
+                        status: "active", active: true,
+                        distributors: Array.isArray(dist[b.name]) ? dist[b.name].map(String) : (existing && existing.distributors) || [],
+                        updatedAt: serverTs(), importedAt: serverTs(), updatedBy: me.name
+                    };
+                    if (!(existing && (existing.passwordHash || existing.password)) && U.LEGACY_PASSWORDS[b.name]) Object.assign(data, U.hashPassword(U.LEGACY_PASSWORDS[b.name]));
+                    if (existing) {
+                        if (existing.active === false) { data.status = "disabled"; data.active = false; }
+                        await db.collection(U.SALES_COL).doc(existing.id).update(data);
+                    } else {
+                        data.createdAt = serverTs();
+                        await db.collection(U.SALES_COL).add(data);
+                    }
+                }
+                log("team_imported", "imported " + U.BUILT_IN.length + " salesmen into User Management", { items: U.BUILT_IN.length + " salesmen" });
+                toast("✅ Salesmen imported. Manage them here from now on.");
+                await load();
+            } catch (err) {
+                console.error(err);
+                alert("Import failed: " + (err.message || err));
+                btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-file-import"></i> Try again';
+            }
+        }
+
+        load().catch((err) => {
+            console.error(err);
+            $("app").innerHTML = '<div class="state"><i class="fa-solid fa-triangle-exclamation"></i>Could not load users: ' + esc(err.message || err) + "</div>";
+        });
+    })();
+    </script>
+    <script src="/js/subscription-manager.js?v=2026.09.02.3"></script>
+</body>
+
+</html>

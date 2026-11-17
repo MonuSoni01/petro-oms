@@ -16,6 +16,9 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="/js/petro-activity.js?v=20261117.team1"></script>
+<script src="/js/petro-users.js?v=20261117.team1"></script>
+    <script src="/js/petro-profile.js?v=20261117.team1"></script>
 <style>
         :root {
             --petro-primary: #108082;
@@ -464,13 +467,7 @@
 <i class="fa-solid fa-box"></i> Products Sales Report
             </li>
 
-<li data-page="subscription-control.html" id="vendorSubscriptionMenu" onclick="goPage('subscription-control.html')" style="display:none;">
-<i class="fa-solid fa-key"></i> Subscription Control
-            </li>
-<!-- <li data-page="activity.html" onclick="goPage('activity.html')">
-                <i class="fa-solid fa-clock-rotate-left"></i>
-                <span>Activity Logs</span>
-            </li> -->
+ 
 <li onclick="logout()">
 <i class="fa-solid fa-right-from-bracket"></i> Log Out
             </li>
@@ -734,7 +731,8 @@
            LOGOUT
         ============================== */
 
-        function logout() {
+        async function logout() {
+            try { if (window.PetroActivity) await window.PetroActivity.logout(); } catch (e) {}
             if (ordersUnsubscribe) {
                 ordersUnsubscribe();
             }

@@ -4092,6 +4092,20 @@ function viewOrder(id) {
 
   document.body.style.overflow = "hidden";
 
+  /* ACTIVITY LOG – all log notes of this order (old + new) */
+  if (window.PetroActivity) {
+    const logBox = document.createElement("div");
+    logBox.id = "adminOrderActivityLog";
+    logBox.style.margin = "16px";
+    div.appendChild(logBox);
+    window.PetroActivity.mount(logBox, {
+      orderId: o.id,
+      orderNo: o.orderNo || "",
+      source: o.source || "",
+      db
+    });
+  }
+
 }
 function printOrderDetails(id) {
 
@@ -4342,6 +4356,22 @@ window.confirmDelete = async function () {
 
     await db.collection(deleteOrderSource).doc(deleteOrderId).delete();
 
+    if (window.PetroActivity) {
+      window.PetroActivity.log({
+        orderId: deleteOrderId,
+        orderNo: deletedOrderNo,
+        source: deleteOrderSource,
+        action: "deleted",
+        message: `${window.PetroActivity.currentUser()} deleted order ${deletedOrderNo}`,
+        details: {
+          party: deletedOrder?.party?.name || deletedOrder?.partyName || "",
+          grandTotal: deletedOrder?.grandTotal,
+          from: deletedOrder?.status || "",
+          to: "Deleted"
+        }
+      }, db);
+    }
+
 
 
     allOrdersMaster = allOrdersMaster.filter(
@@ -4542,6 +4572,13 @@ window.downloadOrder = function (orderId = currentViewedOrderId) {
 
   const fileName = `${String(order.orderNo || "Petro-Quotation").replace(/[^a-zA-Z0-9_-]/g, "_")}-PETRO-OMS.pdf`;
   const fileNameJS = JSON.stringify(fileName);
+    const logMetaJS = JSON.stringify({
+      orderId: String(order.id || ""),
+      orderNo: String(order.orderNo || order.partyDetails?.orderNo || ""),
+      source: String(order.source || ""),
+      party: String(order.party?.name || order.partyName || order.partyDetails?.name || ""),
+      grandTotal: Number(order.grandTotal || 0)
+    }).replace(/</g, "\\u003c");
   const shareTitleJS = JSON.stringify(
     `Petro OMS Quotation ${order.orderNo || ""}`
   );
@@ -4647,6 +4684,19 @@ padding:5px;
           const fileName = ${fileNameJS};
           const shareTitle = ${shareTitleJS};
           const shareText = ${shareTextJS};
+          const logMeta = ${logMetaJS};
+          function logPdf(action, verb) {
+            try {
+              const A = window.opener && window.opener.PetroActivity;
+              if (!A) return;
+              A.log({
+                orderId: logMeta.orderId, orderNo: logMeta.orderNo, source: logMeta.source,
+                action: action,
+                message: A.currentUser() + " " + verb + " " + logMeta.orderNo,
+                details: { party: logMeta.party, grandTotal: logMeta.grandTotal }
+              });
+            } catch (e) {}
+          }
 
           async function createPdfBlob() {
 
@@ -4740,6 +4790,7 @@ padding:5px;
               link.click();
               link.remove();
               setTimeout(() => URL.revokeObjectURL(url), 2500);
+              logPdf("pdf_downloaded", "downloaded the PDF of");
             } catch (error) {
               alert("Unable to download PDF: " + error.message);
             } finally {
@@ -4779,6 +4830,7 @@ padding:5px;
               button.style.background = "";
               try {
                 await navigator.share(data);
+                logPdf("pdf_shared", "shared the PDF of");
               } catch (error) {
                 if (error.name !== "AbortError") {
                   fallbackDownload(blob, "Sharing is not available. PDF downloaded; attach it manually in WhatsApp.");
@@ -4807,6 +4859,7 @@ padding:5px;
               if (ua && ua.isActive) {
                 try {
                   await navigator.share(shareData);
+                  logPdf("pdf_shared", "shared the PDF of");
                   button.textContent = button.dataset.label;
                   return;
                 } catch (error) {
@@ -4831,7 +4884,7 @@ padding:5px;
 
           document.getElementById("downloadPdfBtn").addEventListener("click", downloadPdf);
           document.getElementById("sharePdfBtn").addEventListener("click", sharePdf);
-          document.getElementById("printBtn").addEventListener("click", () => window.print());
+          document.getElementById("printBtn").addEventListener("click", () => { logPdf("pdf_printed", "printed"); window.print(); });
         <\/script>
       </body>
       </html>`);

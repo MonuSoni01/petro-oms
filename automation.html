@@ -629,6 +629,7 @@ Petro Industech Pvt. Ltd.</textarea>
 
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
   <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="/js/petro-activity.js?v=20261117.team1"></script>
 
   <script>
     const firebaseConfig = {
@@ -762,10 +763,12 @@ Petro Industech Pvt. Ltd.</textarea>
         if (editSalesmanId) {
           await db.collection("salesmen").doc(editSalesmanId).update(data);
           showToast("✅ Salesman updated");
+          window.PetroActivity && PetroActivity.log({ action: "salesman_updated", message: PetroActivity.currentUser() + " updated salesman " + name, details: { name, email, via: active ? "Active" : "Inactive" } }, db);
         } else {
           data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
           await db.collection("salesmen").add(data);
           showToast("✅ Salesman added");
+          window.PetroActivity && PetroActivity.log({ action: "salesman_added", message: PetroActivity.currentUser() + " added salesman " + name, details: { name, email } }, db);
         }
 
         clearForm();
@@ -878,6 +881,7 @@ Petro Industech Pvt. Ltd.</textarea>
       try {
         await db.collection("salesmen").doc(id).delete();
         showToast("✅ Salesman deleted");
+        window.PetroActivity && PetroActivity.log({ action: "salesman_deleted", message: PetroActivity.currentUser() + " deleted salesman " + (s ? s.name : id), details: { name: s ? s.name : id } }, db);
         await loadSalesmen();
       } catch (error) {
         console.error(error);

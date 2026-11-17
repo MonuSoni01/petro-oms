@@ -6115,3 +6115,16 @@ tr{
   .dashboard-stats .stat-card {min-height:108px !important;}
   .dashboard-stats .stat-card > div:last-child > span {font-size:clamp(18px,2vw,27px) !important;}
 }
+
+/* ===== Bill upload: camera + file buttons (2026-11-17) ===== */
+.ubill-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 10px}
+#modalContent .ubill-pick-btn{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #cfe6e3;background:#f2fbf9;color:#07605c;border-radius:14px;padding:13px 10px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+#modalContent .ubill-pick-btn i{font-size:17px}
+#modalContent .ubill-pick-camera{background:linear-gradient(110deg,#11b69f,#078571);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(7,133,113,.25)}
+#modalContent .ubill-pick-btn:active{transform:scale(.97)}
+#salesOrderActivityLog{margin:16px 4px 4px}
+#modalContent .ubill-pick-btn{background:#f2fbf9!important;color:#07605c!important;border:1px solid #cfe6e3!important;width:auto!important;margin:0!important}
+#modalContent .ubill-pick-camera{background:linear-gradient(110deg,#11b69f,#078571)!important;color:#fff!important;border-color:transparent!important}
+#modalContent .pa-form button{background:linear-gradient(110deg,#11b69f,#078571)!important;color:#fff!important;width:auto!important;margin:0!important;border-radius:22px!important;padding:9px 16px!important}
+#modalContent .pa-refresh{background:#f4faf8!important;color:#086f6c!important;border:1px solid #dce8e7!important;width:34px!important;height:34px!important;padding:0!important;margin:0!important;border-radius:50%!important}
+.ubill-drop.has-file{border-style:solid;border-color:#9fd9cf;background:#f2fbf9;padding:12px}

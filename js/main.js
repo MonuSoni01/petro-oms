@@ -143,6 +143,9 @@ const SALESMAN_PREFIX = {
     "Sumanta Kumar" : "SK",
     "Sonia": "SN"
 };
+// Salesmen are managed on the Users & Team page (database). The list above is only a fallback.
+if (window.PetroUsers) Object.assign(SALESMAN_PREFIX, window.PetroUsers.prefixMap());
+if (window.PetroUsers) window.PetroUsers.onChange(() => Object.assign(SALESMAN_PREFIX, window.PetroUsers.prefixMap()));
 
 // ================= SALESMAN → DISTRIBUTOR MAPPING =================
 //
@@ -164,9 +167,17 @@ async function loadAsmDistributorMap() {
 
         asmDistributorMap = await response.json();
 
+        // Distributors edited on the Users & Team page win over the JSON file
+        if (window.PetroUsers) Object.assign(asmDistributorMap, window.PetroUsers.distributorMap());
+
         refreshDistributorState();
 
     } catch (error) {
+        if (window.PetroUsers && Object.keys(window.PetroUsers.distributorMap()).length) {
+            asmDistributorMap = window.PetroUsers.distributorMap();
+            refreshDistributorState();
+            return;
+        }
         console.warn("Distributor mapping could not be loaded:", error);
         setTimeout(() => showPetroMessage("warning", "Distributor Mapping Unavailable", "Distributor list could not be loaded. You can still continue with a Primary order."), 0);
 
@@ -936,10 +947,44 @@ window.submitTableOrder = async function () {
         window.lastSubmittedOrderForPdf = lastSubmittedOrderForPdf;
         lastSubmittedOrderForPdf.status = lastSubmittedOrderForPdf.status || "Pending";
 
-        await addDoc(
+        const newOrderRef = await addDoc(
             collection(db, "orders"),
             order
         );
+
+        // ACTIVITY LOG – order created (never blocks the order)
+        try {
+            if (window.PetroActivity) {
+                window.PetroActivity.log({
+                    orderId: newOrderRef.id,
+                    orderNo: order.orderNo,
+                    source: "orders",
+                    action: "created",
+                    message: `${order.salesman || window.PetroActivity.currentUser()} created order ${order.orderNo} for ${order.party?.name || "-"}`,
+                    details: {
+                        party: [order.party?.name, order.party?.city].filter(Boolean).join(", "),
+                        items: `${order.items.length} product(s)`,
+                        grandTotal: order.grandTotal,
+                        to: "Pending"
+                    }
+                });
+            } else {
+                await addDoc(collection(db, "order_activities"), {
+                    orderId: newOrderRef.id,
+                    orderNo: order.orderNo,
+                    source: "orders",
+                    action: "created",
+                    title: "Order created",
+                    message: `${order.salesman || ""} created order ${order.orderNo} for ${order.party?.name || "-"}`,
+                    user: order.salesman || "",
+                    role: localStorage.getItem("user_role") || "sales",
+                    clientTime: new Date().toISOString(),
+                    timestamp: new Date()
+                });
+            }
+        } catch (logError) {
+            console.warn("Activity log failed:", logError);
+        }
 
         // FIRST ALERT
 

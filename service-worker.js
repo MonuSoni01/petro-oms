@@ -3,7 +3,7 @@
    NETWORK FIRST + SAFE OFFLINE CACHE
 ========================================= */
 
-const CACHE_NAME = "petro-oms-cachefix-20261116-v1";
+const CACHE_NAME = "petro-oms-team-20261117-v1";
 
 /* New service worker ko immediately activate karo */
 self.addEventListener("message", function (event) {
@@ -22,6 +22,9 @@ const STATIC_ASSETS = [
   "/js/oms-home.js",
   "/js/petro-app-tools.js",
   "/js/petro-pdf.js",
+  "/js/petro-activity.js",
+  "/js/petro-profile.js",
+  "/js/petro-users.js",
 
   "/vendor/bootstrap/css/bootstrap.min.css",
   "/css/style.css",

@@ -197,8 +197,9 @@ async function adminLogin() {
       */
 
       const firestorePassword = String(adminData.password || "");
+      const hasPasswordHash = Boolean(adminData.passwordHash && adminData.salt);
 
-      if (!firestorePassword) {
+      if (!firestorePassword && !hasPasswordHash) {
         await saveFailedLoginLog(
           email,
           authError.code || "Firebase Auth failed and Firestore password missing"
@@ -212,7 +213,11 @@ async function adminLogin() {
         return;
       }
 
-      if (password !== firestorePassword) {
+      const passwordOk = hasPasswordHash
+        ? Boolean(window.PetroUsers && window.PetroUsers.checkPassword(password, adminData))
+        : password === firestorePassword;
+
+      if (!passwordOk) {
         await saveFailedLoginLog(email, "Wrong password");
         showPopup(
           "error",

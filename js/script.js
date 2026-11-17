@@ -16,7 +16,7 @@ window.addEventListener("DOMContentLoaded", () => {
     const toggle = document.getElementById("darkToggle");
     const saved = localStorage.getItem("petro_dark") === "true";
 
-    toggle.checked = saved;
+    if (toggle) toggle.checked = saved;
     if (saved) document.body.classList.add("dark");
 });
 

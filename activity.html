@@ -2,939 +2,550 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex,nofollow">
     <title>PETRO OMS | Activity Logs</title>
-
-    <!-- Bootstrap -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
-
-    <!-- Font Awesome -->
+    <link rel="icon" href="/images/petro-erp.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
-    <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 
-   <style>
-
-    *{
-        margin:0;
-        padding:0;
-        box-sizing:border-box;
-    }
-
-    body{
-
-        background:
-        linear-gradient(
-        135deg,
-        #edf3f5,
-        #f7fafb
-        );
-
-        font-family:
-        "Segoe UI",
-        sans-serif;
-
-        min-height:100vh;
-
-        color:#222;
-    }
-
-    /* ====================================
-       TOPBAR
-    ==================================== */
-
-    .topbar{
-
-        background:
-        linear-gradient(
-        135deg,
-        #0c6f72,
-        #108082
-        );
-
-        color:#fff;
-
-        padding:14px 24px;
-
-        display:flex;
-
-        justify-content:space-between;
-
-        align-items:center;
-
-        position:sticky;
-
-        top:0;
-
-        z-index:999;
-
-        box-shadow:
-        0 6px 20px rgba(0,0,0,.08);
-    }
-
-    .topbar div{
-
-        font-size:20px;
-
-        font-weight:700;
-
-        letter-spacing:.3px;
-    }
-
-    .topbar i{
-
-        margin-right:8px;
-    }
-
-    .topbar button{
-
-        border:none;
-
-        background:#fff;
-
-        color:#108082;
-
-        padding:9px 16px;
-
-        border-radius:12px;
-
-        font-size:14px;
-
-        font-weight:700;
-
-        transition:.2s;
-    }
-
-    .topbar button:hover{
-
-        transform:translateY(-1px);
-
-        box-shadow:
-        0 8px 18px rgba(0,0,0,.10);
-    }
-
-    /* ====================================
-       CONTAINER
-    ==================================== */
-
-    .container{
-
-        max-width:1180px;
-    }
-
-    /* ====================================
-       FILTER BOX
-    ==================================== */
-
-    .filter-box{
-
-        background:
-        rgba(255,255,255,.82);
-
-        backdrop-filter:
-        blur(10px);
-
-        border:
-        1px solid rgba(255,255,255,.5);
-
-        border-radius:20px;
-
-        padding:18px;
-
-        margin-bottom:20px;
-
-        box-shadow:
-        0 6px 20px rgba(0,0,0,.05);
-    }
-
-    .filter-box label{
-
-        font-size:13px;
-
-        font-weight:700;
-
-        color:#555;
-
-        margin-bottom:6px;
-    }
-
-    .form-control{
-
-        height:44px;
-
-        border-radius:12px;
-
-        border:
-        1px solid #dbe5ea;
-
-        font-size:14px;
-
-        box-shadow:none !important;
-
-        transition:.2s;
-    }
-
-    .form-control:focus{
-
-        border-color:#108082;
-
-        box-shadow:
-        0 0 0 4px rgba(16,128,130,.10)
-        !important;
-    }
-
-    .btn-primary{
-
-        height:44px;
-
-        border:none;
-
-        border-radius:12px;
-
-        background:
-        linear-gradient(
-        135deg,
-        #108082,
-        #0d6f72
-        );
-
-        font-size:14px;
-
-        font-weight:700;
-
-        transition:.2s;
-    }
-
-    .btn-primary:hover{
-
-        transform:translateY(-1px);
-
-        box-shadow:
-        0 10px 20px rgba(16,128,130,.18);
-    }
-
-    /* ====================================
-       ACTIVITY CARD
-    ==================================== */
-
-    .activity-card{
-
-        background:
-        rgba(255,255,255,.88);
-
-        backdrop-filter:
-        blur(12px);
-
-        border:
-        1px solid rgba(255,255,255,.45);
-
-        border-radius:20px;
-
-        padding:16px 18px;
-
-        margin-bottom:14px;
-
-        box-shadow:
-        0 8px 22px rgba(0,0,0,.05);
-
-        position:relative;
-
-        overflow:hidden;
-
-        transition:.2s;
-    }
-
-    .activity-card::before{
-
-        content:"";
-
-        position:absolute;
-
-        left:0;
-        top:0;
-
-        width:4px;
-        height:100%;
-
-        background:
-        linear-gradient(
-        180deg,
-        #108082,
-        #1dc7cc
-        );
-    }
-
-    .activity-card:hover{
-
-        transform:translateY(-2px);
-
-        box-shadow:
-        0 14px 28px rgba(0,0,0,.08);
-    }
-
-    /* ====================================
-       HEADER
-    ==================================== */
-
-    .activity-header{
-
-        display:flex;
-
-        justify-content:space-between;
-
-        align-items:center;
-
-        margin-bottom:10px;
-
-        gap:10px;
-    }
-
-    .activity-user{
-
-        font-size:16px;
-
-        font-weight:700;
-
-        color:#108082;
-    }
-
-    .activity-time{
-
-        font-size:12px;
-
-        color:#888;
-
-        font-weight:600;
-
-        white-space:nowrap;
-    }
-
-    /* ====================================
-       ROLE BADGE
-    ==================================== */
-
-    .badge-role{
-
-        display:inline-flex;
-
-        align-items:center;
-
-        justify-content:center;
-
-        padding:5px 10px;
-
-        border-radius:999px;
-
-        font-size:10px;
-
-        font-weight:700;
-
-        text-transform:uppercase;
-
-        letter-spacing:.5px;
-
-        color:#fff;
-
-        margin-left:8px;
-    }
-
-    .admin{
-
-        background:
-        linear-gradient(
-        135deg,
-        #ff4d6d,
-        #d90429
-        );
-    }
-
-    .sales{
-
-        background:
-        linear-gradient(
-        135deg,
-        #1db954,
-        #129445
-        );
-    }
-
-    .unknown{
-
-        background:
-        linear-gradient(
-        135deg,
-        #777,
-        #555
-        );
-    }
-
-    /* ====================================
-       MESSAGE
-    ==================================== */
-
-    .activity-action{
-
-        margin-top:5px;
-
-        font-size:14px;
-
-        line-height:1.5;
-
-        color:#333;
-
-        background:#f9fcfc;
-
-        padding:10px 14px;
-
-        border-radius:14px;
-
-        border:
-        1px dashed #dbe8ea;
-    }
-
-    /* ====================================
-       ORDER CHIP
-    ==================================== */
-
-    .activity-order{
-
-        margin-top:10px;
-
-        display:inline-flex;
-
-        align-items:center;
-
-        background:
-        linear-gradient(
-        135deg,
-        #edf9f9,
-        #f7ffff
-        );
-
-        color:#108082;
-
-        padding:7px 12px;
-
-        border-radius:999px;
-
-        font-size:12px;
-
-        font-weight:700;
-
-        border:
-        1px solid #d4ecec;
-    }
-
-    /* ====================================
-       LOADING / EMPTY
-    ==================================== */
-
-    .loading-box,
-    .empty-state{
-
-        background:#fff;
-
-        border-radius:20px;
-
-        padding:50px 20px;
-
-        text-align:center;
-
-        box-shadow:
-        0 8px 24px rgba(0,0,0,.05);
-
-        color:#666;
-    }
-
-    .loading-box i{
-
-        color:#108082;
-
-        margin-right:8px;
-
-        font-size:18px;
-    }
-
-    .empty-state i{
-
-        color:#108082;
-
-        opacity:.7;
-    }
-
-    /* ====================================
-       SCROLLBAR
-    ==================================== */
-
-    ::-webkit-scrollbar{
-
-        width:8px;
-    }
-
-    ::-webkit-scrollbar-thumb{
-
-        background:#108082;
-
-        border-radius:20px;
-    }
-
-    ::-webkit-scrollbar-track{
-
-        background:#edf3f5;
-    }
-
-    /* ====================================
-       MOBILE
-    ==================================== */
-
-    @media(max-width:768px){
-
-        .topbar{
-
-            flex-direction:column;
-
-            gap:12px;
-
-            text-align:center;
-
-            padding:16px;
+    <style>
+        :root {
+            --teal: #0c7c7a;
+            --teal-dark: #08605f;
+            --ink: #0b223d;
+            --sub: #66748a;
+            --line: #e4ecef;
+            --bg: #f3f7f9;
         }
 
-        .topbar div{
+        * { box-sizing: border-box; }
 
-            font-size:18px;
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font-family: Poppins, "Segoe UI", Arial, sans-serif;
+            min-height: 100vh;
         }
 
-        .activity-header{
+        button, input, select { font: inherit; }
+        button { cursor: pointer; }
 
-            flex-direction:column;
-
-            align-items:flex-start;
+        /* ---------- TOP BAR ---------- */
+        .topbar {
+            position: sticky; top: 0; z-index: 50;
+            background: linear-gradient(120deg, #0a6668, #11898a);
+            color: #fff;
+            padding: 14px clamp(14px, 3vw, 32px);
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            box-shadow: 0 6px 22px rgba(8, 72, 74, .25);
         }
-
-        .filter-box{
-
-            padding:16px;
+        .tb-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .tb-icon { width: 42px; height: 42px; border-radius: 13px; background: #ffffff22; display: grid; place-items: center; font-size: 19px; flex-shrink: 0; }
+        .tb-title h1 { margin: 0; font-size: clamp(16px, 2.2vw, 21px); font-weight: 800; }
+        .tb-title p { margin: 1px 0 0; font-size: 11.5px; opacity: .85; }
+        .tb-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+        .tb-btn {
+            border: 1px solid #ffffff55; background: #ffffff1a; color: #fff;
+            border-radius: 11px; padding: 9px 14px; font-size: 12.5px; font-weight: 700;
+            display: inline-flex; align-items: center; gap: 7px;
         }
+        .tb-btn:hover { background: #ffffff30; }
+        .tb-btn.solid { background: #fff; color: var(--teal-dark); border-color: #fff; }
 
-        .activity-card{
+        .wrap { max-width: 1320px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 32px) 60px; }
 
-            padding:14px;
+        /* ---------- KPI ---------- */
+        .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+        .kpi {
+            background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px;
+            display: flex; gap: 12px; align-items: center; box-shadow: 0 6px 18px rgba(16, 52, 70, .05);
         }
+        .kpi i { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font-size: 17px; flex-shrink: 0; }
+        .kpi b { display: block; font-size: 22px; line-height: 1.1; font-weight: 800; }
+        .kpi span { font-size: 11.5px; color: var(--sub); }
 
-        .activity-user{
-
-            font-size:15px;
+        /* ---------- FILTERS ---------- */
+        .filters {
+            background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 14px;
+            box-shadow: 0 6px 18px rgba(16, 52, 70, .05); margin-bottom: 14px;
         }
-
-        .activity-action{
-
-            font-size:13px;
+        .f-row { display: grid; grid-template-columns: 2fr 1.2fr 1fr 1.1fr; gap: 10px; }
+        .f-field label { display: block; font-size: 11px; font-weight: 700; color: var(--sub); margin: 0 0 5px 2px; text-transform: uppercase; letter-spacing: .4px; }
+        .f-input {
+            width: 100%; height: 44px; border: 1px solid #d7e3e7; border-radius: 12px; padding: 0 12px;
+            background: #fbfdfd; color: var(--ink); font-size: 13.5px; outline: none;
         }
+        .f-input:focus { border-color: var(--teal); box-shadow: 0 0 0 3px #0c7c7a1f; background: #fff; }
+        .f-search { position: relative; }
+        .f-search i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #8a99aa; font-size: 14px; }
+        .f-search .f-input { padding-left: 36px; padding-right: 34px; }
+        .f-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: #eef3f5; color: #607080; width: 24px; height: 24px; border-radius: 50%; font-size: 11px; display: none; }
+        .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+        .chip {
+            border: 1px solid #dbe6ea; background: #f7fafb; color: #34465b; border-radius: 30px;
+            padding: 6px 12px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .chip em { font-style: normal; background: #e6eef1; border-radius: 20px; padding: 0 7px; font-size: 11px; color: #4a5a6c; }
+        .chip.active { background: var(--teal); border-color: var(--teal); color: #fff; }
+        .chip.active em { background: #ffffff33; color: #fff; }
 
-    }
+        .banner {
+            display: none; align-items: center; justify-content: space-between; gap: 10px;
+            background: #eaf7f5; border: 1px solid #bfe3dd; color: #07605c; border-radius: 14px;
+            padding: 10px 14px; font-size: 13px; font-weight: 600; margin-bottom: 12px;
+        }
+        .banner button { border: 0; background: #fff; color: #07605c; border-radius: 10px; padding: 6px 10px; font-weight: 700; font-size: 12px; }
 
-</style>
+        /* ---------- MAIN GRID ---------- */
+        .grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 14px; align-items: start; }
+        .panel { background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 6px 18px rgba(16, 52, 70, .05); }
+        .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 16px 6px; }
+        .panel-head h2 { margin: 0; font-size: 15px; font-weight: 800; display: flex; gap: 8px; align-items: center; }
+        .panel-head h2 i { color: var(--teal); }
+        .panel-head small { color: var(--sub); font-size: 12px; }
+        #activityContainer { padding: 4px 14px 14px; }
+        #activityContainer .pa-wrap { border: 0; padding: 0; margin: 0; }
+        #activityContainer .pa-list { max-height: none; overflow: visible; }
+        #activityContainer .pa-day { top: 72px; }
+        #activityContainer .pa-no { cursor: pointer; text-decoration: underline dotted #8fbab6; text-underline-offset: 3px; }
+        #activityContainer .pa-card { padding: 11px 14px; }
 
+        .team { position: sticky; top: 86px; }
+        .team-list { padding: 4px 10px 12px; max-height: calc(100vh - 160px); overflow-y: auto; }
+        .tm {
+            width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
+            display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+            padding: 9px 8px; border-radius: 14px; color: var(--ink);
+        }
+        .tm:hover { background: #f5f9fa; }
+        .tm.active { background: #eaf7f5; border-color: #bfe3dd; }
+        .tm-av { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff; }
+        .tm-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tm-sub { font-size: 10.5px; color: var(--sub); display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+        .tm-sub span { white-space: nowrap; }
+        .tm-count { font-size: 14px; font-weight: 800; color: var(--teal-dark); }
+        .tm-last { font-size: 10px; color: #8a99aa; text-align: right; }
+
+        .state { text-align: center; color: var(--sub); padding: 40px 12px; font-size: 13px; }
+        .state i { font-size: 28px; display: block; margin-bottom: 10px; color: #a7b5c2; }
+        .more { display: flex; justify-content: center; padding: 0 0 18px; }
+        .more button { border: 1px solid #cfe2e1; background: #f2fbf9; color: #07605c; border-radius: 30px; padding: 10px 22px; font-weight: 800; font-size: 13px; }
+
+        @media (max-width: 1080px) {
+            .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .grid { grid-template-columns: 1fr; }
+            .team { position: static; order: -1; }
+            .team-list { max-height: 260px; }
+        }
+        @media (max-width: 720px) {
+            .tb-btn span { display: none; }
+            .tb-title p { display: none; }
+            .kpis { display: flex; overflow-x: auto; gap: 9px; scroll-snap-type: x mandatory; padding-bottom: 4px; scrollbar-width: none; }
+            .kpis::-webkit-scrollbar { display: none; }
+            .kpi { flex: 0 0 40%; scroll-snap-align: start; padding: 11px; border-radius: 15px; }
+            .kpi i { width: 36px; height: 36px; font-size: 15px; }
+            .kpi b { font-size: 18px; }
+            .f-row { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+            .f-input { height: 42px; font-size: 13px; padding: 0 8px; }
+            .f-row .f-search-wrap { grid-column: 1 / -1; }
+            #activityContainer .pa-day { top: 70px; }
+        }
+    </style>
 </head>
 
 <body>
 
-    <!-- TOPBAR -->
-    <div class="topbar">
-
-        <div>
-            <i class="fa fa-clock-rotate-left"></i>
-            PETRO OMS Activity Logs
-        </div>
-
-        <div>
-            <button class="btn btn-light btn-sm" onclick="location.href='orders/orders.html'">
-                <i class="fa fa-arrow-left"></i>
-                Back
-            </button>
-        </div>
-
-    </div>
-
-    <div class="container mt-4">
-
-        <!-- FILTERS -->
-        <div class="filter-box">
-
-            <div class="row">
-
-                <div class="col-md-4">
-                    <label>Search User / Order</label>
-
-                    <input type="text" id="searchBox" class="form-control" placeholder="Search..." autocomplete="off">
-                </div>
-
-                <div class="col-md-3">
-                    <label>Role</label>
-
-                    <select id="roleFilter" class="form-control">
-
-                        <option value="">
-                            All Roles
-                        </option>
-
-                        <option value="admin">
-                            Admin
-                        </option>
-
-                        <option value="sales">
-                            Sales
-                        </option>
-
-                    </select>
-                </div>
-
-                <div class="col-md-3">
-                    <label>Action</label>
-
-                    <select id="actionFilter" class="form-control">
-
-                        <option value="">
-                            All Actions
-                        </option>
-
-                        <option value="updated">
-                            Updated
-                        </option>
-
-                        <option value="created">
-                            Created
-                        </option>
-
-                        <option value="deleted">
-                            Deleted
-                        </option>
-
-                    </select>
-                </div>
-
-                <div class="col-md-2 d-flex align-items-end">
-                    <button class="btn btn-primary btn-block" onclick="applyFilters()">
-
-                        <i class="fa fa-filter"></i>
-                        Filter
-                    </button>
-                </div>
-
+    <header class="topbar">
+        <div class="tb-title">
+            <div class="tb-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+            <div>
+                <h1>Activity Logs</h1>
+                <p>Who did what in PETRO OMS – every order, status, bill and login</p>
             </div>
-
         </div>
-
-        <!-- LOADER -->
-        <div id="loader" class="loading-box">
-            <i class="fa fa-spinner fa-spin"></i>
-            Loading Activities...
+        <div class="tb-actions">
+            <div data-petro-profile-chip></div>
+            <button class="tb-btn" id="refreshBtn" type="button" title="Reload"><i class="fa-solid fa-rotate"></i><span>Refresh</span></button>
+            <button class="tb-btn" id="exportBtn" type="button" title="Download as Excel/CSV"><i class="fa-solid fa-file-csv"></i><span>Export</span></button>
+            <button class="tb-btn solid" type="button" onclick="history.length > 1 ? history.back() : location.href='orders/orders.html'"><i class="fa-solid fa-arrow-left"></i><span>Back</span></button>
         </div>
+    </header>
 
-        <!-- EMPTY -->
-        <div id="emptyState" class="empty-state" style="display:none;">
+    <main class="wrap">
 
-            <i class="fa fa-folder-open fa-3x mb-3"></i>
+        <section class="kpis" id="kpis">
+            <div class="kpi"><i style="background:#e5f0ff;color:#276ddd" class="fa-solid fa-list-check"></i><div><b id="kTotal">—</b><span>Activities</span></div></div>
+            <div class="kpi"><i style="background:#e3f8ee;color:#0f9a5d" class="fa-solid fa-circle-plus"></i><div><b id="kCreated">—</b><span>Orders created</span></div></div>
+            <div class="kpi"><i style="background:#ddf7f3;color:#078f81" class="fa-solid fa-truck-fast"></i><div><b id="kBills">—</b><span>Bills uploaded</span></div></div>
+            <div class="kpi"><i style="background:#fff0d9;color:#d68205" class="fa-solid fa-arrows-rotate"></i><div><b id="kStatus">—</b><span>Status changes</span></div></div>
+            <div class="kpi"><i style="background:#eee5ff;color:#7833e9" class="fa-solid fa-users"></i><div><b id="kUsers">—</b><span>Active users</span></div></div>
+        </section>
 
-            <h4>
-                No Activities Found
-            </h4>
-
-        </div>
-
-        <!-- ACTIVITIES -->
-        <div id="activityContainer"></div>
-        <div class="text-center mt-3">
-    <button id="loadMoreBtn" class="btn btn-primary">
-        Load More
-    </button>
-</div>
-
-    </div>
-
-    <script>
-
-        /* ======================================================
-           FIREBASE CONFIG
-        ====================================================== */
-        const firebaseConfig = {
-
-            apiKey: "AIzaSyCdfQu5GCsBCyMHM7HX8GRzY-VTZaEMU5M",
-
-            authDomain: "petro-oms.firebaseapp.com",
-
-            projectId: "petro-oms",
-
-            storageBucket: "petro-oms.firebasestorage.app",
-
-            messagingSenderId: "562472760628",
-
-            appId: "1:562472760628:web:384f4eda2c862b6e3ce161",
-
-        };
-
-        firebase.initializeApp(firebaseConfig);
-
-        const db = firebase.firestore();
-
-        /* ======================================================
-           GLOBALS
-        ====================================================== */
-        let allActivities = [];
-
-        const activityContainer =
-            document.getElementById("activityContainer");
-
-        const loader =
-            document.getElementById("loader");
-
-        const emptyState =
-            document.getElementById("emptyState");
-
-        /* ======================================================
-           FETCH ACTIVITIES
-        ====================================================== */
-       const PAGE_SIZE = 25;
-let lastVisibleActivity = null;
-
-db.collection("order_activities")
-    .orderBy("timestamp", "desc")
-    .limit(PAGE_SIZE)
-    .get()
-    .then((snapshot) => {
-
-        if (!snapshot.empty) {
-            lastVisibleActivity =
-                snapshot.docs[snapshot.docs.length - 1];
-        }
-
-                allActivities =
-                    snapshot.docs.map(doc => ({
-                        id: doc.id,
-                        ...doc.data()
-                    }));
-
-                loader.style.display = "none";
-
-                renderActivities(allActivities);
-
-            });
-
-        /* ======================================================
-           RENDER ACTIVITIES
-        ====================================================== */
-        function renderActivities(list) {
-
-            if (!list.length) {
-
-                emptyState.style.display = "block";
-
-                activityContainer.innerHTML = "";
-
-                return;
-
-            }
-
-            emptyState.style.display = "none";
-
-            activityContainer.innerHTML =
-                list.map(a => {
-
-                    const role =
-                        (a.role || "unknown")
-                            .toLowerCase();
-
-                    const time =
-                        formatDate(a.timestamp);
-
-                    return `
-
-                <div class="activity-card">
-
-                    <div class="activity-header">
-
-                        <div>
-
-                            <span class="activity-user">
-                                ${a.user || "Unknown"}
-                            </span>
-
-                            <span class="badge-role ${role}">
-                                ${role}
-                            </span>
-
-                        </div>
-
-                        <div class="activity-time">
-                            ${time}
-                        </div>
-
+        <section class="filters">
+            <div class="f-row">
+                <div class="f-field f-search-wrap">
+                    <label for="searchBox">Search</label>
+                    <div class="f-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input id="searchBox" class="f-input" type="search" autocomplete="off" placeholder="Order no (e.g. RRB-26-0711-1529), user, party…">
+                        <button class="f-clear" id="clearSearch" type="button" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
                     </div>
-
-                    <div class="activity-action">
-                        ${a.message || "-"}
-                    </div>
-
-                    <div class="activity-order">
-                        Order :
-                        ${a.orderNo || "-"}
-                    </div>
-
                 </div>
+                <div class="f-field">
+                    <label for="userFilter">User</label>
+                    <select id="userFilter" class="f-input"><option value="">All users</option></select>
+                </div>
+                <div class="f-field">
+                    <label for="roleFilter">Role</label>
+                    <select id="roleFilter" class="f-input">
+                        <option value="">All roles</option>
+                        <option value="admin">Admin</option>
+                        <option value="sales">Sales</option>
+                    </select>
+                </div>
+                <div class="f-field">
+                    <label for="rangeFilter">Period</label>
+                    <select id="rangeFilter" class="f-input">
+                        <option value="today">Today</option>
+                        <option value="yesterday">Yesterday</option>
+                        <option value="7" selected>Last 7 days</option>
+                        <option value="30">Last 30 days</option>
+                        <option value="all">All time</option>
+                    </select>
+                </div>
+            </div>
+            <div class="chips" id="actionChips"></div>
+        </section>
 
-            `;
+        <div class="banner" id="orderBanner">
+            <span id="orderBannerText"></span>
+            <button type="button" id="orderBannerClose"><i class="fa-solid fa-xmark"></i> Close</button>
+        </div>
 
-                }).join("");
+        <div class="grid">
+            <section class="panel">
+                <div class="panel-head">
+                    <h2><i class="fa-solid fa-timeline"></i> Timeline</h2>
+                    <small id="resultCount"></small>
+                </div>
+                <div id="activityContainer"><div class="state"><i class="fa-solid fa-spinner fa-spin"></i>Loading activities…</div></div>
+                <div class="more" id="moreBox" style="display:none"><button type="button" id="loadMoreBtn"><i class="fa-solid fa-angles-down"></i> Load more</button></div>
+            </section>
 
+            <aside class="panel team">
+                <div class="panel-head">
+                    <h2><i class="fa-solid fa-user-group"></i> Who did what</h2>
+                    <small id="teamRange"></small>
+                </div>
+                <div class="team-list" id="teamList"><div class="state">—</div></div>
+            </aside>
+        </div>
+    </main>
+
+    <script src="/js/petro-activity.js?v=20261117.team1"></script>
+    <script src="/js/petro-users.js?v=20261117.team1"></script>
+    <script src="/js/petro-profile.js?v=20261117.team1"></script>
+    <script>
+    (function () {
+        "use strict";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCdfQu5GCsBCyMHM7HX8GRzY-VTZaEMU5M",
+            authDomain: "petro-oms.firebaseapp.com",
+            projectId: "petro-oms",
+            storageBucket: "petro-oms.firebasestorage.app",
+            messagingSenderId: "562472760628",
+            appId: "1:562472760628:web:384f4eda2c862b6e3ce161"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const A = window.PetroActivity;
+        const $ = (id) => document.getElementById(id);
+
+        const PAGE = 300;
+        const ACTION_GROUPS = [
+            { key: "", label: "All", match: () => true },
+            { key: "created", label: "Created", match: (a) => a.action === "created" },
+            { key: "status", label: "Status", match: (a) => a.action === "status_changed" },
+            { key: "bill", label: "Bills / Delivered", match: (a) => a.action === "delivered" || a.action === "bill_uploaded" },
+            { key: "edit", label: "Edits", match: (a) => a.action === "updated" || a.action === "edit_order" },
+            { key: "note", label: "Notes", match: (a) => a.action === "note" },
+            { key: "pdf", label: "PDF", match: (a) => /^pdf_/.test(a.action || "") },
+            { key: "login", label: "Login / Logout", match: (a) => a.action === "login" || a.action === "logout" },
+            { key: "deleted", label: "Deleted", match: (a) => a.action === "deleted" || a.action === "salesman_deleted" },
+            { key: "team", label: "Users & team", match: (a) => /^(salesman_|user_|password_reset|team_imported|profile_updated)/.test(a.action || "") }
+        ];
+
+        let all = [];            // loaded for the period
+        let lastDoc = null;
+        let hasMore = false;
+        let orderMode = null;    // { orderNo, list }
+        let actionKey = "";
+        let searchTimer = null;
+
+        const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const roleOf = (a) => /admin|manager/i.test(a.role || "") ? "admin" : /sales/i.test(a.role || "") ? "sales" : "";
+
+        /* ---------------- period ---------------- */
+        function periodStart() {
+            const v = $("rangeFilter").value;
+            const d = new Date(); d.setHours(0, 0, 0, 0);
+            if (v === "today") return d;
+            if (v === "yesterday") { d.setDate(d.getDate() - 1); return d; }
+            if (v === "all") return null;
+            d.setDate(d.getDate() - (Number(v) - 1));
+            return d;
+        }
+        function periodEnd() {
+            if ($("rangeFilter").value !== "yesterday") return null;
+            const d = new Date(); d.setHours(0, 0, 0, 0);
+            return d;
+        }
+        function periodLabel() {
+            const o = $("rangeFilter"); return o.options[o.selectedIndex].text;
         }
 
-        /* ======================================================
-           FORMAT DATE
-        ====================================================== */
-        function formatDate(timestamp) {
-
-            if (!timestamp) return "-";
-
-            let d;
-
-            if (timestamp.seconds) {
-
-                d =
-                    new Date(timestamp.seconds * 1000);
-
-            } else {
-
-                d =
-                    new Date(timestamp);
-
+        /* ---------------- loading ---------------- */
+        async function load(reset = true) {
+            if (reset) {
+                all = []; lastDoc = null;
+                $("activityContainer").innerHTML = '<div class="state"><i class="fa-solid fa-spinner fa-spin"></i>Loading activities…</div>';
             }
-
-            return d.toLocaleString();
-
+            const start = periodStart();
+            const end = periodEnd();
+            let q = db.collection("order_activities");
+            if (start) q = q.where("timestamp", ">=", start);
+            if (end) q = q.where("timestamp", "<", end);
+            q = q.orderBy("timestamp", "desc");
+            if (lastDoc) q = q.startAfter(lastDoc);
+            q = q.limit(PAGE);
+            try {
+                const snap = await q.get();
+                const docs = snap.docs || [];
+                if (docs.length) lastDoc = docs[docs.length - 1];
+                hasMore = docs.length === PAGE;
+                all = all.concat(docs.map((d) => ({ id: d.id, ...d.data() })));
+                render();
+            } catch (err) {
+                console.error(err);
+                $("activityContainer").innerHTML = '<div class="state"><i class="fa-solid fa-triangle-exclamation"></i>Could not load activities: ' + esc(err.message || err) + "</div>";
+            }
         }
 
-        /* ======================================================
-           FILTERS
-        ====================================================== */
-        function applyFilters() {
-
-            let filtered = [...allActivities];
-
-            const search =
-                document
-                    .getElementById("searchBox")
-                    .value
-                    .toLowerCase();
-
-            const role =
-                document
-                    .getElementById("roleFilter")
-                    .value
-                    .toLowerCase();
-
-            const action =
-                document
-                    .getElementById("actionFilter")
-                    .value
-                    .toLowerCase();
-
-            // SEARCH
-            if (search) {
-
-                filtered =
-                    filtered.filter(a =>
-
-                        (a.user || "")
-                            .toLowerCase()
-                            .includes(search)
-
-                        ||
-
-                        (a.orderNo || "")
-                            .toLowerCase()
-                            .includes(search)
-
-                        ||
-
-                        (a.message || "")
-                            .toLowerCase()
-                            .includes(search)
-
-                    );
-
+        /* Full history of one order (includes creation from the order record) */
+        async function loadOrder(orderNo) {
+            $("activityContainer").innerHTML = '<div class="state"><i class="fa-solid fa-spinner fa-spin"></i>Loading full history of ' + esc(orderNo) + "…</div>";
+            try {
+                const list = await A.fetchForOrder({ orderNo }, db);
+                orderMode = { orderNo, list };
+                $("orderBanner").style.display = "flex";
+                $("orderBannerText").innerHTML = '<i class="fa-solid fa-receipt"></i> Full history of order <b>' + esc(orderNo) + "</b> (" + list.length + " entries, all time)";
+                render();
+            } catch (err) {
+                orderMode = null;
+                render();
             }
-
-            // ROLE
-            if (role) {
-
-                filtered =
-                    filtered.filter(a =>
-
-                        (a.role || "")
-                            .toLowerCase()
-                            .includes(role)
-
-                    );
-
-            }
-
-            // ACTION
-            if (action) {
-
-                filtered =
-                    filtered.filter(a =>
-
-                        (a.action || "")
-                            .toLowerCase()
-                            .includes(action)
-
-                    );
-
-            }
-
-            renderActivities(filtered);
-
         }
 
-        document
-    .getElementById("loadMoreBtn")
-    .addEventListener("click", loadMoreActivities);
+        function exitOrderMode() {
+            orderMode = null;
+            $("orderBanner").style.display = "none";
+            render();
+        }
 
-async function loadMoreActivities() {
+        /* ---------------- filtering ---------------- */
+        function baseList() { return orderMode ? orderMode.list : all; }
 
-    if (!lastVisibleActivity) return;
+        function applyFilters(list, ignoreAction) {
+            const q = $("searchBox").value.trim().toLowerCase();
+            const user = $("userFilter").value;
+            const role = $("roleFilter").value;
+            const group = ACTION_GROUPS.find((g) => g.key === actionKey) || ACTION_GROUPS[0];
+            return list.filter((a) => {
+                if (user && (a.user || "") !== user) return false;
+                if (role && roleOf(a) !== role) return false;
+                if (!ignoreAction && !group.match(a)) return false;
+                if (q && !orderMode) {
+                    const hay = [a.user, a.orderNo, a.message, a.title, a.action, JSON.stringify(a.details || {})].join(" ").toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+        }
 
-    const snapshot = await db.collection("order_activities")
-        .orderBy("timestamp", "desc")
-        .startAfter(lastVisibleActivity)
-        .limit(PAGE_SIZE)
-        .get();
+        /* ---------------- rendering ---------------- */
+        let render = function () {
+            const base = baseList();
+            const scoped = applyFilters(base, true);       // before action filter (for chip counts)
+            const list = applyFilters(base, false);
 
-    if (snapshot.empty) {
-        document.getElementById("loadMoreBtn").style.display = "none";
-        alert("No More Activities");
-        return;
-    }
+            // KPIs
+            $("kTotal").textContent = scoped.length.toLocaleString("en-IN");
+            $("kCreated").textContent = scoped.filter((a) => a.action === "created").length.toLocaleString("en-IN");
+            $("kBills").textContent = scoped.filter((a) => a.action === "delivered" || a.action === "bill_uploaded").length.toLocaleString("en-IN");
+            $("kStatus").textContent = scoped.filter((a) => a.action === "status_changed").length.toLocaleString("en-IN");
+            $("kUsers").textContent = new Set(scoped.map((a) => a.user).filter(Boolean)).size;
 
-    lastVisibleActivity =
-        snapshot.docs[snapshot.docs.length - 1];
+            // chips
+            $("actionChips").innerHTML = ACTION_GROUPS.map((g) => {
+                const n = scoped.filter(g.match).length;
+                if (g.key && !n && g.key !== actionKey) return "";
+                return '<button type="button" class="chip' + (g.key === actionKey ? " active" : "") + '" data-key="' + g.key + '">' + esc(g.label) + " <em>" + n + "</em></button>";
+            }).join("");
 
-    const newActivities = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-    }));
+            // users dropdown (keep selection)
+            const sel = $("userFilter"), cur = sel.value;
+            const users = Array.from(new Set(base.map((a) => a.user).filter(Boolean))).sort((x, y) => x.localeCompare(y));
+            sel.innerHTML = '<option value="">All users</option>' + users.map((u) => '<option' + (u === cur ? " selected" : "") + ">" + esc(u) + "</option>").join("");
+            if (cur && !users.includes(cur)) { sel.innerHTML += '<option selected>' + esc(cur) + "</option>"; }
 
-    allActivities.push(...newActivities);
+            // timeline
+            $("resultCount").textContent = list.length + (orderMode ? " entries" : " of " + base.length + " · " + periodLabel());
+            $("activityContainer").innerHTML = list.length
+                ? '<div class="pa-wrap">' + A.renderList(list, { showOrder: true }) + "</div>"
+                : '<div class="state"><i class="fa-regular fa-folder-open"></i>No activities found for these filters.</div>';
+            $("moreBox").style.display = !orderMode && hasMore ? "flex" : "none";
 
-    renderActivities(allActivities);
-}
-    </script> 
+            renderTeam(scoped);
+        }
+
+        function initials(n) { return String(n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase(); }
+        function colorFor(n) { let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) % 360; return "hsl(" + h + ",55%,42%)"; }
+
+        function renderTeam(list) {
+            $("teamRange").textContent = orderMode ? orderMode.orderNo : periodLabel();
+            const map = new Map();
+            list.forEach((a) => {
+                const k = a.user || "Unknown";
+                if (!map.has(k)) map.set(k, { name: k, role: roleOf(a), total: 0, created: 0, status: 0, bills: 0, edits: 0, notes: 0, pdf: 0, logins: 0, last: 0 });
+                const m = map.get(k);
+                m.total++;
+                if (a.action === "created") m.created++;
+                else if (a.action === "status_changed") m.status++;
+                else if (a.action === "delivered" || a.action === "bill_uploaded") m.bills++;
+                else if (a.action === "updated" || a.action === "edit_order") m.edits++;
+                else if (a.action === "note") m.notes++;
+                else if (/^pdf_/.test(a.action || "")) m.pdf++;
+                else if (a.action === "login") m.logins++;
+                m.last = Math.max(m.last, A.entryTime(a));
+                if (!m.role) m.role = roleOf(a);
+            });
+            const rows = Array.from(map.values()).sort((a, b) => b.total - a.total);
+            const selected = $("userFilter").value;
+            $("teamList").innerHTML = rows.length ? rows.map((m) => {
+                const bits = [
+                    m.created && "🆕 " + m.created + " created",
+                    m.status && "🔄 " + m.status + " status",
+                    m.bills && "🧾 " + m.bills + " bills",
+                    m.edits && "✏️ " + m.edits + " edits",
+                    m.notes && "📝 " + m.notes + " notes",
+                    m.pdf && "📄 " + m.pdf + " PDF",
+                    m.logins && "🔑 " + m.logins + " logins"
+                ].filter(Boolean).map((t) => "<span>" + esc(t) + "</span>").join("");
+                return '<button type="button" class="tm' + (selected === m.name ? " active" : "") + '" data-user="' + esc(m.name) + '">' +
+                    '<div class="tm-av" style="background:' + colorFor(m.name) + '">' + esc(initials(m.name)) + "</div>" +
+                    '<div style="min-width:0"><div class="tm-name">' + esc(m.name) + (m.role ? ' <small style="color:#07605c;font-weight:700">· ' + (m.role === "admin" ? "Admin" : "Sales") + "</small>" : "") + "</div>" +
+                    '<div class="tm-sub">' + (bits || "<span>—</span>") + "</div></div>" +
+                    '<div><div class="tm-count">' + m.total + '</div><div class="tm-last">' + esc(m.last ? new Date(m.last).toLocaleDateString("en-IN", { day: "2-digit", month: "short" }) : "") + "</div></div>" +
+                    "</button>";
+            }).join("") : '<div class="state">No activity in this period.</div>';
+        }
+
+        /* ---------------- CSV export ---------------- */
+        function exportCsv() {
+            const list = applyFilters(baseList(), false);
+            const head = ["Date", "Time", "User", "Role", "Action", "Order No", "Party", "From", "To", "Amount", "Reason / Note", "Message", "Device"];
+            const rows = list.map((a) => {
+                const t = A.entryTime(a), d = a.details || {};
+                const dt = t ? new Date(t) : null;
+                return [
+                    dt ? dt.toLocaleDateString("en-IN") : "", dt ? dt.toLocaleTimeString("en-IN") : "",
+                    a.user || "", roleOf(a), (A.metaFor(a) || {}).title || a.action || "", a.orderNo || "", d.party || "",
+                    d.from || "", d.to || "", d.amount ?? d.grandTotal ?? "", d.reason || d.note || "", a.message || "", a.device || ""
+                ];
+            });
+            const csv = [head].concat(rows).map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\r\n");
+            const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "petro-activity-" + new Date().toISOString().slice(0, 10) + ".csv";
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+        }
+
+        /* ---------------- events ---------------- */
+        const ORDER_RE = /^[A-Z]{1,5}[-/]\d{2}[-/]\d{3,4}[-/]\d{3,5}$/i;
+
+        $("searchBox").addEventListener("input", () => {
+            const v = $("searchBox").value.trim();
+            $("clearSearch").style.display = v ? "block" : "none";
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => {
+                if (ORDER_RE.test(v)) loadOrder(v.toUpperCase());
+                else { if (orderMode) { orderMode = null; $("orderBanner").style.display = "none"; } render(); }
+            }, 300);
+        });
+        $("clearSearch").addEventListener("click", () => {
+            $("searchBox").value = ""; $("clearSearch").style.display = "none"; exitOrderMode();
+        });
+        $("orderBannerClose").addEventListener("click", () => {
+            $("searchBox").value = ""; $("clearSearch").style.display = "none"; exitOrderMode();
+        });
+        ["userFilter", "roleFilter"].forEach((id) => $(id).addEventListener("change", render));
+        $("rangeFilter").addEventListener("change", () => load(true));
+        $("actionChips").addEventListener("click", (e) => {
+            const b = e.target.closest(".chip"); if (!b) return;
+            actionKey = b.dataset.key || ""; render();
+        });
+        $("teamList").addEventListener("click", (e) => {
+            const b = e.target.closest(".tm"); if (!b) return;
+            const u = b.dataset.user;
+            $("userFilter").value = $("userFilter").value === u ? "" : u;
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        // click an order number inside the timeline → full order history
+        $("activityContainer").addEventListener("click", (e) => {
+            const no = e.target.closest(".pa-order, .pa-no");
+            if (!no) return;
+            const v = no.textContent.trim();
+            if (!ORDER_RE.test(v)) return;
+            $("searchBox").value = v; $("clearSearch").style.display = "block";
+            loadOrder(v.toUpperCase());
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        $("loadMoreBtn").addEventListener("click", () => load(false));
+        $("refreshBtn").addEventListener("click", () => orderMode ? loadOrder(orderMode.orderNo) : load(true));
+        $("exportBtn").addEventListener("click", exportCsv);
+
+        // A salesman sees only his own activity
+        const signedSales = localStorage.getItem("user_role") === "sales" && !/admin|manager/i.test(localStorage.getItem("adminRole") || "");
+        const myName = localStorage.getItem("loggedSalesman") || localStorage.getItem("salesman") || "";
+        if (signedSales && myName) {
+            const uf = $("userFilter");
+            const lockUser = () => { uf.innerHTML = "<option>" + esc(myName) + "</option>"; uf.value = myName; uf.disabled = true; };
+            const origRender = render;
+            render = function () { lockUser(); origRender(); lockUser(); };
+            $("roleFilter").closest(".f-field").style.display = "none";
+        }
+
+        // ?order=XX-.. opens one order's history directly
+        const urlOrder = new URLSearchParams(location.search).get("order");
+        const urlUser = new URLSearchParams(location.search).get("user");
+        if (urlUser) { $("rangeFilter").value = "30"; const uf = $("userFilter"); uf.innerHTML += "<option selected>" + esc(urlUser) + "</option>"; uf.value = urlUser; }
+        load(true).then(() => { if (urlOrder) { $("searchBox").value = urlOrder; $("clearSearch").style.display = "block"; loadOrder(urlOrder.toUpperCase()); } });
+    })();
+    </script>
+
     <script src="js/dev.js"></script>
-
     <!-- Global OMS Subscription & Renewal Manager -->
     <script src="/js/subscription-manager.js?v=2026.09.02.3"></script>
 </body>

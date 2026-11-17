@@ -2252,6 +2252,26 @@ async function () {
            ACTIVITY LOG
         -------------------------------------------------- */
 
+        const before = loadedOrderData || {};
+        const beforeParty = before.party || before.partyDetails || {};
+        const num = (v) => Math.round(Number(v || 0) * 100) / 100;
+        const editChanges = [];
+        const pushChange = (field, from, to) => {
+            if (String(from ?? "") !== String(to ?? "")) {
+                editChanges.push({ field, from: from === "" || from == null ? "—" : from, to: to === "" || to == null ? "—" : to });
+            }
+        };
+        pushChange("Status", before.status || "Pending", payload.status);
+        pushChange("Party", before.partyName || beforeParty.name || "", payload.partyName || "");
+        pushChange("Mobile", before.mobile || beforeParty.mobile || "", payload.mobile || "");
+        pushChange("City", before.city || beforeParty.city || "", payload.city || "");
+        pushChange("Grand total (₹)", num(before.grandTotal), num(payload.grandTotal));
+        pushChange("Items", (before.items || before.cartItems || []).length, (payload.items || []).length);
+        pushChange("Freight (₹)", num(before.freight), num(payload.freight));
+        pushChange("Special discount", num(before.specialDiscount), num(payload.specialDiscount));
+        pushChange("Notes", before.notes || before.remarks || "", payload.notes || "");
+        if (payload.cancelRemark) pushChange("Hold/Cancel reason", before.cancelRemark || "", payload.cancelRemark);
+
         try {
 
             await addDoc(
@@ -2279,7 +2299,29 @@ async function () {
 
 
                     message:
-                        `${userName()} updated order ${els.orderNo?.value || orderId} and changed status to ${els.status?.value || "Pending"}`,
+                        `${userName()} updated order ${els.orderNo?.value || orderId}` +
+                        (editChanges.length ? ` (${editChanges.map(c => c.field).join(", ")})` : " (no field changed)"),
+
+                    title:
+                        editChanges.some(c => c.field === "Status")
+                            ? `Order edited · Status ${editChanges.find(c => c.field === "Status").from} → ${editChanges.find(c => c.field === "Status").to}`
+                            : "Order edited",
+
+                    details: {
+                        changes: editChanges,
+                        party: payload.partyName || "",
+                        grandTotal: payload.grandTotal,
+                        reason: payload.cancelRemark || ""
+                    },
+
+                    device:
+                        (navigator.userAgent.match(/Android|iPhone|Windows|Mac OS|Linux/) || ["Device"])[0],
+
+                    clientTime:
+                        new Date().toISOString(),
+
+                    clientTs:
+                        Date.now(),
 
 
                     user:

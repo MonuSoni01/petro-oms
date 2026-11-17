@@ -15,7 +15,8 @@
     "adminUid", "adminEmail", "adminName", "adminRole", "adminRawRole",
     "adminStatus", "adminDocId", "loggedAdmin", "firebaseAuthLogin", "erp_role",
     "admin",
-    "petro_order_draft", "petro_order_auto_draft", "petro_order_data", "cart"
+    "petro_order_draft", "petro_order_auto_draft", "petro_order_data", "cart",
+    "petro_activity_queue", "petro_login_logged"
   ];
   /* IndexedDB databases that hold the Firebase login – never delete */
   var KEEP_DB = ["firebaseLocalStorageDb"];

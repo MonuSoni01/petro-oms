@@ -133,13 +133,17 @@
 const select=document.getElementById('salesman'),panel=document.getElementById('petroSalesDropdown'),results=document.getElementById('petroSalesOptions'),search=document.getElementById('petroSalesSearch');
 if(!select||!panel||!results)return;
 const wrap=select.closest('.input-wrap'),trigger=document.createElement('button');trigger.type='button';trigger.className='petro-sales-trigger';trigger.setAttribute('aria-label','Select salesperson');trigger.setAttribute('aria-expanded','false');wrap.appendChild(trigger);select.classList.add('petro-select-proxy');
-const options=[...select.options].filter(o=>o.value).map(o=>o.value);
-function render(){const q=search.value.trim().toLowerCase();results.replaceChildren();const found=options.filter(n=>n.toLowerCase().includes(q));for(const n of found){const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('role','option');b.setAttribute('aria-selected',String(select.value===n));b.onclick=()=>{select.value=n;select.dispatchEvent(new Event('change',{bubbles:true}));close();};results.appendChild(b);}if(!found.length){const d=document.createElement('div');d.className='petro-no-match';d.textContent='No matching salesperson';results.appendChild(d);}}
+const getOptions=()=>[...select.options].filter(o=>o.value).map(o=>o.value);
+function render(){const q=search.value.trim().toLowerCase();results.replaceChildren();const found=getOptions().filter(n=>n.toLowerCase().includes(q));for(const n of found){const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('role','option');b.setAttribute('aria-selected',String(select.value===n));b.onclick=()=>{select.value=n;select.dispatchEvent(new Event('change',{bubbles:true}));close();};results.appendChild(b);}if(!found.length){const d=document.createElement('div');d.className='petro-no-match';d.textContent='No matching salesperson';results.appendChild(d);}}
 function close(){panel.hidden=true;trigger.setAttribute('aria-expanded','false');search.value='';}function open(){panel.hidden=false;trigger.setAttribute('aria-expanded','true');render();search.focus();}
 trigger.addEventListener('click',()=>panel.hidden?open():close());search.addEventListener('input',render);
 document.addEventListener('click',e=>{if(!panel.contains(e.target)&&!wrap.contains(e.target))close();});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 })();
 </script>
-<script src="sales-login.js?v=20261112.sonia2"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script src="/firebaseconfig.js"></script>
+<script src="/js/petro-users.js?v=20261117.team1"></script>
+<script src="sales-login.js?v=20261117.team1"></script>
 </body>
 </html>
