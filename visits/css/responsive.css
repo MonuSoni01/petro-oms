@@ -1,0 +1,337 @@
+/* =========================================================
+   PETRO SALES EOD - RESPONSIVE v8
+   Mobile-first readability while keeping useful 2-column UI
+========================================================= */
+
+@media (max-width: 992px) {
+    .visit-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 14px;
+    }
+
+    .mobile-full,
+    .visit-field.full,
+    #orderPhotoField {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 640px) {
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+
+    .shell {
+        width: min(100% - 16px, 1280px);
+    }
+
+    .top-bar-inner {
+        min-height: 34px;
+        gap: 12px;
+        overflow: hidden;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .top-email {
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .top-email span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .nav-inner {
+        min-height: 70px;
+        gap: 8px;
+    }
+
+    .brand-logo {
+        width: auto;
+        max-width: 102px;
+        height: 48px;
+    }
+
+    .nav-actions {
+        gap: 6px;
+    }
+
+    .btn-ui {
+        min-height: 42px;
+        padding-inline: 11px;
+        font-size: 12px;
+        border-radius: 11px;
+        gap: 6px;
+    }
+
+    .btn-ui i {
+        font-size: 14px;
+    }
+
+    .sync-status {
+        min-height: 38px;
+        padding: 0 9px;
+        font-size: 11px;
+    }
+
+    .sync-status span {
+        max-width: 72px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .visit-section {
+        padding: 12px 0 30px;
+    }
+
+    .visit-panel {
+        border-radius: 16px;
+    }
+
+    .visit-header {
+        min-height: 98px;
+        padding: 17px 16px;
+        gap: 12px;
+    }
+
+    .visit-icon {
+        width: 42px;
+        height: 42px;
+        flex-basis: 42px;
+        border-radius: 11px;
+        font-size: 17px;
+    }
+
+    .visit-title h1 {
+        font-size: 19px;
+        line-height: 1.2;
+    }
+
+    .visit-title p {
+        margin-top: 6px;
+        font-size: 12.5px;
+        line-height: 1.45;
+    }
+
+    .help-call {
+        margin-left: 0;
+        margin-top: 3px;
+        font-size: 13px;
+    }
+
+    .form-card {
+        padding: 18px 14px 20px;
+    }
+
+    /* Keep two fields in one row, but do not shrink typography. */
+    .visit-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 17px 12px;
+    }
+
+    .mobile-full,
+    .visit-field.full,
+    #orderPhotoField {
+        grid-column: 1 / -1;
+    }
+
+    .visit-field label {
+        min-height: 34px;
+        margin-bottom: 6px;
+        align-items: flex-start;
+        font-size: 14px;
+        line-height: 1.28;
+        gap: 6px;
+    }
+
+    .visit-field label > i {
+        margin-top: 1px;
+        font-size: 14px;
+        width: 15px;
+        flex-basis: 15px;
+    }
+
+    .required-star {
+        font-size: 14px;
+    }
+
+    .optional-badge {
+        display: none;
+    }
+
+    .visit-field input,
+    .visit-field select,
+    .selfie-box,
+    .upload-box {
+        min-height: 54px;
+        border-radius: 12px;
+        font-size: 15px;
+    }
+
+    .visit-field input,
+    .visit-field select {
+        padding-inline: 12px;
+    }
+
+    .selfie-box,
+    .upload-box {
+        padding-inline: 10px;
+        gap: 7px;
+        line-height: 1.2;
+        font-weight: 700;
+    }
+
+    .selfie-box i,
+    .upload-box i {
+        font-size: 15px;
+    }
+
+    .upload-note {
+        font-size: 10.5px;
+        margin-top: 6px;
+    }
+
+    .visit-field textarea {
+        min-height: 104px;
+        border-radius: 12px;
+        padding: 12px;
+        font-size: 15px;
+        line-height: 1.45;
+    }
+
+    .visit-footer {
+        margin-top: 17px;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .visit-submit {
+        width: 100%;
+        min-height: 52px;
+        border-radius: 12px;
+        font-size: 14px;
+    }
+
+    .form-message {
+        order: 2;
+        text-align: center;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .error-text {
+        font-size: 11px;
+        line-height: 1.35;
+    }
+
+    .toast-stack {
+        right: 10px;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        width: calc(100% - 20px);
+    }
+
+    .toast-item {
+        font-size: 13px;
+        border-radius: 11px;
+        padding: 12px 13px;
+    }
+}
+
+/* Narrow phones: keep the two-column form, make top actions compact. */
+@media (max-width: 430px) {
+    .shell {
+        width: calc(100% - 12px);
+    }
+
+    .brand-logo {
+        max-width: 92px;
+        height: 44px;
+    }
+
+    .nav-actions {
+        gap: 5px;
+    }
+
+    .btn-ui {
+        width: 40px;
+        min-width: 40px;
+        min-height: 40px;
+        padding: 0;
+    }
+
+    .btn-ui span {
+        display: none;
+    }
+
+    .sync-status {
+        min-width: 64px;
+        padding-inline: 7px;
+        font-size: 10.5px;
+    }
+
+    .sync-status span {
+        max-width: 48px;
+    }
+
+    .visit-header {
+        padding: 16px 14px;
+    }
+
+    .visit-title h1 {
+        font-size: 17px;
+    }
+
+    .visit-title p,
+    .help-call {
+        font-size: 11.5px;
+    }
+
+    .form-card {
+        padding: 16px 12px 20px;
+    }
+
+    .visit-grid {
+        gap: 15px 10px;
+    }
+
+    .visit-field label {
+        min-height: 38px;
+        font-size: 13.5px;
+    }
+
+    .visit-field input,
+    .visit-field select,
+    .selfie-box,
+    .upload-box {
+        min-height: 54px;
+        font-size: 14.5px;
+    }
+}
+
+@media (max-width: 360px) {
+    .visit-grid {
+        gap: 14px 8px;
+    }
+
+    .visit-field label {
+        font-size: 12.5px;
+    }
+
+    .visit-field input,
+    .visit-field select,
+    .selfie-box,
+    .upload-box {
+        font-size: 13.5px;
+        padding-inline: 9px;
+    }
+}
+
+/* Mobile-first customer lookup and icon-only form actions. */
+.visit-home-icon{display:inline-flex!important;justify-content:center;align-items:center;min-width:36px;padding:8px!important}
+.lookup-status{font-size:11px;line-height:1.4;color:#108082;margin-top:5px}.lookup-status:empty{display:none}
+@media(max-width:768px){.nav-actions .visit-nav-label{display:none!important}.nav-actions .visit-home-icon{width:36px;min-width:36px}.visit-grid .field-mobile,.visit-grid .field-sales-type{grid-column:auto}.visit-grid .field-company{grid-column:1/-1}.nav-actions{gap:4px}}

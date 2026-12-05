@@ -176,7 +176,9 @@
   var loading = null;
   /** Load from Firestore and refresh cache */
   function loadSalesmen(force) {
-    if (loading && !force) return loading;
+    if (loading) return loading;
+    var cached=readCache();
+    if(!force && cached && Date.now()-Number(cached.time||0)<1200000) return Promise.resolve(cached.salesmen);
     loading = (async function () {
       var db = getDb();
       var snap = await db.collection(SALES_COL).get();
@@ -187,7 +189,7 @@
       notify();
       return list;
     })();
-    loading.catch(function () { loading = null; });
+    loading.then(function(){loading=null;},function(){loading=null;});
     return loading;
   }
 
@@ -220,7 +222,9 @@
     }
 
     if (managed) {
-      var doc = await findSalesmanDoc(name);
+      var cachedMember=salesmen().find(function(s){return s.id && lower(s.name)===lower(name);});
+      var doc=cachedMember?await getDb().collection(SALES_COL).doc(cachedMember.id).get():await findSalesmanDoc(name);
+      if(doc && !doc.exists) doc=null;
       if (!doc) return { ok: false, reason: "🔒 Your account is not activated yet. Contact Admin Team." };
       var d = doc.data() || {};
       var s = normalizeSalesman(doc.id, d);
@@ -273,7 +277,7 @@
     if (ls("user_role") !== "sales") return;
     var me = ls("loggedSalesman") || ls("salesman");
     var c = readCache();
-    if (!c || !isManaged(c.salesmen)) return;
+    if (!c || Date.now()-Number(c.time||0)>=1200000 || !isManaged(c.salesmen)) return;
     var s = c.salesmen.filter(function (x) { return x.prefix && x.nameLower === lower(me); })[0];
     if (s && s.status === "active") {
       if (s.prefix && ls("salesmanPrefix") !== s.prefix) {
@@ -316,6 +320,7 @@
     distributorMap: distributorMap,
     isManaged: function () { var c = readCache(); return !!(c && isManaged(c.salesmen)); },
     loadSalesmen: loadSalesmen,
+    cacheSnapshot: function(snapshot){var list=[];snapshot.forEach(function(d){list.push(normalizeSalesman(d.id,d.data()||{}));});writeCache(list);notify();return list;},
     normalizeSalesman: normalizeSalesman,
     verifySalesLogin: verifySalesLogin,
     fillSelect: fillSelect,
@@ -330,6 +335,7 @@
   function boot() {
     fillAll();
     enforceSalesSession();
+    if(location.pathname==='/team.html')return;
     setTimeout(function () {
       loadSalesmen().then(function () { fillAll(); enforceSalesSession(); }).catch(function (e) { console.warn("PetroUsers load", e); });
     }, 300);

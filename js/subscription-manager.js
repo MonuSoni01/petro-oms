@@ -4,7 +4,7 @@
 
    Flow:
    - Reads subscription config from Firestore.
-   - Shows top warning during configured warning window (default 10 days).
+   - Shows dismissible daily reminder during configured warning window (default 10 days).
    - Locks the OMS on the expiry date (and after it).
    - Lets the user select a plan + required users.
    - Calculates renewal amount from Firebase plan pricing.
@@ -20,7 +20,7 @@
   if (window.__OMS_SUBSCRIPTION_MANAGER_LOADED__) return;
   window.__OMS_SUBSCRIPTION_MANAGER_LOADED__ = true;
 
-  const VERSION = "2026.09.02.4-proof-upload";
+  const VERSION = "2026.12.01-daily-reminder";
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCdfQu5GCsBCyMHM7HX8GRzY-VTZaEMU5M",
     authDomain: "petro-oms.firebaseapp.com",
@@ -50,13 +50,12 @@
   let renewalFlowOpenedFromLock = false;
 
   const styles = `
-    #oms-subscription-banner{position:sticky;top:0;z-index:2147482000;width:100%;font-family:Arial,sans-serif;box-sizing:border-box}
+    #oms-subscription-banner{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:2147482000;background:rgba(15,23,42,.55);align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:Arial,sans-serif}
     #oms-subscription-banner *{box-sizing:border-box}
-    .oms-sub-banner-inner{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:11px 18px;background:linear-gradient(90deg,#fff7d6,#ffe69c);color:#6f5000;border-bottom:1px solid #f2c94c;box-shadow:0 2px 12px rgba(15,23,42,.12);font-size:14px;font-weight:700}
-    .oms-sub-banner-inner.urgent{background:linear-gradient(90deg,#fff1f2,#fee2e2);color:#991b1b;border-bottom-color:#fca5a5}
-    .oms-sub-banner-inner strong{font-weight:900}
-    .oms-sub-banner-btn{border:0;border-radius:8px;background:#0f766e;color:#fff;padding:7px 13px;font-weight:800;cursor:pointer;box-shadow:0 2px 6px rgba(15,118,110,.25)}
-    .oms-sub-banner-btn:hover{filter:brightness(.96)}
+    #oms-subscription-banner .oms-sub-card{width:min(420px,100%);text-align:center;border-top:5px solid #d97706;max-height:90vh;overflow:auto}
+    .oms-reminder-icon{width:60px;height:60px;border-radius:50%;background:#fff3d6;color:#b45309;display:grid;place-items:center;margin:8px auto 16px;font-size:30px}
+    .oms-reminder-days{font-size:28px;font-weight:900;color:#b45309;margin:12px 0}
+    .oms-reminder-brand{color:#0f766e;font-weight:900;text-align:left;margin-bottom:16px}
 
     .oms-sub-overlay{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.86);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px;font-family:Arial,sans-serif;box-sizing:border-box}
     .oms-sub-overlay.visible{display:flex}
@@ -139,7 +138,10 @@
       const banner = document.createElement("div");
       banner.id = "oms-subscription-banner";
       banner.style.display = "none";
-      document.body.insertBefore(banner, document.body.firstChild);
+      banner.setAttribute("role", "dialog");
+      banner.setAttribute("aria-modal", "true");
+      banner.setAttribute("aria-label", "Subscription renewal reminder");
+      document.body.appendChild(banner);
     }
 
     if (!document.getElementById("oms-subscription-lock")) {
@@ -288,6 +290,7 @@
         allowedUsers: config.allowedUsers,
         plans: config.plans
       };
+      safe.cachedAt = Date.now();
       localStorage.setItem(CONFIG.cacheKey, JSON.stringify(safe));
     } catch (_) {}
   }
@@ -304,6 +307,8 @@
 
   async function resolveSubscriptionDoc() {
     const preferred = db.collection(CONFIG.collection).doc(CONFIG.preferredDocId);
+    const cached = loadCache();
+    if(cached?.docId===CONFIG.preferredDocId) return preferred;
     const preferredSnap = await preferred.get();
     if (preferredSnap.exists) return preferred;
 
@@ -318,6 +323,14 @@
   }
 
   async function startSubscriptionListener() {
+    // v5: read the subscription doc at most once per 20 minutes (no live listener on every page)
+    try {
+      const raw = JSON.parse(localStorage.getItem(CONFIG.cacheKey) || "null");
+      if (raw && raw.cachedAt && Date.now() - raw.cachedAt < 20 * 60 * 1000) {
+        const c = loadCache();
+        if (c) { currentConfig = c; applyConfig(c); return; }
+      }
+    } catch (_) {}
     try {
       activeDocRef = await resolveSubscriptionDoc();
       if (!activeDocRef) {
@@ -330,11 +343,20 @@
       if (unsubscribe) unsubscribe();
       unsubscribe = activeDocRef.onSnapshot(
         function (snap) {
-          if (!snap.exists) return;
+          if (!snap.exists) {
+            if(activeDocRef?.id===CONFIG.preferredDocId && !snap.metadata?.fromCache) {
+              // Cached preferred doc was removed; clear cache and resolve legacy once.
+              try{localStorage.removeItem(CONFIG.cacheKey);}catch(_){}
+              if(unsubscribe){unsubscribe();unsubscribe=null;}
+              startSubscriptionListener();
+            }
+            return;
+          }
           const cfg = normalizeConfig(snap.data(), snap.id);
           currentConfig = cfg;
           saveCache(cfg);
           applyConfig(cfg);
+          if (unsubscribe) { unsubscribe(); unsubscribe = null; } // one read is enough
         },
         function (error) {
           console.error("[Subscription Manager] Subscription listener error:", error);
@@ -396,26 +418,53 @@
     else unlockApplication();
   }
 
+  let dismissedReminder = "";
+
+  function reminderDay() {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(new Date());
+  }
+
   function renderBanner(config, status) {
     const banner = document.getElementById("oms-subscription-banner");
     if (!banner) return;
-
-    if (status.type !== "warning") {
+    const key = "oms_subscription_reminder_v1:" + (config.docId || "current");
+    const token = reminderDay() + "|" + (config.expiryYmd || formatDate(config.expiryDate));
+    let saved = "";
+    try { saved = localStorage.getItem(key) || ""; } catch (_) {}
+    if (status.type !== "warning" || saved === token || dismissedReminder === token) {
       banner.style.display = "none";
       banner.innerHTML = "";
+      delete banner.dataset.reminderToken;
       return;
     }
-
-    const urgentClass = status.days <= 3 ? " urgent" : "";
-    const dayText = status.days === 1 ? "1 day" : `${status.days} days`;
+    if (banner.dataset.reminderToken === token && banner.style.display === "flex") return;
+    const dayText = status.days === 1 ? "1 Day Left" : `${status.days} Days Left`;
     banner.innerHTML = `
-      <div class="oms-sub-banner-inner${urgentClass}">
-        <span>⚠️ <strong>Subscription Expiring Soon:</strong> ${dayText} left · Valid till ${escapeHtml(formatDate(config.expiryDate))}</span>
-        <button type="button" class="oms-sub-banner-btn" id="oms-banner-renew">Renew Now</button>
+      <div class="oms-sub-card">
+        <div class="oms-reminder-brand">PETRO OMS</div>
+        <button type="button" class="oms-sub-close" id="oms-reminder-close" aria-label="Remind me tomorrow">&times;</button>
+        <div class="oms-reminder-icon" aria-hidden="true">&#9888;</div>
+        <h2>Subscription Expiring Soon</h2>
+        <div class="oms-reminder-days">${dayText}</div>
+        <p>Your OMS subscription is valid until ${escapeHtml(formatDate(config.expiryDate))}.</p>
+        <button type="button" class="oms-sub-primary" id="oms-banner-renew">Renew Now</button>
+        <button type="button" class="oms-sub-secondary" id="oms-reminder-tomorrow">Remind Me Tomorrow</button>
       </div>`;
-    banner.style.display = "block";
-
+    banner.dataset.reminderToken = token;
+    banner.style.display = "flex";
+    function dismiss() {
+      dismissedReminder = token;
+      try { localStorage.setItem(key, token); } catch (_) {}
+      banner.style.display = "none";
+      banner.innerHTML = "";
+      delete banner.dataset.reminderToken;
+    }
+    document.getElementById("oms-reminder-close")?.addEventListener("click", dismiss);
+    document.getElementById("oms-reminder-tomorrow")?.addEventListener("click", dismiss);
     document.getElementById("oms-banner-renew")?.addEventListener("click", function () {
+      dismiss();
       renewalFlowOpenedFromLock = false;
       openRenewalFlow();
     });

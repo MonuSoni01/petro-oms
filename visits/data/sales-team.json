@@ -1,0 +1,156 @@
+{
+  "version": "2026-09-09",
+  "leadOwners": [
+    {
+      "name": "Sonia",
+      "manager": ""
+    },
+    {
+      "name": "Tamanna",
+      "manager": ""
+    },
+    {
+      "name": "Julie",
+      "manager": ""
+    },
+    {
+      "name": "Neha",
+      "manager": ""
+    },
+    {
+      "name": "Sahiba",
+      "manager": ""
+    },
+    {
+      "name": "Ankit Kalra",
+      "manager": "Ankit Kalra"
+    },
+    {
+      "name": "Amit Soni",
+      "manager": "Amit Soni"
+    },
+    {
+      "name": "Vivek Srivastava",
+      "manager": "Vivek Srivastava"
+    },
+    {
+      "name": "Rup Ranjan Bora",
+      "manager": "Rup Ranjan Bora"
+    },
+    {
+      "name": "Sariya Murtuza",
+      "manager": "Sariya Murtuza"
+    },
+    {
+      "name": "Prince Gupta",
+      "manager": "Prince Gupta"
+    },
+    {
+      "name": "Shubham Meena",
+      "manager": "Shubham Meena"
+    },
+    {
+      "name": "Sumanta Kumar",
+      "manager": "Sumanta Kumar"
+    },
+    {
+      "name": "Parmeshwar Kumar",
+      "manager": "Parmeshwar Kumar"
+    }
+  ],
+  "leadManagers": [
+    {
+      "name": "Ankit Kalra",
+      "dailyTarget": 12,
+      "districts": [],
+      "aliases": [
+        "ankit kalra",
+        "ankit"
+      ]
+    },
+    {
+      "name": "Amit Soni",
+      "dailyTarget": 12,
+      "districts": [],
+      "aliases": [
+        "amit soni",
+        "amit"
+      ]
+    },
+    {
+      "name": "Vivek Srivastava",
+      "dailyTarget": 12,
+      "districts": [],
+      "aliases": [
+        "vivek srivastava",
+        "vivek",
+        "viveck",
+        "vivelk"
+      ]
+    },
+    {
+      "name": "Rup Ranjan Bora",
+      "dailyTarget": 12,
+      "districts": [],
+      "aliases": [
+        "rup ranjan bora",
+        "rup ranjan",
+        "rup",
+        "rupranjan",
+        "rupanjan"
+      ]
+    },
+    {
+      "name": "Sariya Murtuza",
+      "dailyTarget": 20,
+      "districts": [],
+      "aliases": [
+        "sariya murtuza",
+        "sariya",
+        "murtuza",
+        "murtza",
+        "murtaja"
+      ]
+    },
+    {
+      "name": "Prince Gupta",
+      "dailyTarget": 20,
+      "districts": [],
+      "aliases": [
+        "prince gupta",
+        "princegupta",
+        "prince guptha"
+      ]
+    },
+    {
+      "name": "Shubham Meena",
+      "dailyTarget": 20,
+      "districts": [],
+      "aliases": [
+        "Shubham Meena",
+        "ShubhamMeena",
+        "Shubhammeena"
+      ]
+    },
+    {
+      "name": "Sumanta Kumar",
+      "dailyTarget": 20,
+      "districts": [],
+      "aliases": [
+        "sumanta kumar",
+        "sumantakumar",
+        "sumanta"
+      ]
+    },
+    {
+      "name": "Parmeshwar Kumar",
+      "dailyTarget": 20,
+      "districts": [],
+      "aliases": [
+        "parmeshwar kumar",
+        "parmeshwar",
+        "parmeshworkumar"
+      ]
+    }
+  ]
+}

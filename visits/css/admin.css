@@ -1,0 +1,822 @@
+/* =========================
+   ROOT VARIABLES
+========================= */
+
+:root {
+
+    --sidebar-width: 240px;
+
+    --top-header-height: 40px;
+
+    --main-header-height: 70px;
+
+}
+
+/* =========================
+   GLOBAL
+========================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+
+    margin: 0;
+
+    font-family: 'Segoe UI', Roboto, sans-serif;
+
+    background: #f4f6f9;
+
+    overflow-x: hidden;
+
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.sidebar {
+
+    position: fixed;
+
+    top: 0;
+
+    left: 0;
+
+    width: var(--sidebar-width);
+
+    height: 100vh;
+
+    background: linear-gradient(180deg, #071b3a, #05132b);
+
+    color: #fff;
+
+    z-index: 1000;
+
+    display: flex;
+
+    flex-direction: column;
+
+}
+
+/* LOGO */
+
+.sidebar .logo {
+
+    height: 80px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+}
+
+.sidebar .logo img {
+
+    width: 130px;
+
+}
+
+/* MENU */
+
+.sidebar-menu {
+
+    flex: 1;
+
+    padding-top: 10px;
+
+}
+
+.sidebar a {
+
+    display: flex;
+
+    align-items: center;
+
+    padding: 14px 22px;
+
+    gap: 12px;
+
+    color: #cfd8dc;
+
+    text-decoration: none;
+
+    font-size: 15px;
+
+    transition: 0.3s;
+
+}
+
+.sidebar a:hover {
+
+    background: #0f2a52;
+
+}
+
+.sidebar a.active {
+
+    background: #112f5c;
+
+    color: #fff;
+
+}
+
+/* =========================
+   MAIN WRAPPER
+========================= */
+
+.main-wrapper {
+
+    margin-left: var(--sidebar-width);
+
+}
+
+/* =========================
+   TOP HEADER
+========================= */
+
+.top-header {
+
+    position: fixed;
+
+    top: 0;
+
+    left: var(--sidebar-width);
+
+    right: 0;
+
+    height: var(--top-header-height);
+
+    background: #108082;
+
+    color: white;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0 20px;
+
+    z-index: 999;
+
+}
+
+/* =========================
+   MAIN HEADER
+========================= */
+
+.main-header {
+
+    position: fixed;
+
+    top: var(--top-header-height);
+
+    left: var(--sidebar-width);
+
+    right: 0;
+
+    height: var(--main-header-height);
+
+    background: #ffffff;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    padding: 0 20px;
+
+    border-bottom: 1px solid #ddd;
+
+    z-index: 999;
+
+}
+
+.main-header img {
+
+    height: 42px;
+
+}
+
+/* =========================
+   USER BOX
+========================= */
+
+.user-box {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+}
+
+.user-avatar {
+
+    width: 34px;
+
+    height: 34px;
+
+    border-radius: 50%;
+
+    background: #108082;
+
+    color: white;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-weight: bold;
+
+}
+
+/* =========================
+   CONTENT WRAPPER
+========================= */
+
+.container-fluid {
+
+
+    margin-top: calc(var(--top-header-height) + var(--main-header-height));
+
+    padding: 20px;
+
+}
+
+/* =========================
+   CONTENT BOX
+========================= */
+
+.content {
+
+    background: #ffffff;
+
+    padding: 25px;
+
+    border-radius: 14px;
+
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+
+    margin-bottom: 20px;
+
+}
+
+/* =========================
+   KPI CARDS
+========================= */
+
+
+/* =========================
+   SCROLLBAR
+========================= */
+
+::-webkit-scrollbar {
+
+    width: 6px;
+
+}
+
+::-webkit-scrollbar-thumb {
+
+    background: #108082;
+
+    border-radius: 10px;
+
+}
+
+/* =========================
+   MOBILE RESPONSIVE
+========================= */
+
+@media (max-width: 992px) {
+
+    .sidebar {
+
+        left: -240px;
+
+    }
+
+    .sidebar.active {
+
+        left: 0;
+
+    }
+
+    .main-wrapper {
+
+        margin-left: 0;
+
+    }
+
+    .top-header,
+    .main-header {
+
+        left: 0;
+
+    }
+
+    .container-fluid {
+
+        margin-left: 0;
+
+    }
+
+}
+
+/* =========================
+   TABLE SHIMMER ROW
+========================= */
+
+.shimmer-row td {
+
+    padding: 12px;
+
+}
+
+.shimmer-line {
+
+    height: 14px;
+
+    border-radius: 6px;
+
+    background: linear-gradient(90deg,
+            #eeeeee 25%,
+            #dddddd 50%,
+            #eeeeee 75%);
+
+    background-size: 200% 100%;
+
+    animation: shimmer 1.2s infinite;
+
+}
+
+@keyframes shimmer {
+
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+
+}
+
+/* =========================
+   PROFESSIONAL ERP TABLE
+========================= */
+
+.table-box {
+
+    background: #ffffff;
+
+    padding: 22px;
+
+    border-radius: 14px;
+
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+
+    border: 1px solid #e6ecf1;
+
+}
+
+/* TITLE */
+
+.table-box h5 {
+
+    font-weight: 600;
+
+    font-size: 18px;
+
+    color: #2c3e50;
+
+    margin-bottom: 18px;
+
+}
+
+/* TABLE */
+
+.table {
+
+    width: 100%;
+
+    border-collapse: separate;
+
+    border-spacing: 0;
+
+    font-size: 14px;
+
+}
+
+/* HEADER */
+
+.table thead th {
+
+    background: linear-gradient(180deg,
+            #1f2d3d,
+            #162433);
+
+    color: #ffffff;
+
+    font-weight: 600;
+
+    padding: 14px;
+
+    text-align: left;
+
+    border-bottom: none;
+
+    position: sticky;
+
+    top: 0;
+
+    z-index: 2;
+
+}
+
+/* HEADER RADIUS */
+
+.table thead th:first-child {
+
+    border-top-left-radius: 10px;
+
+}
+
+.table thead th:last-child {
+
+    border-top-right-radius: 10px;
+
+}
+
+/* BODY */
+
+.table tbody td {
+
+    padding: 13px 14px;
+
+    border-bottom: 1px solid #edf1f5;
+
+    color: #34495e;
+
+}
+
+/* ZEBRA ROW */
+
+.table tbody tr:nth-child(even) {
+
+    background: #f8fafc;
+
+}
+
+/* HOVER EFFECT */
+
+.table tbody tr:hover {
+
+    background: #eef6ff;
+
+    transition: 0.2s;
+
+}
+
+/* LAST ROW BORDER */
+
+.table tbody tr:last-child td {
+
+    border-bottom: none;
+
+}
+
+/* MOBILE SCROLL */
+
+.table-responsive {
+
+    border-radius: 10px;
+
+    overflow: hidden;
+
+}
+
+/* COLUMN ALIGNMENT */
+
+.table td:nth-child(2) {
+
+    font-weight: 500;
+
+    color: #2c3e50;
+
+}
+
+/* STATE BADGE STYLE */
+
+.table td:nth-child(3) {
+
+    font-weight: 500;
+
+    color: #108082;
+
+}
+
+/* TYPE BADGE */
+
+.table td:nth-child(4) {
+
+    font-weight: 600;
+
+}
+
+/* MANAGER HIGHLIGHT */
+
+.table td:nth-child(5) {
+
+    font-weight: 500;
+
+}
+
+/* SMOOTH SHADOW ON HOVER */
+
+.table-box:hover {
+
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+
+    transition: 0.25s;
+
+}
+
+/* =========================================
+   DASHBOARD CARD SECTION
+========================================= */
+
+.dashboard-cards {
+
+    margin-top: 90px;
+
+}
+
+/* =========================================
+   CARD BOX
+========================================= */
+
+.card-box {
+
+    background: #ffffff;
+
+    border-radius: 20px;
+
+    padding: 24px;
+
+    border: 1px solid #e9edf3;
+
+    box-shadow:
+        0 4px 18px rgba(0, 0, 0, 0.05);
+
+    transition: 0.3s ease;
+
+    position: relative;
+
+    overflow: hidden;
+
+    height: 100%;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 18px;
+
+}
+
+/* TOP BORDER */
+
+.card-box::before {
+
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+
+    left: 0;
+
+    width: 100%;
+
+    height: 5px;
+
+    background:
+        linear-gradient(90deg,
+            #108082,
+            #0b4f6c);
+
+}
+
+/* HOVER EFFECT */
+
+.card-box:hover {
+
+    transform: translateY(-6px);
+
+    box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.10);
+
+}
+
+/* =========================================
+   ICON BOX
+========================================= */
+
+.card-icon {
+
+    min-width: 65px;
+
+    width: 65px;
+
+    height: 65px;
+
+    border-radius: 18px;
+
+    background:
+        linear-gradient(135deg,
+            #108082,
+            #0b4f6c);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    color: #ffffff;
+
+    font-size: 24px;
+
+    box-shadow:
+        0 10px 22px rgba(16, 128, 130, 0.25);
+
+}
+
+/* =========================================
+   CONTENT AREA
+========================================= */
+
+.card-content {
+
+    flex: 1;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+}
+
+/* =========================================
+   CARD TITLE
+========================================= */
+
+.card-title {
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    text-transform: uppercase;
+
+    color: #7b8794;
+
+    margin-bottom: 8px;
+
+    letter-spacing: 0.6px;
+
+    line-height: 1.4;
+
+}
+
+/* =========================================
+   CARD VALUE
+========================================= */
+
+.card-value {
+
+    font-size: 22px;
+
+    font-weight: 700;
+
+    color: #0b1f3a;
+
+    line-height: 1.2;
+
+}
+
+/* NEW / EXISTING */
+
+.card-value span {
+
+    color: #108082;
+
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media(max-width:768px) {
+
+    .card-box {
+
+        padding: 20px;
+
+        gap: 14px;
+
+    }
+
+    .card-icon {
+
+        width: 58px;
+
+        height: 58px;
+
+        min-width: 58px;
+
+        font-size: 20px;
+
+    }
+
+    .card-value {
+
+        font-size: 28px;
+
+    }
+
+}
+
+.table-header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    margin-bottom: 20px;
+
+}
+
+.dashboard-refresh-btn {
+
+    background: #0a7f5a;
+
+    color: #fff;
+
+    border: none;
+
+    padding: 10px 18px;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.3s ease;
+
+}
+
+.dashboard-refresh-btn:hover {
+
+    background: #086a4b;
+
+}
+
+@media (max-width:768px) {
+
+    .table-header {
+
+        flex-direction: column;
+
+        gap: 12px;
+
+        align-items: stretch;
+
+    }
+
+    .dashboard-refresh-btn {
+
+        width: 100%;
+
+    }
+
+}

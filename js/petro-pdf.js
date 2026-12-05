@@ -463,7 +463,7 @@
         },
 
         html2canvas: {
-          scale: 2,
+          scale: Math.max(0.8,Math.min(2,Math.sqrt(12000000/Math.max(1,captureWidth*captureHeight)))),
           useCORS: true,
           allowTaint: false,
           backgroundColor: "#ffffff",
@@ -563,25 +563,20 @@
   }
 
   async function download(order, options = {}) {
-    const { _win, ...pdfOptions } = options || {};
-    const blob = await getBlob(order, pdfOptions);
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename(order);
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2500);
+    const { _win, ...pdfOptions } = options || {},win=_win||global;
+    const blob=await getBlob(order,pdfOptions);
+    if(global.PetroTools?.downloadBlob){await global.PetroTools.downloadBlob(blob,filename(order),win);return filename(order);}
+    const url=win.URL.createObjectURL(blob),a=win.document.createElement("a");
+    a.href=url;a.download=filename(order);a.textContent="Download "+filename(order);
+    win.document.body.prepend(a);a.addEventListener("click",()=>win.setTimeout(()=>{a.remove();win.URL.revokeObjectURL(url)},120000),{once:true});
     return filename(order);
   }
 
-  function cacheKey(order) {
+  function cacheKey(order,options={}) {
     try {
       const o = normalizeOrder(order);
-      let size = 0;
-      try { size = JSON.stringify(order).length; } catch (e) {}
-      return `${o.orderNo}|${size}`;
+      let source=JSON.stringify([order,options]);let h=2166136261;for(let i=0;i<source.length;i++){h=Math.imul(h^source.charCodeAt(i),16777619)}
+      return `${o.orderNo}|${source.length}|${h>>>0}`;
     } catch (e) {
       return "";
     }
@@ -589,10 +584,11 @@
 
   async function getBlob(order, options = {}) {
     const tools = global.PetroTools;
-    const key = cacheKey(order);
+    const key = cacheKey(order,options);
     const hit = tools && tools.cachedBlob(key);
     if (hit) return hit;
     const blob = await createBlob(order, options);
+    if(!blob||blob.size<100||await blob.slice(0,5).text()!=="%PDF-")throw new Error("PDF generation returned an invalid file. Please retry.");
     if (tools) tools.storeBlob(key, blob);
     return blob;
   }
@@ -673,10 +669,10 @@
 
     doc.getElementById("petroPreviewPrint")?.addEventListener("click", () => w.print());
     doc.getElementById("petroPreviewDownload")?.addEventListener("click", () => {
-      w.opener.PetroPDF.download(order, options).catch((e) => w.alert(e.message));
+      global.PetroPDF.download(order, { ...options, _win: w }).catch((e) => w.alert(e.message));
     });
     doc.getElementById("petroPreviewShare")?.addEventListener("click", () => {
-      w.opener.PetroPDF.share(order, { ...options, _win: w }).catch((e) => { if (e && e.name !== "AbortError") w.alert(e.message); });
+      global.PetroPDF.share(order, { ...options, _win: w }).catch((e) => { if (e && e.name !== "AbortError") w.alert(e.message); });
     });
 
     if (options.autoPrint) {

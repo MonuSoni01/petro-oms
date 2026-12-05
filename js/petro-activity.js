@@ -48,6 +48,7 @@
     salesman_added:   { icon: "fa-user-plus",        color: "#0f9a5d", bg: "#e3f8ee", title: "Salesman added" },
     salesman_updated: { icon: "fa-user-pen",         color: "#276ddd", bg: "#e5f0ff", title: "Salesman updated" },
     salesman_deleted: { icon: "fa-user-xmark",       color: "#c0392b", bg: "#fde8e8", title: "Salesman deleted" },
+    visit_created:  { icon: "fa-location-dot",       color: "#0284c7", bg: "#e0f2fe", title: "Visit submitted" },
     deleted:        { icon: "fa-trash-can",          color: "#c0392b", bg: "#fde8e8", title: "Order deleted" },
     _default:       { icon: "fa-clock-rotate-left",  color: "#475569", bg: "#eef2f6", title: "Activity" }
   };

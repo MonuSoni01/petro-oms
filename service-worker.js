@@ -3,7 +3,7 @@
    NETWORK FIRST + SAFE OFFLINE CACHE
 ========================================= */
 
-const CACHE_NAME = "petro-oms-team-20261117-v1";
+const CACHE_NAME = "petro-erp-unified-20261205-v7";
 
 /* New service worker ko immediately activate karo */
 self.addEventListener("message", function (event) {
@@ -20,6 +20,8 @@ const STATIC_ASSETS = [
   "/index.html",
   "/css/oms-home.css",
   "/js/oms-home.js",
+  "/js/petro-sales-visits.js",
+  "/visits/js/app-config.js",
   "/js/petro-app-tools.js",
   "/js/petro-pdf.js",
   "/js/petro-activity.js",
@@ -43,6 +45,20 @@ const STATIC_ASSETS = [
   "/images/app.webp",
   "/images/app-icon.png",
 
+  "/js/petro-read-cache.js",
+  "/js/petro-unified-nav.js",
+  "/visits/index.html",
+  "/visits/today.html",
+  "/visits/js/auth-check.js",
+  "/visits/js/app-config.js",
+  "/visits/js/form.js",
+  "/visits/js/today.js",
+  "/visits/data/sales-team.json",
+  "/visits/data/city-state.json",
+  "/visits/css/style.css",
+  "/visits/css/form.css",
+  "/visits/css/responsive.css",
+  "/visits/css/today.css",
   "/offline.html"
 ];
 

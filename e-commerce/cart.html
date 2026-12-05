@@ -989,7 +989,7 @@
 
         }
     </style>
-</head>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261205.7"></script></head>
 
 <body class="main-page">
 
@@ -1341,7 +1341,7 @@
     <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="/js/jquery.appear.js"></script>
     <script src="/js/script.js"></script>
-    <script type="module" src="/js/main.js"></script>
+    <script type="module" src="/js/main.js?v=20261205.merge1"></script>
     <script type="module" src="/js/home-logic.js"></script>
 
     <script type="module">
@@ -1569,6 +1569,7 @@
                 };
 
                 const docRef = await addDoc(collection(db, "products"), orderData);
+                void window.PetroReads?.invalidate();
                 console.log("Order submitted successfully:", docRef.id);
 
                 // ACTIVITY LOG – order created (never blocks the order)
@@ -2434,11 +2435,11 @@
     <!-- Firebase compat SDK for global subscription/renewal manager -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
-    <script src="/js/petro-users.js?v=20261117.team1"></script>
-    <script src="/js/petro-activity.js?v=20261117.team1"></script>
+    <script src="/js/petro-users.js?v=20261205.6"></script>
+    <script src="/js/petro-activity.js?v=20261205.5"></script>
     <script src="/js/petro-profile.js?v=20261117.team1"></script>
     <!-- Global OMS Subscription & Renewal Manager -->
-    <script src="/js/subscription-manager.js?v=2026.09.02.3"></script>
+    <script src="/js/subscription-manager.js?v=20261205.6"></script>
 </body>
 
 </html>

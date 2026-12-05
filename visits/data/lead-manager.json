@@ -1,0 +1,89 @@
+{
+  "version": "2026-09-09",
+  "leadManagers": [
+    {
+      "name": "Ankit Kalra",
+      "dailyTarget": 12,
+      "aliases": [
+        "ankit kalra",
+        "ankit"
+      ]
+    },
+    {
+      "name": "Amit Soni",
+      "dailyTarget": 12,
+      "aliases": [
+        "amit soni",
+        "amit"
+      ]
+    },
+    {
+      "name": "Vivek Srivastava",
+      "dailyTarget": 12,
+      "aliases": [
+        "vivek srivastava",
+        "vivek",
+        "viveck",
+        "vivelk"
+      ]
+    },
+    {
+      "name": "Rup Ranjan Bora",
+      "dailyTarget": 12,
+      "aliases": [
+        "rup ranjan bora",
+        "rup ranjan",
+        "rup",
+        "rupranjan",
+        "rupanjan"
+      ]
+    },
+    {
+      "name": "Sariya Murtuza",
+      "dailyTarget": 20,
+      "aliases": [
+        "sariya murtuza",
+        "sariya",
+        "murtuza",
+        "murtza",
+        "murtaja"
+      ]
+    },
+    {
+      "name": "Prince Gupta",
+      "dailyTarget": 20,
+      "aliases": [
+        "prince gupta",
+        "princegupta",
+        "prince guptha"
+      ]
+    },
+    {
+      "name": "Shubham Meena",
+      "dailyTarget": 20,
+      "aliases": [
+        "Shubham Meena",
+        "Shubhammeena",
+        "Shubham Meena"
+      ]
+    },
+    {
+      "name": "Sumanta Kumar",
+      "dailyTarget": 20,
+      "aliases": [
+        "sumanta kumar",
+        "sumantakumar",
+        "sumanta"
+      ]
+    },
+    {
+      "name": "Parmeshwar Kumar",
+      "dailyTarget": 20,
+      "aliases": [
+        "parmeshwar kumar",
+        "parmeshwar",
+        "parmeshworkumar"
+      ]
+    }
+  ]
+}

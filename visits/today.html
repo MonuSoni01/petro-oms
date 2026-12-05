@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Today's Visit Summary | PETRO</title>
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="css/style.css?v=20260829-90" />
+    <link rel="stylesheet" href="css/today.css?v=20260829-90" />
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261205.7"></script><script src="/visits/js/auth-check.js?v=20261205.1"></script></head>
+<body>
+    <header>
+        <div class="top-bar">
+            <div class="shell top-bar-inner">
+                <a class="top-contact-link" href="tel:+918000007336">
+                    <i class="fa-solid fa-phone"></i><span>+91-8000007336</span>
+                </a>
+                <a class="top-contact-link top-email" href="mailto:contact@petroindustech.com">
+                    <i class="fa-solid fa-envelope"></i><span>contact@petroindustech.com</span>
+                </a>
+            </div>
+        </div>
+
+        <nav class="top-nav">
+            <div class="shell nav-inner today-nav">
+                <a href="/index.html" class="brand" aria-label="Back to EOD form">
+                    <img src="logo.webp" alt="PETRO" class="brand-logo"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+                    <span class="brand-fallback">PETRO</span>
+                </a>
+                <div class="nav-actions"><a class="btn-ui btn-outline" href="/index.html"><i class="fa-solid fa-house"></i> ERP Home</a>
+                    <a href="index.html" class="btn-ui btn-outline today-nav-btn" title="Back to Form">
+                        <i class="fa-solid fa-arrow-left"></i><span>Form</span>
+                    </a>
+                    <button id="refreshDashboardBtn" type="button" class="btn-ui btn-primary today-nav-btn">
+                        <i class="fa-solid fa-rotate"></i><span>Refresh</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="summary-section">
+        <div class="shell summary-shell">
+            <section class="summary-hero">
+                <div>
+                    <div class="summary-kicker"><i class="fa-solid fa-chart-column"></i> Daily Visit Dashboard</div>
+                    <h1>Today's Form Summary</h1>
+                    <p id="summaryDate">Loading date...</p>
+                </div>
+                <div class="source-wrap">
+                    <span id="sourceBadge" class="source-badge">Loading</span>
+                    <span id="lastUpdated" class="last-updated"></span>
+                </div>
+            </section>
+
+            <div id="dashboardNotice" class="dashboard-notice" hidden></div>
+            <div id="syncFailureNotice" class="sync-failure-notice" hidden></div>
+
+            <section class="stats-grid" aria-label="Today summary">
+                <article class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-file-circle-check"></i></div>
+                    <div><span>Total Forms</span><strong id="statTotal">0</strong></div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-cloud-check"></i></div>
+                    <div><span>Synced</span><strong id="statSynced">0</strong></div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-clock"></i></div>
+                    <div><span>Pending</span><strong id="statPending">0</strong></div>
+                </article>
+                <article class="stat-card failed-stat">
+                    <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <div><span>Failed</span><strong id="statFailed">0</strong></div>
+                </article>
+                <article class="stat-card media-stat">
+                    <div class="stat-icon"><i class="fa-solid fa-paperclip"></i></div>
+                    <div><span>Media Queue</span><strong id="statMediaPending">0</strong></div>
+                </article>
+                <article class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-box"></i></div>
+                    <div><span>Orders</span><strong id="statOrders">0</strong></div>
+                </article>
+                <article class="stat-card amount-card">
+                    <div class="stat-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                    <div><span>Order Amount</span><strong id="statAmount">₹0</strong></div>
+                </article>
+            </section>
+
+            <section class="dashboard-card">
+                <div class="card-heading">
+                    <div>
+                        <h2><i class="fa-solid fa-user-group"></i> Person-wise Forms</h2>
+                        <p>Lead Owner ke according aaj ke visits</p>
+                    </div>
+                </div>
+                <div id="ownerSummary" class="owner-summary">
+                    <div class="empty-state">Loading...</div>
+                </div>
+            </section>
+
+
+
+            <section class="dashboard-card">
+                <div class="card-heading">
+                    <div>
+                        <h2><i class="fa-solid fa-users-gear"></i> Manager-wise Forms</h2>
+                        <p>Lead Manager ke according aaj ke visits</p>
+                    </div>
+                </div>
+                <div id="managerSummary" class="owner-summary">
+                    <div class="empty-state">Loading...</div>
+                </div>
+            </section>
+
+            <section class="dashboard-card recent-card">
+                <div class="card-heading">
+                    <div>
+                        <h2><i class="fa-solid fa-list-check"></i> Today's Visits</h2>
+                        <p>Latest submitted visits first</p>
+                    </div>
+                </div>
+                <div id="visitList" class="visit-list">
+                    <div class="empty-state">Loading...</div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+    <script src="js/app-config.js?v=20260909-92"></script>
+    <script src="js/today.js?v=20261205.4"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script><script src="/js/subscription-manager.js?v=20261205.6"></script></body>
+</html>

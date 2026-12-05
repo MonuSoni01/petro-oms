@@ -15,6 +15,7 @@ scrim.addEventListener('click',close);document.addEventListener('keydown',e=>{if
 window.addEventListener('resize',()=>{if(innerWidth>768)close();});
 toolbar.querySelector('#petroChangeRole').addEventListener('click',async()=>{
  if(!confirm('Switch role? You will need to sign in again.'))return;
+ await window.PetroReads?.invalidate();
  try{if(window.firebase?.auth && firebase.apps?.length && firebase.auth().currentUser)await firebase.auth().signOut();}catch(e){console.warn('Admin sign out',e);}
  ['adminUid','adminEmail','adminName','adminRole','adminRawRole','adminStatus','adminDocId','loggedAdmin','user_email','firebaseAuthLogin','erp_role','user_role','user_name','salesman','loggedSalesman','prefix','salesmanPrefix','loginTime','sessionExpiresAt'].forEach(k=>localStorage.removeItem(k));
  location.href='/index.html';

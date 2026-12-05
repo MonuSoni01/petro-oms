@@ -1,0 +1,445 @@
+/* ==============================================
+   ALL VISIT PAGE — DEDICATED CSS
+   Inherits: admin.css (sidebar, headers, global)
+   This file: page-specific styles only
+============================================== */
+
+/* ── CONTENT AREA ── */
+.content {
+    margin-left: 240px;
+    margin-top: 110px;
+    padding: 24px;
+    background: #f4f6f9;
+    min-height: calc(100vh - 110px);
+}
+
+/* ==============================================
+   FILTER CARD
+============================================== */
+
+.filter-card {
+    background: #ffffff;
+    padding: 20px 24px;
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+    margin-bottom: 20px;
+    border: 1px solid #e2e8f0;
+}
+
+.filter-card h3 {
+    margin: 0 0 16px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #1e293b;
+    letter-spacing: 0.2px;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    align-items: end;
+}
+
+.filter-grid > div {
+    display: flex;
+    flex-direction: column;
+}
+
+.filter-grid label {
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+.filter-grid input,
+.filter-grid select {
+    height: 40px;
+    padding: 0 12px;
+    font-size: 13.5px;
+    border-radius: 8px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #1e293b;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.filter-grid input:hover,
+.filter-grid select:hover {
+    border-color: #94a3b8;
+}
+
+.filter-grid input:focus,
+.filter-grid select:focus {
+    border-color: #108082;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(16,128,130,0.12);
+}
+
+.filter-grid input::placeholder {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+@media (max-width: 1200px) { .filter-grid { grid-template-columns: repeat(3,1fr); } }
+@media (max-width: 768px)  { .filter-grid { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 480px)  { .filter-grid { grid-template-columns: 1fr; } }
+
+/* ==============================================
+   LOADING STATE
+============================================== */
+
+#loadingState {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 70px 20px;
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+}
+
+.load-spinner {
+    width: 54px;
+    height: 54px;
+    border: 5px solid #e2e8f0;
+    border-top-color: #108082;
+    border-radius: 50%;
+    animation: spin 0.85s linear infinite;
+    margin-bottom: 20px;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+#loadTitle {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 6px;
+}
+
+#loadCount {
+    font-size: 42px;
+    font-weight: 800;
+    color: #108082;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin: 4px 0 6px;
+    min-height: 52px;
+}
+
+#loadSub {
+    font-size: 13px;
+    color: #64748b;
+}
+
+/* ==============================================
+   RECORD BAR
+============================================== */
+
+#recordBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #64748b;
+    padding: 0 2px;
+}
+
+#recordBar strong {
+    color: #1e293b;
+    font-weight: 700;
+}
+
+#pageInfo {
+    color: #475569;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+/* ==============================================
+   TABLE WRAPPER
+============================================== */
+
+#tableWrapper {
+    background: #ffffff;
+    border-radius: 14px;
+    border: 1.5px solid #cbd5e1;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+    overflow: hidden;
+}
+
+/* ==============================================
+   TABLE — END TO END, FULL BORDERS
+============================================== */
+
+#tableWrapper table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    table-layout: auto;
+}
+
+/* ── HEADER ── */
+#tableWrapper thead tr {
+    background: linear-gradient(180deg, #1e293b 0%, #162032 100%);
+}
+
+#tableWrapper thead th {
+    padding: 13px 14px;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    white-space: nowrap;
+    /* full border on all sides */
+    border: 1px solid rgba(255,255,255,0.1);
+    border-top: none;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+#tableWrapper thead th:first-child { border-left: none; }
+#tableWrapper thead th:last-child  { border-right: none; }
+
+/* ── BODY ROWS ── */
+#tableWrapper tbody tr {
+    transition: background 0.15s;
+}
+
+/* Zebra */
+#tableWrapper tbody tr:nth-child(odd)  { background: #ffffff; }
+#tableWrapper tbody tr:nth-child(even) { background: #f8fafc; }
+
+/* Hover */
+#tableWrapper tbody tr:hover { background: #eef6f6; }
+
+/* ── BODY CELLS — full borders end-to-end ── */
+#tableWrapper tbody td {
+    padding: 11px 14px;
+    color: #334155;
+    font-size: 13.5px;
+    line-height: 1.45;
+    /* every cell gets all 4 borders */
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    border-left: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+/* First col left flush */
+#tableWrapper tbody td:first-child { border-left: none; }
+/* Last col right flush */
+#tableWrapper tbody td:last-child  { border-right: none; }
+
+/* Last row bottom flush */
+#tableWrapper tbody tr:last-child td { border-bottom: none; }
+
+/* S.No column */
+#tableWrapper tbody td:nth-child(1) {
+    font-weight: 700;
+    color: #64748b;
+    width: 52px;
+    text-align: center;
+}
+
+/* Date column */
+#tableWrapper tbody td:nth-child(2) {
+    font-weight: 600;
+    color: #1e293b;
+    white-space: nowrap;
+}
+
+/* Company Name */
+#tableWrapper tbody td:nth-child(4) {
+    font-weight: 600;
+    color: #0f172a;
+    min-width: 180px;
+}
+
+/* State */
+#tableWrapper tbody td:nth-child(7) {
+    color: #108082;
+    font-weight: 600;
+}
+
+/* Type badge inline */
+#tableWrapper tbody td:nth-child(8) {
+    font-weight: 700;
+}
+
+/* Order column */
+#tableWrapper tbody td:nth-child(12) {
+    text-align: center;
+    font-weight: 700;
+}
+
+/* Remark */
+#tableWrapper tbody td:nth-child(14) {
+    color: #475569;
+    white-space: normal;
+    min-width: 140px;
+}
+
+/* ==============================================
+   VIEW BUTTON
+============================================== */
+
+.view-btn {
+    background: #108082;
+    color: #fff !important;
+    padding: 5px 13px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.2s, transform 0.15s;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+}
+
+.view-btn:hover:not(:disabled) {
+    background: #0b6264;
+    transform: translateY(-1px);
+}
+
+.view-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.view-btn:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Spinner inside button */
+.view-btn .spinner {
+    width: 10px;
+    height: 10px;
+    border: 2px solid rgba(255,255,255,0.35);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: none;
+    flex-shrink: 0;
+}
+
+.view-btn.loading .spinner  { display: inline-block; }
+.view-btn.loading .btn-text { display: none; }
+
+/* ==============================================
+   SHIMMER ROWS
+============================================== */
+
+.shimmer-line {
+    height: 15px;
+    width: 100%;
+    border-radius: 6px;
+    background: linear-gradient(
+        90deg,
+        #f1f5f9 25%,
+        #e2e8f0 50%,
+        #f1f5f9 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position:  200% 0; }
+}
+
+/* ==============================================
+   PAGINATION
+============================================== */
+
+#paginationBox {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 18px 16px;
+    flex-wrap: wrap;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+#paginationBox button {
+    padding: 7px 13px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+    transition: all 0.2s;
+    min-width: 36px;
+    text-align: center;
+}
+
+#paginationBox button:hover:not(:disabled) {
+    background: #108082;
+    color: #fff;
+    border-color: #108082;
+    transform: translateY(-1px);
+}
+
+#paginationBox button.active {
+    background: #108082;
+    color: #fff;
+    border-color: #108082;
+    box-shadow: 0 3px 10px rgba(16,128,130,0.3);
+}
+
+#paginationBox button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ==============================================
+   MOBILE RESPONSIVE
+============================================== */
+
+@media (max-width: 992px) {
+    .content {
+        margin-left: 0;
+        margin-top: 110px;
+        padding: 16px;
+    }
+}
+
+@media (max-width: 768px) {
+    #tableWrapper {
+        overflow-x: auto;
+    }
+
+    #tableWrapper table {
+        min-width: 900px;
+    }
+
+    #recordBar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+}

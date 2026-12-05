@@ -214,3 +214,53 @@ body{display:flex;justify-content:center;align-items:flex-start;padding:0 0 env(
 @media(min-width:600px){.login-overlay[data-role="admin"]{align-items:center;padding:14px 0}.login-overlay[data-role="admin"] .login-panel{border-radius:28px;min-height:calc(100dvh - 28px)!important}.login-overlay[data-role="admin"] .login-identity{border-radius:28px 28px 0 0!important}}
 @media(max-width:390px){.login-overlay[data-role="admin"] .login-title{min-height:194px;padding:76px 17px 42px}.login-overlay[data-role="admin"] .login-title h3{font-size:22px;gap:10px}.login-overlay[data-role="admin"] .login-title h3::before{width:48px;height:48px;font-size:21px}.login-overlay[data-role="admin"] #loginFrameHolder{margin:-27px 10px 0!important;padding:17px 13px}.login-overlay[data-role="admin"] iframe{height:365px;min-height:365px}.login-overlay[data-role="admin"] .sales-form-intro{font-size:12px}}
 @media(max-height:700px){.login-overlay[data-role="admin"] .login-title{min-height:176px;padding-top:70px;padding-bottom:36px}.login-overlay[data-role="admin"] iframe{height:355px;min-height:355px}.login-overlay[data-role="sales"] .login-title{min-height:184px!important;padding-top:69px!important}}
+
+/* Unified sales workspace: activity tabs, visit filters, and timeline. */
+.recent-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:#e6efef;border-radius:14px;margin:24px 0 12px}
+.recent-tabs button{border:0;border-radius:10px;background:transparent;color:#58717a;font:600 12px Poppins,Arial,sans-serif;padding:12px 4px;cursor:pointer}
+.recent-tabs button.active{background:white;color:#087d73;box-shadow:0 2px 7px #234b4b14}
+.visit-notice{font-size:11px;color:#627580;margin:8px 0;line-height:1.5}.visit-notice:empty{display:none}
+.visit-tools{grid-template-columns:repeat(2,minmax(0,1fr))!important}.visit-tools input{width:100%;min-width:0;border:1px solid #dce8eb;border-radius:9px;background:white;color:#132d3d;padding:9px;font:inherit}
+.visit-actions{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.visit-actions button,.visit-actions a{border:1px solid #d8e8e5;background:#fff;color:#087d73;font:600 11px Poppins,Arial,sans-serif;border-radius:9px;padding:8px 10px;text-decoration:none;cursor:pointer}
+.visit-card{background:white;border:1px solid #e1eaed;border-radius:15px;padding:12px;margin-bottom:9px;box-shadow:0 4px 16px #173b3a08}.visit-card summary{cursor:pointer;list-style:none}.visit-card summary::-webkit-details-marker{display:none}.visit-card-title{display:flex;justify-content:space-between;align-items:center;gap:10px}.visit-card-title b{font-size:13px;overflow-wrap:anywhere}.visit-card small,.visit-card p{font-size:11px;color:#65778a;line-height:1.5;overflow-wrap:anywhere}.visit-card small{display:block;margin:5px 0}.visit-card .modal-grid{margin:12px 0 0}.visit-card .modal-field b{white-space:normal;overflow-wrap:anywhere}.customer-history-heading{font-size:12px;margin:10px 12px;color:#087d73}.customer-visit-history{padding:0 10px 10px}.customer-visit-history .visit-card{margin:6px 0;background:#f6fbfa;box-shadow:none}.customer-total{min-width:0}.customer-main{min-width:0}.customer-main b{overflow-wrap:anywhere}
+.bottom-nav .nav-item{min-width:0;font-size:clamp(9px,2.4vw,11px);white-space:nowrap}.bottom-nav .nav-item span:not(.nav-plus){letter-spacing:-.2px}
+
+/* Compact order list and accessible call action. */
+#ordersView .page-heading{padding:0;margin:0 0 8px}#ordersView .page-heading h1{margin:0;font-size:23px;line-height:1.2}
+#ordersView .search-box{margin:0 0 8px;padding:8px 10px;min-height:38px}
+#ordersView .order-tools{gap:6px;margin:0 0 7px}
+#ordersView .order-tools select,#ordersView .order-tools button{min-height:34px;padding:6px 8px}
+#ordersView .orders-top-controls{margin:4px 0 6px;gap:6px}
+#ordersView .list-count{margin:5px 0 8px}#ordersView .order-row{padding:10px 11px;gap:8px}
+#ordersView .order-actions{margin-top:5px;gap:5px}
+#ordersView .order-actions button{padding:5px 8px;font-size:10px}
+.visit-call{color:#087b75;text-decoration:none;font-weight:600;white-space:nowrap}.visit-call i{font-size:10px}.visit-call:focus-visible{outline:2px solid #FFD43B;outline-offset:2px}
+
+/* ===== v4 (2026-12-05): My Visits cards — same pattern as My Orders ===== */
+.visit-card{padding:0;overflow:hidden}
+.visit-card>summary.visit-sum{display:flex!important;align-items:flex-start!important;gap:10px!important;padding:12px 11px!important;cursor:pointer;list-style:none;flex-direction:row!important}
+.visit-card>summary.visit-sum::-webkit-details-marker{display:none}
+.visit-icon{height:38px;width:38px;border-radius:13px;display:grid;place-items:center;background:#e5f4fb;color:#0b78a8;flex-shrink:0}
+.visit-icon i{font-size:16px}
+.visit-copy{min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.visit-card .visit-name{font-size:13px;line-height:1.3;color:#0b223d;overflow-wrap:anywhere;font-weight:700}
+.visit-card .visit-meta{display:block;margin:0;font-size:10.5px;color:#6a7b8e;line-height:1.35}
+.visit-card .order-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.visit-tag{display:inline-flex;align-items:center;border-radius:999px;font-size:9px;font-weight:700;padding:4px 8px;line-height:1.25;background:#eef3f7;color:#3c5267}
+.visit-tag.warn{background:#fff1e0;color:#a35300}
+.visit-actions-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.visit-actions-row a{display:inline-flex;align-items:center;gap:5px;background:#f0f6f8;border:1px solid #d6e9e9;color:#087b77;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:700;min-height:32px;text-decoration:none;white-space:nowrap}
+.visit-actions-row a.whatsapp-action{background:#e5fbed;color:#137a3a;border-color:#bdebcf}
+.visit-right{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;max-width:34%;text-align:right}
+.visit-right b{font-size:12.5px;color:#0b223d;overflow-wrap:anywhere}
+.visit-card .visit-right small{display:block;margin:0;font-size:10px;color:#768094;white-space:nowrap}
+.visit-chev{font-size:11px;color:#8aa0b0;margin-top:4px;transition:transform .2s}
+.visit-card[open] .visit-chev{transform:rotate(180deg)}
+.visit-card .visit-detail-grid{margin:0!important;padding:0 11px 12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.visit-card .visit-remark{grid-column:1/-1}
+.visit-card .visit-remark b{white-space:pre-wrap;font-weight:600;line-height:1.45}
+/* Visit cards inside Customers → Visit history */
+.customer-visit-history{padding:0 10px 10px}
+.customer-visit-history .visit-card{margin:7px 0;background:#f7fbfb;box-shadow:none;border-color:#e3eeee}
+.customer-visit-history .visit-card>summary.visit-sum{padding:10px 9px!important}
+@media(max-width:380px){.visit-actions-row a{padding:6px 7px;font-size:9.5px}.visit-right{max-width:30%}}

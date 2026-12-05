@@ -807,8 +807,18 @@
     };
   }
 
+  function applySavedOrder(source,id,patch) {
+    for(const map of [state.ordersMap,state.productTopMap,state.productNestedMap]){
+      const existing=map.get(id);
+      if(existing&&existing.source===source)map.set(id,{...existing,...patch});
+    }
+    void PetroReads.invalidate();
+    mergeAndRender();
+  }
+
   function attachQueryListener({ name, query, targetMap, source }) {
-    const unsubscribe = query.onSnapshot(
+    const field=targetMap==="productNestedMap"?"partyDetails.orderNo":"orderNo";
+    PetroReads.get(query,PetroReads.salesKey(state.prefix,source,field)).then(
       (snapshot) => {
         const nextMap = new Map();
 
@@ -830,7 +840,7 @@
       }
     );
 
-    state.unsubscribers.push(unsubscribe);
+
   }
 
   function startRealtimeListeners() {
@@ -1478,6 +1488,7 @@
 
     try {
       await state.db.collection(source).doc(orderId).update(updateData);
+      applySavedOrder(source,orderId,{...updateData,updatedAt:new Date()});
 
       selectElement.dataset.currentStatus = newStatus;
 
@@ -1976,6 +1987,7 @@
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
 
+      applySavedOrder(safeSource(order.source),orderId,{status:"Delivered",billImage:driveData.fileUrl,billUrl:driveData.fileUrl,billDriveId:driveData.fileId,billType:file.type,billFileName:file.name,billAmount:amount,deliveredAt:new Date(),updatedAt:new Date()});
       await logActivity({
         orderId,
         orderNo: order.orderNo || "",
@@ -2590,6 +2602,7 @@ padding:5px;
   /* -------------------------------------------------------------------------- */
 
   async function logoutSalesUser() {
+    await window.PetroReads?.invalidate();
     try { if (window.PetroActivity) await window.PetroActivity.logout(); } catch (e) {}
     clearLoginSession();
     localStorage.removeItem("admin");

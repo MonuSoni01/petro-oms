@@ -13,8 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/css/oms-home.css?v=20261117.team1">
-</head>
+  <link rel="stylesheet" href="/css/oms-home.css?v=20261205.4">
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261205.7"></script></head>
 
 <body>
   <div class="shell">
@@ -24,7 +24,7 @@
     <div class="profile-menu" id="profileMenu" hidden>
       <div class="pm-name" id="profileName">My profile</div>
       <div class="pm-role" id="profileRole"></div><a id="fullDashboardLink" href="sales-dashboard.html">Full dashboard
-        <i class="fa-solid fa-arrow-up-right-from-square"></i></a><button id="menuClearCacheBtn" type="button" style="background:#eefaf7;color:#07605c"><i class="fa-solid fa-broom"></i> Clear cache &amp; refresh</button><button id="logoutBtn"><i
+        <i class="fa-solid fa-arrow-up-right-from-square"></i></a><button type="button" data-view="reports"><i class="fa-solid fa-chart-column"></i> My Reports</button><button id="logoutBtn"><i
           class="fa-solid fa-right-from-bracket"></i> Log out</button>
     </div>
     <main id="appMain">
@@ -62,16 +62,14 @@
               Orders</span>
           </div>
           <div class="stat teal">
-            <div class="stat-top"><i class="fa-solid fa-indian-rupee-sign"></i><b id="statValue">—</b></div><span>Total
-              Order Value</span>
+            <div class="stat-top"><i class="fa-solid fa-location-dot"></i><b id="statVisitTotal">—</b></div><span>Total Visits</span>
           </div>
           <div class="stat purple">
-            <div class="stat-top"><i class="fa-solid fa-file-circle-exclamation"></i><b id="statBillPending">—</b></div>
-            <span>Bills Pending</span><small id="statBills">— bills uploaded</small>
+            <div class="stat-top"><i class="fa-solid fa-calendar-day"></i><b id="statVisitToday">—</b></div><span>Today Visits</span>
           </div>
           <div class="stat red">
-            <div class="stat-top"><i class="fa-solid fa-circle-xmark"></i><b id="statCancelled">—</b></div>
-            <span>Cancelled Orders</span>
+            <div class="stat-top"><i class="fa-solid fa-file-circle-exclamation"></i><b id="statBillPending">—</b></div>
+            <span>Bills Pending</span><small id="statBills">— bills uploaded</small>
           </div>
         </section>
         <div class="section-line order-heading">
@@ -91,19 +89,19 @@
             <p>Quick, simple order entry</p>
             <div class="card-cta">Get Started <i class="fa-solid fa-arrow-right"></i></div>
           </a></div>
-        <div class="section-line">
-          <h2>Recent Orders</h2><button class="text-link" data-view="orders">View all <i
-              class="fa-solid fa-arrow-right"></i></button>
+        <div class="recent-tabs" role="group" aria-label="Recent activity">
+          <button type="button" data-recent="orders" aria-pressed="true" class="active">Recent Orders</button>
+          <button type="button" data-recent="visits" aria-pressed="false">Recent Visits</button>
         </div>
-        <div class="recent-list" id="recentOrders">
-          <p class="empty">Sign in to view your orders.</p>
-        </div>
+        <div class="recent-list" id="recentOrders"><p class="empty">Sign in to view your orders.</p></div>
+        <div class="recent-list" id="recentVisits" hidden><p class="empty">Loading visits…</p></div>
+        <p class="visit-notice" id="homeVisitNotice" aria-live="polite"></p>
         <footer class="footer">PETRO OMS <small>SIMPLE • SMART • STRONGER TOGETHER</small></footer>
       </section>
       <section id="ordersView" class="view">
-        <div c lass="page-heading">
+        <div class="page-heading">
           <h1>My Orders</h1>
-          <p>Orders linked to your account</p>
+          
         </div><label class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="orderFilter"
             placeholder="Search any order detail, party, mobile, city..." aria-label="Filter orders"></label>
         <div class="order-tools"><label>Status<select id="orderStatusFilter">
@@ -150,19 +148,31 @@
         </div><a class="open-full" id="reportManageLink" href="sales-dashboard.html">Detailed dashboard and bill
           management <i class="fa-solid fa-arrow-right"></i></a>
       </section>
+      <section id="visitsView" class="view">
+        <div class="page-heading"><h1>My Visits</h1><p>Visit history assigned to your account</p></div>
+        <label class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="visitFilter" placeholder="Search customer, phone, city, remark…" aria-label="Search visits"></label>
+        <div class="customer-tools visit-tools">
+          <label>From<input type="date" id="visitFrom"></label><label>To<input type="date" id="visitTo"></label>
+          <label>Order received<select id="visitOutcome"><option value="">All</option><option value="YES">Yes</option><option value="NO">No</option></select></label>
+          <label>Customer<select id="visitType"><option value="">All</option><option value="new">New</option><option value="existing">Existing</option></select></label>
+        </div>
+        <div class="visit-actions"><button type="button" id="visitTodayFilter">Today</button><button type="button" id="visitReset">Reset</button><button type="button" id="visitRefresh">Refresh</button><a href="/visits/today.html">Upload / sync status</a></div>
+        <p id="visitNotice" class="visit-notice" aria-live="polite"></p><p id="visitCount" class="list-count" aria-live="polite"></p>
+        <div id="visitList" class="customer-list"></div><nav id="visitPagination" class="pagination-bar" aria-label="Visit pages"></nav>
+      </section>
       <section id="customersView" class="view">
         <div class="page-heading">
           <h1>My Customers</h1>
-          <p>Customers associated with your orders</p>
+          <p>Customers from your orders and visits</p>
         </div><label class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="customerFilter"
             placeholder="Search party, phone, city, order ID, type..." aria-label="Filter customers"></label>
         <div class="customer-tools"><label>Sort by<select id="customerSort">
               <option value="value">Highest value</option>
               <option value="recent">Most recent</option>
-              <option value="orders">Most orders</option>
+              <option value="orders">Most orders</option><option value="visits">Most visits</option>
               <option value="name">Customer name</option>
             </select></label><label>Order status<select id="customerStatus">
-              <option value="">All orders</option>
+              <option value="">All customers</option><option value="visit-only">Visit only</option><option value="order-only">Order only</option><option value="both">Orders + visits</option>
               <option value="Pending">Pending</option>
               <option value="Delivered">Delivered</option>
               <option value="Cancelled">Cancelled</option>
@@ -171,16 +181,16 @@
               <option value="">All cities</option>
             </select></label></div>
         <div class="list-count" id="customerCount" aria-live="polite"></div>
-        <div id="customerList" class="customer-list"></div>
+        <div id="customerList" class="customer-list"></div><nav id="customerPagination" class="pagination-bar" aria-label="Customer pages"></nav>
       </section>
     </main>
-    <nav class="bottom-nav" aria-label="Main navigation"><button data-view="home" class="nav-item selected"><i
-          class="fa-solid fa-house"></i><span>Home</span></button><button data-view="orders" class="nav-item"><i
-          class="fa-solid fa-box"></i><span>My Orders</span></button><button id="visitNav" class="nav-item visit-nav"
-        aria-label="Open Sales Visit Form"><span class="nav-plus"><i class="fa-solid fa-plus"></i></span><span>Sales
-          Visit</span></button><button data-view="reports" class="nav-item"><i
-          class="fa-solid fa-chart-column"></i><span>Reports</span></button><button data-view="customers"
-        class="nav-item"><i class="fa-solid fa-users"></i><span>Customers</span></button></nav>
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button data-view="home" class="nav-item selected"><i class="fa-solid fa-house"></i><span>Home</span></button>
+      <button data-view="orders" class="nav-item"><i class="fa-solid fa-box"></i><span>My Orders</span></button>
+      <button id="visitNav" class="nav-item visit-nav" aria-label="Create Visit / EOD"><span class="nav-plus"><i class="fa-solid fa-plus"></i></span><span>Create Visit</span></button>
+      <button data-view="visits" class="nav-item"><i class="fa-solid fa-location-dot"></i><span>My Visits</span></button>
+      <button data-view="customers" class="nav-item"><i class="fa-solid fa-users"></i><span>Customers</span></button>
+    </nav>
   </div>
   <div id="loginOverlay" class="login-overlay" role="dialog" aria-modal="true" aria-labelledby="loginHeading" hidden>
     <div class="login-panel">
@@ -232,11 +242,13 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
   <script src="/firebaseconfig.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <script src="/js/petro-app-tools.js?v=20261117.team1"></script>
-  <script src="/js/petro-activity.js?v=20261117.team1"></script>
-  <script src="/js/petro-users.js?v=20261117.team1"></script>
-    <script src="/js/petro-pdf.js?v=20261117.team1"></script>
-  <script src="/js/oms-home.js?v=20261117.team1"></script>
+  <script src="/js/petro-app-tools.js?v=20261205.4"></script>
+  <script src="/js/petro-activity.js?v=20261205.5"></script>
+  <script src="/js/petro-users.js?v=20261205.6"></script>
+    <script src="/js/petro-pdf.js?v=20261205.4"></script>
+  <script src="/visits/js/app-config.js"></script>
+  <script src="/js/petro-sales-visits.js?v=20261205.6"></script>
+  <script src="/js/oms-home.js?v=20261205.4"></script>
   <script>
     if (false && "serviceWorker" in navigator) {
       window.addEventListener("load", async function () {
@@ -287,7 +299,7 @@
     });
   })();
   </script>
-  <script src="/js/subscription-manager.js?v=2026.09.02.3"></script>
+  <!-- <script src="/js/subscription-manager.js?v=20261205.6"></script> -->
 </body>
 
 </html>

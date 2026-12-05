@@ -16,8 +16,8 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
-<script src="/js/petro-activity.js?v=20261117.team1"></script>
-<script src="/js/petro-users.js?v=20261117.team1"></script>
+<script src="/js/petro-activity.js?v=20261205.5"></script>
+<script src="/js/petro-users.js?v=20261205.6"></script>
     <script src="/js/petro-profile.js?v=20261117.team1"></script>
 <style>
         :root {
@@ -448,7 +448,7 @@
             }
         }
     </style>
-</link><link href="/css/petro-admin-refresh.css?v=20261110.16" rel="stylesheet"/><link href="/css/petro-admin-premium-compact.css?v=20261110.1" rel="stylesheet"/><link href="/css/petro-oms-final-compact.css?v=20261110.4" rel="stylesheet"/></head>
+</link><link href="/css/petro-admin-refresh.css?v=20261110.16" rel="stylesheet"/><link href="/css/petro-admin-premium-compact.css?v=20261110.1" rel="stylesheet"/><link href="/css/petro-oms-final-compact.css?v=20261110.4" rel="stylesheet"/><script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261205.7"></script></head>
 <body data-petro-page="Admin Dashboard">
 <!-- SIDEBAR -->
 <aside id="sidebar">
@@ -482,23 +482,31 @@
 <div id="renewalAlert"></div>
 <!-- V13 dashboard header and live KPIs -->
 <div class="petro-dash-heading"><div><h1>Admin Dashboard</h1><p>Order management, performance and operations at a glance.</p></div><a class="petro-view-orders" href="/orders/orders.html"><i class="fa-solid fa-list"></i> View All Orders</a></div>
-<section class="petro-dashboard-kpis" aria-label="Live order status summary">
+<section class="petro-dashboard-kpis" aria-label="Order status summary">
  <article class="petro-dash-kpi teal"><span class="petro-kpi-icon"><i class="fa-solid fa-cart-shopping"></i></span><div class="petro-kpi-copy"><strong id="totalOrders">—</strong><span>Total Orders</span></div></article>
  <article class="petro-dash-kpi green"><span class="petro-kpi-icon"><i class="fa-solid fa-circle-check"></i></span><div class="petro-kpi-copy"><strong id="petroKpiDelivered">—</strong><span>Delivered</span></div></article>
  <article class="petro-dash-kpi orange"><span class="petro-kpi-icon"><i class="fa-solid fa-clock"></i></span><div class="petro-kpi-copy"><strong id="petroKpiPending">—</strong><span>Pending</span></div></article>
  <article class="petro-dash-kpi purple"><span class="petro-kpi-icon"><i class="fa-solid fa-file-invoice"></i></span><div class="petro-kpi-copy"><strong id="petroKpiQuotation">—</strong><span>Quotation Sent</span></div></article>
  <article class="petro-dash-kpi amber"><span class="petro-kpi-icon"><i class="fa-solid fa-pause"></i></span><div class="petro-kpi-copy"><strong id="petroKpiHold">—</strong><span>On Hold</span></div></article>
  <article class="petro-dash-kpi red"><span class="petro-kpi-icon"><i class="fa-solid fa-circle-xmark"></i></span><div class="petro-kpi-copy"><strong id="petroKpiCancelled">—</strong><span>Cancelled</span></div></article>
+ <a class="petro-dash-kpi sky" href="/visits/all-visit.html" style="text-decoration:none"><span class="petro-kpi-icon"><i class="fa-solid fa-location-dot"></i></span><div class="petro-kpi-copy"><strong id="erpVisitAll">—</strong><span>Total Visits</span></div></a>
+ <a class="petro-dash-kpi indigo" href="/visits/dashboard.html" style="text-decoration:none"><span class="petro-kpi-icon"><i class="fa-solid fa-calendar-day"></i></span><div class="petro-kpi-copy"><strong id="erpVisitToday">—</strong><span>Today's Visits</span></div></a>
 </section>
 <div class="petro-dashboard-minor">
  <div><i class="fa-solid fa-indian-rupee-sign"></i><span><small>Total Order Value</small><b id="totalSales">—</b></span></div>
  <div><i class="fa-regular fa-calendar"></i><span><small>Today's Orders</small><b id="todayOrders">—</b></span></div>
  <div><i class="fa-solid fa-users"></i><span><small>Unique Party Names*</small><b id="totalUsers">—</b></span></div>
+ <div><i class="fa-solid fa-handshake"></i><span><small>Visit → Order (30 days)</small><b id="erpVisitConv">—</b></span></div>
 </div>
-<section class="petro-dashboard-charts" aria-label="Live order charts">
+<section class="petro-dashboard-charts" aria-label="Order charts">
  <article class="petro-chart-card petro-chart-trend"><div class="petro-chart-head"><h3><i class="fa-solid fa-chart-line"></i> Orders Trend</h3><span>Last 7 Days</span></div><div id="petroOrderTrend" aria-label="Seven-day order trend" class="petro-live-trend">Loading orders...</div></article>
  <article class="petro-chart-card petro-chart-distribution"><div class="petro-chart-head"><h3><i class="fa-solid fa-chart-pie"></i> Status Distribution</h3></div><div id="petroAdminStatuses" aria-label="Status distribution">Loading orders...</div></article>
  <article class="petro-chart-card petro-chart-parties"><div class="petro-chart-head"><h3><i class="fa-solid fa-trophy"></i> Top 5 Parties</h3><span>By order value</span></div><div id="petroAdminTopParties">Loading orders...</div></article>
+</section>
+<section class="petro-dashboard-charts pv-charts" aria-label="Field visit charts">
+ <article class="petro-chart-card"><div class="petro-chart-head"><h3><i class="fa-solid fa-chart-column"></i> Visits Trend</h3><span>Last 7 Days</span></div><div id="erpVisitTrend" class="pv-trend">Loading visits…</div></article>
+ <article class="petro-chart-card"><div class="petro-chart-head"><h3><i class="fa-solid fa-ranking-star"></i> Top Field Salespeople</h3><span>Last 30 days</span></div><div id="erpVisitTop">Loading visits…</div></article>
+ <article class="petro-chart-card"><div class="petro-chart-head"><h3><i class="fa-solid fa-bullseye"></i> Today in the Field</h3><span id="erpVisitSync">Google Sheet</span></div><div id="erpVisitTodayBox">Loading visits…</div></article>
 </section>
 <section class="petro-dashboard-quick" aria-label="Quick links"><h3><i class="fa-solid fa-bolt"></i> Quick Actions</h3><div><a href="/orders/orders.html"><i class="fa-solid fa-boxes-stacked"></i> Manage Orders</a><a href="/users/users.html"><i class="fa-solid fa-users"></i> Customers</a><a href="/dashboard/sales.html"><i class="fa-solid fa-chart-column"></i> Product Sales</a><a href="/index1.html"><i class="fa-solid fa-plus-circle"></i> Create Order</a></div></section>
 <div class="petro-recent-pair">
@@ -732,6 +740,7 @@
         ============================== */
 
         async function logout() {
+            await window.PetroReads?.invalidate();
             try { if (window.PetroActivity) await window.PetroActivity.logout(); } catch (e) {}
             if (ordersUnsubscribe) {
                 ordersUnsubscribe();
@@ -792,17 +801,14 @@
                 `;
             }
 
-            ordersUnsubscribe = db
-                .collection("orders")
-                .orderBy("savedAt", "desc")
-                .onSnapshot(
+            PetroReads.allOrders(db).then(
                     function (snap) {
-                        orders = snap.docs.map(function (doc) {
+                        orders = snap.docs.filter(doc=>doc.data().savedAt!=null).map(function (doc) {
                             return {
                                 id: doc.id,
                                 ...doc.data()
                             };
-                        });
+                        }).sort((a,b)=>PetroReads.millis(b.savedAt)-PetroReads.millis(a.savedAt));
 
                         loadDashboard();
                         loadRecentOrders();
@@ -966,11 +972,7 @@
                 `;
             }
 
-            productsUnsubscribe = db
-                .collection("products")
-                .orderBy("createdAt", "desc")
-                .limit(10)
-                .onSnapshot(
+            PetroReads.get(db.collection("products").orderBy("createdAt","desc").limit(10),"admin:products:recent10").then(
                     function (snapshot) {
                         productOrders = snapshot.docs.map(function (doc) {
                             return {
@@ -1153,6 +1155,6 @@
 <script src="product.js"></script>
 <script src="js/script.js"></script>
 <!-- Global OMS Subscription & Renewal Manager -->
-<script src="/js/subscription-manager.js?v=2026.09.02.3"></script>
-<script src="/js/petro-admin-mobile.js?v=20261110.2"></script></body>
+<script src="/js/subscription-manager.js?v=20261205.6"></script>
+<script src="/js/petro-admin-mobile.js?v=20261205.4"></script><script src="/visits/js/app-config.js?v=20261205.1"></script><script src="/js/petro-visit-store.js?v=20261205.6"></script><script src="/js/petro-visit-summary.js?v=20261205.6"></script></body>
 </html>

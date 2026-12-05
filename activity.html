@@ -159,7 +159,7 @@
             #activityContainer .pa-day { top: 70px; }
         }
     </style>
-</head>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261205.7"></script></head>
 
 <body>
 
@@ -250,8 +250,8 @@
         </div>
     </main>
 
-    <script src="/js/petro-activity.js?v=20261117.team1"></script>
-    <script src="/js/petro-users.js?v=20261117.team1"></script>
+    <script src="/js/petro-activity.js?v=20261205.5"></script>
+    <script src="/js/petro-users.js?v=20261205.6"></script>
     <script src="/js/petro-profile.js?v=20261117.team1"></script>
     <script>
     (function () {
@@ -279,6 +279,7 @@
             { key: "edit", label: "Edits", match: (a) => a.action === "updated" || a.action === "edit_order" },
             { key: "note", label: "Notes", match: (a) => a.action === "note" },
             { key: "pdf", label: "PDF", match: (a) => /^pdf_/.test(a.action || "") },
+            { key: "visit", label: "Visits", match: (a) => a.action === "visit_created" },
             { key: "login", label: "Login / Logout", match: (a) => a.action === "login" || a.action === "logout" },
             { key: "deleted", label: "Deleted", match: (a) => a.action === "deleted" || a.action === "salesman_deleted" },
             { key: "team", label: "Users & team", match: (a) => /^(salesman_|user_|password_reset|team_imported|profile_updated)/.test(a.action || "") }
@@ -325,10 +326,14 @@
             if (start) q = q.where("timestamp", ">=", start);
             if (end) q = q.where("timestamp", "<", end);
             q = q.orderBy("timestamp", "desc");
-            if (lastDoc) q = q.startAfter(lastDoc);
+            if (lastDoc) q = q.startAfter(lastDoc.data ? lastDoc.data().timestamp : lastDoc);
             q = q.limit(PAGE);
             try {
-                const snap = await q.get();
+                // v5: first page is cached 20 min (Refresh button forces a fresh read)
+                const snap = (!lastDoc && window.PetroReads)
+                    ? await PetroReads.get(q, "activity:" + $("rangeFilter").value + ":p1", { force: !!window.__activityForce })
+                    : await q.get();
+                window.__activityForce = false;
                 const docs = snap.docs || [];
                 if (docs.length) lastDoc = docs[docs.length - 1];
                 hasMore = docs.length === PAGE;
@@ -523,7 +528,7 @@
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
         $("loadMoreBtn").addEventListener("click", () => load(false));
-        $("refreshBtn").addEventListener("click", () => orderMode ? loadOrder(orderMode.orderNo) : load(true));
+        $("refreshBtn").addEventListener("click", () => { window.__activityForce = true; return orderMode ? loadOrder(orderMode.orderNo) : load(true); });
         $("exportBtn").addEventListener("click", exportCsv);
 
         // A salesman sees only his own activity
@@ -547,7 +552,7 @@
 
     <script src="js/dev.js"></script>
     <!-- Global OMS Subscription & Renewal Manager -->
-    <script src="/js/subscription-manager.js?v=2026.09.02.3"></script>
+    <script src="/js/subscription-manager.js?v=20261205.6"></script>
 </body>
 
 </html>

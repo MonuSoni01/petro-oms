@@ -1,0 +1,40 @@
+/* PETRO Visit form v4 (2026-12-05) */
+#syncStatus{display:none!important}
+.top-bar{display:none!important}
+
+/* page heading lives in the header now */
+.nav-inner{gap:10px}
+.visit-page-title{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.2;margin-left:4px}
+.visit-page-title b{font-size:15px;color:#0b3d44;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.visit-page-title a{font-size:11px;color:#108082;font-weight:600;text-decoration:none;white-space:nowrap}
+.visit-page-title a i{font-size:10px}
+.visit-section{padding-top:14px}
+.visit-panel{border-top:4px solid #108082}
+
+/* lookup message: full row, hidden when empty */
+.lookup-row{margin-top:-8px}
+.lookup-row:has(.lookup-status:empty){display:none!important}
+.lookup-status{display:block;font-size:12px;line-height:1.45;padding:8px 10px;border-radius:10px;background:#eef8f7;color:#0b6466}
+.lookup-status.is-ok{background:#e7f8ee;color:#137a43}
+.lookup-status.is-warn{background:#fff4e3;color:#8a4b00}
+.lookup-status.is-info{background:#eef4fb;color:#24577f}
+.lookup-status .pv-use-existing{margin-left:6px;border:0;border-radius:8px;background:#108082;color:#fff;font-weight:700;font-size:11.5px;padding:5px 10px;cursor:pointer}
+
+/* suggestions under Mobile / Company */
+.visit-field.has-suggest{position:relative}
+.pv-suggest{position:absolute;top:100%;right:0;z-index:50;margin-top:4px;width:calc(200% + 16px);max-height:300px;overflow:auto;background:#fff;border:1px solid #cfe3e2;border-radius:12px;box-shadow:0 14px 34px rgba(10,60,70,.18);padding:4px}
+.field-company .pv-suggest{width:100%}
+.pv-suggest[hidden]{display:none}
+.pv-suggest button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;border:0;background:none;text-align:left;padding:9px 10px;border-radius:9px;cursor:pointer;font:inherit}
+.pv-suggest button+button{border-top:1px solid #eef3f4}
+.pv-suggest button:hover,.pv-suggest button:focus{background:#eef8f7}
+.pv-suggest b{font-size:13.5px;color:#10263a}
+.pv-suggest small{font-size:11.5px;color:#5c6f80}
+
+@media (max-width:992px){.pv-suggest{width:calc(200% + 14px)}}
+@media (max-width:640px){
+  .visit-page-title b{font-size:13.5px}
+  .visit-page-title a{font-size:10.5px}
+  .pv-suggest{width:calc(200% + 12px)}
+  .visit-grid .field-customer-type,.visit-grid .field-mobile{grid-column:auto}
+}

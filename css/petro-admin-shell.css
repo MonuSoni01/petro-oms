@@ -1,0 +1,194 @@
+/* =====================================================================
+   PETRO ERP — one admin shell for every admin page (2026-12-05 v5)
+   Sidebar + top bar with profile menu. Old sidebars/toolbars are hidden.
+   ===================================================================== */
+:root{
+  --pa-side:236px;--pa-top:58px;
+  --pa-ink:#0f2236;--pa-sub:#64788c;--pa-line:#e3eaf0;--pa-bg:#f3f6f9;
+  --pa-teal:#0e8f83;--pa-teal-2:#12a594;--pa-navy:#0b1d30;--pa-navy-2:#0e2a3d;
+}
+body.pa-shell{padding-left:var(--pa-side)!important;background:var(--pa-bg)!important;min-height:100vh}
+
+/* ---------- hide every old navigation piece ---------- */
+body.pa-shell #sidebar,
+body.pa-shell aside#sidebar,
+body.pa-shell > .sidebar,
+body.pa-shell .petro-admin-toolbar,
+body.pa-shell .petro-admin-scrim,
+body.pa-shell .top-header,
+body.pa-shell .main-header,
+body.pa-shell .petro-visit-menu-toggle,
+body.pa-shell #ppSidebarCard,
+body.pa-shell .petro-refresh-control{display:none!important}
+
+/* ---------- remove old left offsets ---------- */
+body.pa-shell #main,
+body.pa-shell .main-wrapper{margin-left:0!important;width:auto!important;padding-top:0!important}
+body.pa-visits .content{margin-left:0!important;margin-top:0!important;padding:22px 24px 40px!important}
+body.pa-visits .main-wrapper > .container-fluid,
+body.pa-visits .container-fluid.mt-4{margin-top:0!important}
+
+/* ---------- sidebar ---------- */
+.pa-side{position:fixed;inset:0 auto 0 0;width:var(--pa-side);z-index:1200;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,var(--pa-navy) 0%,var(--pa-navy-2) 100%);color:#d6e2ec;
+  font-family:Poppins,"Segoe UI",Roboto,Arial,sans-serif;box-shadow:4px 0 24px rgba(6,24,40,.18)}
+.pa-brand{display:flex;flex-direction:column;align-items:center;gap:7px;padding:16px 16px 13px;text-decoration:none;border-bottom:1px solid #ffffff12}
+.pa-brand img{width:112px;height:auto;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.pa-brand small{display:block;color:#7fd6c9;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.pa-nav{flex:1;overflow-y:auto;padding:8px 10px 16px;scrollbar-width:thin;scrollbar-color:#ffffff22 transparent}
+.pa-group{margin-top:12px}
+.pa-group:first-child{margin-top:4px}
+.pa-group-label{font-size:9.5px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:#7f95a8;padding:0 10px 5px}
+.pa-link{display:flex;align-items:center;gap:10px;padding:8px 11px;margin:1px 0;border-radius:10px;color:#c9d7e3;
+  text-decoration:none;font-size:13px;font-weight:500;white-space:nowrap;transition:background .15s,color .15s,transform .15s}
+.pa-link i{width:18px;text-align:center;font-size:14px;flex:none;color:#7fb3c4;transition:color .15s}
+.pa-link:hover{background:#ffffff10;color:#fff}
+.pa-link:hover i{color:#9ee8dc}
+.pa-link.on{background:linear-gradient(90deg,var(--pa-teal),var(--pa-teal-2));color:#fff;font-weight:700;box-shadow:0 6px 18px #0e8f8355}
+.pa-link.on i{color:#fff}
+.pa-side-foot{padding:12px 18px 16px;border-top:1px solid #ffffff12;font-size:10.5px;color:#6f879b}
+
+/* ---------- top bar ---------- */
+.pa-top{position:sticky;top:0;z-index:1100;height:var(--pa-top);display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:0 26px;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--pa-line);font-family:Poppins,"Segoe UI",Roboto,Arial,sans-serif}
+.pa-top-left{display:flex;align-items:center;gap:12px;min-width:0}
+.pa-burger{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:11px;border:1px solid #cfe5e1;background:#effaf7;color:var(--pa-teal);font-size:17px;cursor:pointer}
+.pa-hello{min-width:0}
+.pa-hello b{display:block;font-size:13.5px;color:var(--pa-ink);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pa-hello small{display:block;font-size:11.5px;color:var(--pa-sub)}
+.pa-top-right{display:flex;align-items:center;gap:10px}
+.pa-quick{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;border-radius:11px;border:1px solid #cfe5e1;background:#effaf7;color:#0a6d65;font-size:12.5px;font-weight:700;text-decoration:none}
+.pa-quick:hover{background:#e2f5f1;color:#075a54}
+.pa-profile{position:relative}
+.pa-profile-btn{display:flex;align-items:center;gap:9px;height:40px;padding:0 10px 0 5px;border-radius:999px;border:1px solid var(--pa-line);background:#fff;cursor:pointer;font:inherit}
+.pa-profile-btn:hover{border-color:#bfdcd7;box-shadow:0 4px 14px #0e8f8314}
+.pa-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#14b8a6,#0e7f76);color:#fff;font-weight:800;font-size:12.5px;flex:none}
+.pa-profile-btn .pa-who{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;text-align:left}
+.pa-profile-btn .pa-who b{font-size:12.5px;color:var(--pa-ink);max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pa-profile-btn .pa-who small{font-size:10.5px;color:var(--pa-sub);text-transform:capitalize}
+.pa-profile-btn > i{font-size:11px;color:#8aa0b2}
+.pa-menu{position:absolute;right:0;top:calc(100% + 8px);width:260px;background:#fff;border:1px solid var(--pa-line);border-radius:16px;
+  box-shadow:0 22px 50px rgba(10,30,50,.18);padding:8px;z-index:1300}
+.pa-menu[hidden]{display:none}
+.pa-menu-head{display:flex;gap:11px;align-items:center;padding:10px 10px 12px;border-bottom:1px solid #eef2f5;margin-bottom:6px}
+.pa-menu-head .pa-av{width:42px;height:42px;font-size:14px}
+.pa-menu-head b{display:block;font-size:13.5px;color:var(--pa-ink)}
+.pa-menu-head small{display:block;font-size:11px;color:var(--pa-sub);word-break:break-all}
+.pa-role{display:inline-block;margin-top:4px;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:#0a6d65;background:#e3f6f2;border-radius:999px;padding:2px 8px}
+.pa-menu a,.pa-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 10px;border:0;background:none;border-radius:10px;
+  color:#243a4f;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer;font-family:inherit;text-align:left}
+.pa-menu a i,.pa-menu button i{width:18px;text-align:center;color:#5f8a96}
+.pa-menu a:hover,.pa-menu button:hover{background:#f1f7f7}
+.pa-menu .pa-logout{color:#b4232a;margin-top:4px;border-top:1px solid #f1f3f5;border-radius:0 0 10px 10px}
+.pa-menu .pa-logout i{color:#c2414a}
+.pa-scrim{display:none}
+
+/* ---------- consistent page headings ---------- */
+body.pa-shell .eyebrow{display:none!important}
+body.pa-shell .customers-heading h1{display:flex;align-items:center;gap:10px;font-size:22px!important;margin:0!important;line-height:1.25}
+body.pa-shell .customers-heading{align-items:center!important}
+/* team.html / activity.html: their teal bar becomes a normal page heading */
+body.pa-shell .topbar{position:static!important;background:transparent!important;color:var(--pa-ink)!important;box-shadow:none!important;padding:22px clamp(14px,3vw,30px) 6px!important}
+body.pa-shell .topbar .tb-icon{background:#e3f6f2!important;color:var(--pa-teal)!important}
+body.pa-shell .topbar .tb-title h1{color:var(--pa-ink)}
+body.pa-shell .topbar .tb-title p{color:var(--pa-sub);opacity:1}
+body.pa-shell .topbar [data-petro-profile-chip],
+body.pa-shell .topbar .tb-btn.solid{display:none!important}
+body.pa-shell .topbar .tb-btn{background:#fff!important;color:#0a6d65!important;border-color:#cfe5e1!important}
+
+/* ---------- compact KPI cards (dashboard + orders + customers) ---------- */
+body.pa-shell .petro-dashboard-kpis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+body.pa-shell .petro-dash-kpi{min-height:0!important;padding:11px 14px!important;display:flex!important;align-items:center!important;gap:13px!important;border-radius:15px!important}
+body.pa-shell .petro-dash-kpi .petro-kpi-icon{width:38px!important;height:38px!important;border-radius:12px!important;font-size:17px!important;flex:none}
+body.pa-shell .petro-dash-kpi .petro-kpi-copy{display:flex!important;flex-direction:column-reverse!important;gap:2px}
+body.pa-shell .petro-dash-kpi .petro-kpi-copy strong{font-size:21px!important;line-height:1.1!important}
+body.pa-shell .petro-dash-kpi .petro-kpi-copy span{font-size:12px!important;font-weight:600!important;color:#5d7083!important}
+body.pa-shell .petro-dash-kpi.sky .petro-kpi-icon{background:#0ea5e9!important;color:#fff!important}
+body.pa-shell .petro-dash-kpi.sky strong{color:#0369a1!important}
+body.pa-shell .petro-dash-kpi.sky{background:linear-gradient(135deg,#f0f9ff,#fff)!important;border-color:#d4ecfb!important}
+body.pa-shell .petro-dash-kpi.indigo .petro-kpi-icon{background:#6366f1!important;color:#fff!important}
+body.pa-shell .petro-dash-kpi.indigo strong{color:#4338ca!important}
+body.pa-shell .petro-dash-kpi.indigo{background:linear-gradient(135deg,#f3f4ff,#fff)!important;border-color:#e0e2fb!important}
+body.pa-shell .petro-dashboard-minor{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+
+/* Orders page KPI: icon left · label · number */
+body.pa-shell .orders-kpi-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:10px!important}
+body.pa-shell .order-kpi-card{min-height:0!important;padding:12px 13px!important;display:grid!important;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:11px;align-items:center;text-align:left;border-radius:14px!important}
+body.pa-shell .order-kpi-card .kpi-top{display:contents!important}
+body.pa-shell .order-kpi-card .kpi-icon{grid-row:1/3;grid-column:1;width:40px!important;height:40px!important;margin:0!important;border-radius:11px!important;font-size:16px!important}
+body.pa-shell .order-kpi-card .kpi-percentage{position:absolute;top:8px;right:9px;font-size:9.5px!important;padding:2px 6px!important}
+body.pa-shell .order-kpi-card{position:relative}
+body.pa-shell .order-kpi-card .kpi-main{grid-column:2;display:flex!important;flex-direction:column;gap:1px;margin:0!important}
+body.pa-shell .order-kpi-card .kpi-title{font-size:11.5px!important;margin:0!important}
+body.pa-shell .order-kpi-card .kpi-number{font-size:22px!important;line-height:1.1!important;margin:0!important}
+body.pa-shell .order-kpi-card .kpi-progress,
+body.pa-shell .order-kpi-card .kpi-footer{display:none!important}
+body.pa-shell .orders-kpi-section{padding:14px!important}
+/* Orders filter: less padding */
+body.pa-shell .filters-box{padding:16px 18px!important;margin-top:12px!important}
+body.pa-shell .filters-box .filter-card-head{padding:0 0 10px!important;margin:0 0 10px!important}
+body.pa-shell .filters-box .filter-card-head h3{font-size:16px!important;margin:0!important}
+body.pa-shell .filters-box .filter-card-head p{margin:2px 0 0!important}
+
+/* Customers page KPI */
+body.pa-shell .customer-kpis{gap:10px!important}
+body.pa-shell .customer-kpi{padding:13px 14px!important;min-height:0!important;display:grid!important;grid-template-columns:40px 1fr;grid-template-rows:auto auto;column-gap:11px;align-items:center}
+body.pa-shell .customer-kpi > i{grid-row:1/3;width:40px;height:40px;border-radius:11px;display:grid!important;place-items:center;background:#ffffffb3;font-size:17px!important;margin:0!important}
+body.pa-shell .customer-kpi > span{grid-column:2;grid-row:1;font-size:11.5px!important;margin:0!important}
+body.pa-shell .customer-kpi > strong{grid-column:2;grid-row:2;font-size:21px!important;line-height:1.15!important;margin:0!important;overflow-wrap:anywhere}
+body.pa-shell #main{padding-top:10px!important}
+body.pa-shell .order-kpi-card .kpi-main{padding-right:28px}
+
+/* ---------- mobile ---------- */
+@media (max-width:1180px){
+  body.pa-shell .orders-kpi-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media (max-width:992px){
+  body.pa-shell{padding-left:0!important}
+  .pa-side{transform:translateX(-105%);transition:transform .22s ease;width:min(280px,86vw)}
+  body.pa-open .pa-side{transform:none}
+  body.pa-open .pa-scrim{display:block;position:fixed;inset:0;z-index:1150;background:#06182aa6}
+  body.pa-open{overflow:hidden}
+  .pa-top{padding:0 12px;height:60px}
+  .pa-quick span{display:none}
+  .pa-profile-btn .pa-who,.pa-profile-btn > i{display:none}
+  .pa-profile-btn{padding:0 4px}
+  body.pa-shell .petro-dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.pa-shell .petro-dashboard-minor{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.pa-shell .orders-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  body.pa-visits .content{padding:12px!important}
+}
+@media (max-width:420px){
+  .pa-hello small{display:none}
+  body.pa-shell .petro-dash-kpi .petro-kpi-copy strong{font-size:20px!important}
+}
+
+/* page head for visit pages + filter fit */
+.pa-page-head{display:flex;align-items:center;gap:13px;margin:0 0 16px}
+.pa-page-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#e3f6f2;color:var(--pa-teal);font-size:19px;flex:none}
+.pa-page-head h1{font-size:22px;font-weight:800;color:var(--pa-ink);margin:0;font-family:Poppins,"Segoe UI",Arial,sans-serif}
+.pa-page-head p{margin:2px 0 0;font-size:12.5px;color:var(--pa-sub)}
+body.pa-visits .filter-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+body.pa-visits .filter-grid input,body.pa-visits .filter-grid select{width:100%!important;min-width:0!important}
+@media (max-width:992px){body.pa-visits .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:520px){body.pa-visits .filter-grid{grid-template-columns:minmax(0,1fr)!important}}
+
+/* ---------- collapsed (icon-only) sidebar on desktop ---------- */
+.pa-side,body.pa-shell{transition:width .2s ease,padding-left .2s ease}
+@media (min-width:993px){
+  body.pa-shell.pa-mini{padding-left:72px!important}
+  body.pa-mini .pa-side{width:72px}
+  body.pa-mini .pa-brand{padding:14px 8px 12px}
+  body.pa-mini .pa-brand img{width:52px}
+  body.pa-mini .pa-brand small,body.pa-mini .pa-group-label,body.pa-mini .pa-link span{display:none}
+  body.pa-mini .pa-group{margin-top:8px;padding-top:8px;border-top:1px solid #ffffff10}
+  body.pa-mini .pa-group:first-child{border-top:0;padding-top:0}
+  body.pa-mini .pa-nav{padding:8px}
+  body.pa-mini .pa-link{justify-content:center;padding:10px 0}
+  body.pa-mini .pa-link i{font-size:16px;width:auto}
+}
+/* ---------- general compact type inside admin pages ---------- */
+body.pa-shell .petro-dash-heading h1,body.pa-shell .petro-orders-title h1{font-size:21px!important}
+body.pa-shell .petro-chart-card .petro-chart-head h3{font-size:14px!important}
+body.pa-shell .pv-bars{height:160px}

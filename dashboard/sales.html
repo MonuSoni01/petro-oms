@@ -440,7 +440,7 @@
         }
     </style>
 <link href="/css/petro-admin-refresh.css?v=20261110.2" rel="stylesheet"/><link href="/css/petro-product-insights.css?v=20261110.1" rel="stylesheet"/><link href="/css/petro-professional-v16.css?v=16.1" rel="stylesheet"/><link href="/css/petro-sales-premium-2026.css?v=3" rel="stylesheet"/>
-</head>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261205.7"></script></head>
 <body data-petro-page="Product Sales Analysis">
 <!-- SIDEBAR -->
 <aside id="sidebar">
@@ -928,34 +928,17 @@
 
         async function loadInitialOrders() {
             tableMessage("Loading sales report...");
-
             try {
-                const snapshot = await db.collection("orders")
-                    .orderBy("savedAt", "desc")
-                    .limit(PAGE_SIZE)
-                    .get();
-
-                orders = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-                lastVisibleDoc = snapshot.empty
-                    ? null
-                    : snapshot.docs[snapshot.docs.length - 1];
-
+                const snapshot=await PetroReads.allOrders(db);
+                orders=snapshot.docs.filter(d=>d.data().savedAt!=null).map(d=>({id:d.id,...d.data()})).sort((a,b)=>PetroReads.millis(b.savedAt)-PetroReads.millis(a.savedAt));
+                lastVisibleDoc=null;
                 populateSalesmen(false);
-                updateLoadMore(snapshot.docs.length === PAGE_SIZE);
+                updateLoadMore(false);
+                document.getElementById('productDataScope').textContent='Complete loaded order history · shared cache (up to 3 minutes). Use Refresh data for latest records.';
                 applyFilters();
-                // Automatically load remaining batches so monthly/category and party totals
-                // are not silently limited to the most recent 250 orders.
-                while (lastVisibleDoc && orders.length < 20000) {
-                    const previousCount=orders.length;
-                    await loadMoreOrders();
-                    if (orders.length===previousCount) break;
-                }
-                if (orders.length>=20000 && lastVisibleDoc) {
-                    document.getElementById('productDataScope').textContent='Historical load cap: first 20,000 orders. Narrow your date range or consult your administrator.';
-                }
-            } catch (error) {
-                console.error("Order load error:", error);
-                tableMessage("Orders load nahi ho paaye. Firestore rules/index check karein.", true);
+            } catch(error) {
+                console.error("Order load error:",error);
+                tableMessage("Orders load nahi ho paaye. Firestore rules/index check karein.",true);
                 updateLoadMore(false);
             }
         }
@@ -1325,11 +1308,11 @@
             loadInitialOrders();
         });
     </script>
-<script src="js/dev.js"></script>
+<script src="/js/dev.js"></script>
 <!-- Global OMS Subscription & Renewal Manager -->
-<script src="/js/subscription-manager.js?v=2026.09.02.3"></script>
-<script src="/js/petro-admin-mobile.js?v=20261110.2"></script>
-<script src="/js/petro-activity.js?v=20261117.team1"></script>
-<script src="/js/petro-users.js?v=20261117.team1"></script>
+<script src="/js/subscription-manager.js?v=20261205.6"></script>
+<script src="/js/petro-admin-mobile.js?v=20261205.4"></script>
+<script src="/js/petro-activity.js?v=20261205.5"></script>
+<script src="/js/petro-users.js?v=20261205.6"></script>
     <script src="/js/petro-profile.js?v=20261117.team1"></script></body>
 </html>

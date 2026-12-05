@@ -828,11 +828,7 @@ async function fetchFirstOrdersPage() {
 
   try {
 
-    const snapshot = await db
-
-      .collection("orders")
-
-      .get();
+    const snapshot = await PetroReads.allOrders(db);
 
 
 
@@ -4355,6 +4351,7 @@ window.confirmDelete = async function () {
   try {
 
     await db.collection(deleteOrderSource).doc(deleteOrderId).delete();
+    void PetroReads.invalidate();
 
     if (window.PetroActivity) {
       window.PetroActivity.log({

@@ -1,0 +1,3031 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Dashboard | Petro Management System</title>
+
+    <link rel="icon" type="image/png" href="favicon.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Your Existing Admin CSS -->
+    <link rel="stylesheet" href="css/admin.css?v=5.0.20260813">
+
+    <style>
+        :root {
+            --petro-green: #0a7f5a;
+            --petro-green-dark: #086a4b;
+            --dark: #111827;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --bg: #f3f4f6;
+            --white: #ffffff;
+            --warning: #f59e0b;
+            --danger: #dc2626;
+            --blue: #2563eb;
+        }
+
+        body {
+            background: var(--bg);
+            font-family: Arial, sans-serif;
+            color: var(--dark);
+        }
+
+        .content {
+            margin-left: 240px;
+            margin-top: 110px;
+            padding: 22px;
+            min-height: 100vh;
+            background: var(--bg);
+        }
+
+        .dashboard-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .dashboard-head h1 {
+            margin: 0;
+            font-size: 27px;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .dashboard-head p {
+            margin: 5px 0 0;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .head-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-main,
+        .btn-darkx,
+        .btn-lightx,
+        .btn-dangerx {
+            border: none;
+            border-radius: 9px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-main {
+            background: var(--petro-green);
+            color: #fff;
+        }
+
+        .btn-main:hover {
+            background: var(--petro-green-dark);
+            color: #fff;
+        }
+
+        .btn-darkx {
+            background: var(--dark);
+            color: #fff;
+        }
+
+        .btn-lightx {
+            background: #fff;
+            color: var(--dark);
+            border: 1px solid var(--border);
+        }
+
+        .btn-dangerx {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn-lightx:hover {
+            background: #f9fafb;
+        }
+
+        .panel {
+            background: #fff;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+            padding: 17px;
+            margin-bottom: 18px;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .panel-title h3 {
+            font-size: 17px;
+            font-weight: 800;
+            margin: 0;
+            color: var(--dark);
+        }
+
+        .panel-title span {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr 1fr 1fr 1fr 1.2fr auto;
+            gap: 13px;
+            align-items: end;
+        }
+
+        .filter-item label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+        .filter-item input,
+        .filter-item select {
+            width: 100%;
+            height: 42px;
+            border: 1px solid #d1d5db;
+            border-radius: 9px;
+            padding: 8px 11px;
+            font-size: 13px;
+            outline: none;
+            background: #fff;
+        }
+
+        .filter-item input:focus,
+        .filter-item select:focus {
+            border-color: var(--petro-green);
+            box-shadow: 0 0 0 2px rgba(10, 127, 90, 0.12);
+        }
+
+        .filter-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 13px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .quick-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            border: 1px solid #d1d5db;
+            background: #fff;
+            color: #374151;
+            border-radius: 30px;
+            padding: 7px 11px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .chip.active,
+        .chip:hover {
+            background: var(--petro-green);
+            color: #fff;
+            border-color: var(--petro-green);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+            min-height: 118px;
+        }
+
+        .stat-card::after {
+            content: "";
+            position: absolute;
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            right: -28px;
+            top: -26px;
+            background: rgba(10, 127, 90, 0.08);
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: #ecfdf5;
+            color: var(--petro-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            margin-bottom: 11px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--muted);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: .2px;
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--dark);
+            line-height: 1;
+        }
+
+        .stat-sub {
+            margin-top: 7px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .stat-card.warning .stat-icon {
+            background: #fffbeb;
+            color: var(--warning);
+        }
+
+        .stat-card.blue .stat-icon {
+            background: #eff6ff;
+            color: var(--blue);
+        }
+
+        .stat-card.danger .stat-icon {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+
+        .target-grid,
+        .breakup-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 13px;
+        }
+
+        .target-box,
+        .breakup-card {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: #f9fafb;
+            padding: 14px;
+            min-height: 92px;
+        }
+
+        .target-box span,
+        .breakup-card span {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .2px;
+            margin-bottom: 8px;
+        }
+
+        .target-box strong,
+        .breakup-card strong {
+            display: block;
+            font-size: 24px;
+            line-height: 1;
+            font-weight: 900;
+            color: var(--dark);
+        }
+
+        .target-box small,
+        .breakup-card small {
+            display: block;
+            margin-top: 7px;
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.35;
+        }
+
+        .target-box.good strong,
+        .breakup-card.good strong {
+            color: var(--petro-green);
+        }
+
+        .target-box.warning strong,
+        .breakup-card.warning strong {
+            color: var(--warning);
+        }
+
+        .target-box.danger strong,
+        .breakup-card.danger strong {
+            color: var(--danger);
+        }
+
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .chart-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        .chart-box {
+            position: relative;
+            width: 100%;
+            height: 260px;
+        }
+
+        .donut-box {
+            height: 260px;
+            max-width: 310px;
+            margin: 0 auto;
+        }
+
+        .chart-box canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .alert-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .alert-card {
+            border-radius: 13px;
+            padding: 13px 14px;
+            border: 1px solid var(--border);
+            background: #f9fafb;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .alert-card .a-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+            font-size: 15px;
+        }
+
+        .alert-card h4 {
+            font-size: 14px;
+            font-weight: 800;
+            margin: 0 0 4px;
+        }
+
+        .alert-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.45;
+        }
+
+        .alert-card.danger {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+
+        .alert-card.danger .a-icon {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .alert-card.warning {
+            background: #fffbeb;
+            border-color: #fde68a;
+        }
+
+        .alert-card.warning .a-icon {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .alert-card.success {
+            background: #ecfdf5;
+            border-color: #bbf7d0;
+        }
+
+        .alert-card.success .a-icon {
+            background: #d1fae5;
+            color: var(--petro-green);
+        }
+
+        .map-grid {
+            display: grid;
+            grid-template-columns: 1fr 330px;
+            gap: 18px;
+        }
+
+        #visitMap {
+            width: 100%;
+            height: 430px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #d1d5db;
+            background: #e5e7eb;
+        }
+
+        .map-side {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: #f9fafb;
+            padding: 13px;
+            max-height: 430px;
+            overflow: auto;
+        }
+
+        .map-side h4 {
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 11px;
+        }
+
+        .map-list-item {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 10px;
+            margin-bottom: 9px;
+        }
+
+        .map-list-item strong {
+            display: block;
+            font-size: 13px;
+            color: var(--dark);
+            margin-bottom: 3px;
+        }
+
+        .map-list-item span {
+            display: block;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #1e293b;
+            color: #fff;
+            font-size: 12px;
+            padding: 11px;
+            border: 1px solid #334155;
+            font-weight: 800;
+        }
+
+        td {
+            background: #fff;
+            color: #374151;
+            font-size: 12.5px;
+            padding: 10px 11px;
+            border: 1px solid #e5e7eb;
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background: #f9fafb;
+        }
+
+        .badge-x {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            padding: 5px 9px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .badge-primary-x {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .badge-secondary-x {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-good {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-bad {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-mid {
+            background: #fffbeb;
+            color: #92400e;
+        }
+
+        .mini-btn {
+            border: none;
+            border-radius: 7px;
+            padding: 6px 9px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            background: #ecfdf5;
+            color: var(--petro-green);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .mini-btn:hover {
+            background: var(--petro-green);
+            color: #fff;
+        }
+
+        #loadingState {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 90px 20px;
+        }
+
+        .load-spinner {
+            width: 54px;
+            height: 54px;
+            border: 5px solid #e5e7eb;
+            border-top-color: var(--petro-green);
+            border-radius: 50%;
+            animation: spin 0.85s linear infinite;
+            margin-bottom: 18px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        #loadTitle {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        #loadSub {
+            color: var(--muted);
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .empty-box {
+            padding: 28px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .last-sync {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        @media (max-width: 1400px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .filter-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .target-grid,
+            .breakup-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .chart-grid,
+            .chart-grid-2,
+            .map-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .map-side {
+                max-height: 260px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .content {
+                margin-left: 0;
+                margin-top: 90px;
+                padding: 14px;
+            }
+
+            .filter-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .alert-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 576px) {
+
+            .stats-grid,
+            .target-grid,
+            .breakup-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-head h1 {
+                font-size: 22px;
+            }
+
+            .head-actions {
+                width: 100%;
+            }
+
+            .head-actions button,
+            .head-actions a {
+                width: 100%;
+                justify-content: center;
+            }
+
+            #visitMap {
+                height: 330px;
+            }
+
+            .chart-box,
+            .donut-box {
+                height: 230px;
+            }
+        }
+    </style>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261205.7"></script><script src="/visits/js/auth-check.js?v=20261205.1"></script></head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="logo mt-4 mb-4">
+            <img src="petro-circle-logo.webp" alt="Petro Logo">
+        </div>
+
+        <div class="sidebar-menu">
+            <a href="admin.html">
+                <i class="fa-solid fa-chart-line"></i> Dashboard
+            </a>
+
+            <a href="all-visit.html">
+                <i class="fa-solid fa-box"></i> All Visit
+            </a>
+
+            <a href="dashboard.html" class="active">
+                <i class="fa-solid fa-chart-pie"></i> Chart
+            </a>
+
+            <a href="javascript:void(0)" onclick="logoutUser()">
+                <i class="fa-solid fa-right-from-bracket"></i> Log Out
+            </a>
+        </div>
+    </div>
+
+    <div class="top-header">
+        <div>
+            <i class="fa-solid fa-phone"></i> +91-8000007336
+            <i class="fa-solid fa-envelope ms-3"></i> contact@petroindustech.com
+        </div>
+        <div>
+            <i class="fa-brands fa-facebook me-2"></i>
+            <i class="fa-brands fa-instagram me-2"></i>
+            <i class="fa-brands fa-x-twitter"></i>
+        </div>
+    </div>
+
+    <div class="main-header">
+        <div>
+            <img src="logo.webp" alt="Petro">
+        </div>
+
+        <div class="user-box">
+            <div class="user-avatar">A</div>
+            <span>Admin</span>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <div id="loadingState">
+            <div class="load-spinner"></div>
+            <div id="loadTitle">Loading Advanced Dashboard...</div>
+            <div id="loadSub">Connecting to server...</div>
+        </div>
+
+        <div id="dashboardWrapper" style="display:none;">
+
+            <div class="dashboard-head">
+                <div>
+                    <h1>Sales Visit Advanced Dashboard</h1>
+                    <p>Date range, conversion rate, map view, low performance alerts and export reports.</p>
+                    <div class="last-sync" id="lastSync">Last sync: -</div>
+                </div>
+
+                <div class="head-actions">
+                    <button class="btn-main" onclick="window.__visitForce=true;loadDashboard()">
+                        <i class="fa-solid fa-rotate-right"></i> Refresh
+                    </button>
+
+                    <button class="btn-lightx" onclick="exportVisitsCSV()">
+                        <i class="fa-solid fa-file-csv"></i> Export Visits
+                    </button>
+
+                    <button class="btn-lightx" onclick="exportManagersCSV()">
+                        <i class="fa-solid fa-table"></i> Export Manager Report
+                    </button>
+
+                    <button class="btn-dangerx" onclick="exportAlertsCSV()">
+                        <i class="fa-solid fa-triangle-exclamation"></i> Export Alerts
+                    </button>
+                </div>
+            </div>
+
+            <!-- FILTERS -->
+            <div class="panel">
+                <div class="panel-title">
+                    <h3><i class="fa-solid fa-filter"></i> Smart Filters</h3>
+                    <span id="filterText">Showing all data</span>
+                </div>
+
+                <div class="quick-chips mb-3">
+                    <button class="chip active" data-range="all">All</button>
+                    <button class="chip" data-range="today">Today</button>
+                    <button class="chip" data-range="yesterday">Yesterday</button>
+                    <button class="chip" data-range="last7">Last 7 Days</button>
+                    <button class="chip" data-range="last30">Last 30 Days</button>
+                    <button class="chip" data-range="month">This Month</button>
+                </div>
+
+                <div class="filter-grid">
+                    <div class="filter-item">
+                        <label>From Date</label>
+                        <input type="date" id="fromDate">
+                    </div>
+
+                    <div class="filter-item">
+                        <label>To Date</label>
+                        <input type="date" id="toDate">
+                    </div>
+
+                    <div class="filter-item">
+                        <label>Visit Type</label>
+                        <select id="typeFilter">
+                            <option value="">All Type</option>
+                            <option value="primary">Primary</option>
+                            <option value="secondary">Secondary</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-item">
+                        <label>State</label>
+                        <select id="stateFilter">
+                            <option value="">All State</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-item">
+                        <label>Lead Manager</label>
+                        <select id="managerFilter">
+                            <option value="">All Manager</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-item">
+                        <label>Search</label>
+                        <input type="text" id="searchInput" placeholder="Company, mobile, city, remark...">
+                    </div>
+
+                    <button class="btn-darkx" onclick="resetFilters()">
+                        <i class="fa-solid fa-eraser"></i> Reset
+                    </button>
+                </div>
+
+                <div class="filter-summary">
+                    <span>Total loaded: <strong id="loadedCount">0</strong></span>
+                    <span>Filtered records: <strong id="filteredCount">0</strong></span>
+                </div>
+            </div>
+
+            <!-- KPI CARDS -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-list-check"></i></div>
+                    <div class="stat-label">Total Visits</div>
+                    <div class="stat-value" id="totalVisits">0</div>
+                    <div class="stat-sub">Current filter actual visits</div>
+                </div>
+
+                <div class="stat-card blue">
+                    <div class="stat-icon"><i class="fa-solid fa-calendar-day"></i></div>
+                    <div class="stat-label">Today Visits</div>
+                    <div class="stat-value" id="todayVisits">0</div>
+                    <div class="stat-sub">Based on today date</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-user-plus"></i></div>
+                    <div class="stat-label">Primary Visits</div>
+                    <div class="stat-value" id="primaryVisits">0</div>
+                    <div class="stat-sub" id="primaryBreakupSub">New: 0 | Existing: 0</div>
+                </div>
+
+                <div class="stat-card warning">
+                    <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                    <div class="stat-label">Secondary Visits</div>
+                    <div class="stat-value" id="secondaryVisits">0</div>
+                    <div class="stat-sub" id="secondaryBreakupSub">New: 0 | Existing: 0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+                    <div class="stat-label">Order Created</div>
+                    <div class="stat-value" id="orderVisits">0</div>
+                    <div class="stat-sub" id="orderBreakupSub">New: 0 | Existing: 0</div>
+                </div>
+
+                <div class="stat-card danger">
+                    <div class="stat-icon"><i class="fa-solid fa-percent"></i></div>
+                    <div class="stat-label">Conversion Rate</div>
+                    <div class="stat-value" id="conversionRate">0%</div>
+                    <div class="stat-sub">Order visits / total visits</div>
+                </div>
+
+                <div class="stat-card blue">
+                    <div class="stat-icon"><i class="fa-solid fa-bullseye"></i></div>
+                    <div class="stat-label">Target Visits</div>
+                    <div class="stat-value" id="targetVisits">0</div>
+                    <div class="stat-sub" id="targetDaysSub">Target days: 0</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+                    <div class="stat-label">Target Achieved</div>
+                    <div class="stat-value" id="targetAchieved">0%</div>
+                    <div class="stat-sub" id="targetAchievedSub">Actual / target</div>
+                </div>
+
+                <div class="stat-card warning">
+                    <div class="stat-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                    <div class="stat-label">Target Gap</div>
+                    <div class="stat-value" id="targetGap">0</div>
+                    <div class="stat-sub">Positive means pending</div>
+                </div>
+
+                <div class="stat-card blue">
+                    <div class="stat-icon"><i class="fa-solid fa-user-tie"></i></div>
+                    <div class="stat-label">Active Managers</div>
+                    <div class="stat-value" id="activeManagers">0</div>
+                    <div class="stat-sub">Managers in filtered data</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-location-dot"></i></div>
+                    <div class="stat-label">Mapped Visits</div>
+                    <div class="stat-value" id="mappedVisits">0</div>
+                    <div class="stat-sub">Lat/Lng available</div>
+                </div>
+
+                <div class="stat-card warning">
+                    <div class="stat-icon"><i class="fa-solid fa-location-xmark"></i></div>
+                    <div class="stat-label">Missing Location</div>
+                    <div class="stat-value" id="missingLocation">0</div>
+                    <div class="stat-sub">No valid lat/lng</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fa-solid fa-chart-simple"></i></div>
+                    <div class="stat-label">Avg Daily Visits</div>
+                    <div class="stat-value" id="avgDailyVisits">0</div>
+                    <div class="stat-sub">Based on date span</div>
+                </div>
+            </div>
+
+            <!-- TARGET SUMMARY -->
+            <div class="panel">
+                <div class="panel-title">
+                    <div>
+                        <h3><i class="fa-solid fa-bullseye"></i> Target vs Actual Summary</h3>
+                        <span>Target auto-calculate hota hai selected date/filter ke basis par.</span>
+                    </div>
+                    <span id="targetSummaryText">Target: 0 | Actual: 0</span>
+                </div>
+
+                <div class="target-grid">
+                    <div class="target-box">
+                        <span>Target Days</span>
+                        <strong id="targetDaysBox">0</strong>
+                        <small>Selected date range ke total days</small>
+                    </div>
+
+                    <div class="target-box">
+                        <span>Daily Target</span>
+                        <strong id="dailyTargetBox">0</strong>
+                        <small id="targetManagersBox">Managers counted: 0</small>
+                    </div>
+
+                    <div class="target-box good">
+                        <span>Actual Visits</span>
+                        <strong id="actualVisitsBox">0</strong>
+                        <small>Filtered result ka actual counter visit</small>
+                    </div>
+
+                    <div class="target-box" id="achievementBox">
+                        <span>Achievement</span>
+                        <strong id="achievementBoxValue">0%</strong>
+                        <small id="achievementBoxSub">Actual 0 / Target 0</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CUSTOMER BREAKUP -->
+            <div class="panel">
+                <div class="panel-title">
+                    <div>
+                        <h3><i class="fa-solid fa-users-viewfinder"></i> Primary / Secondary - New vs Existing</h3>
+                        <span>Customer column ke New / Existing value ke basis par breakup.</span>
+                    </div>
+                    <span id="customerBreakupText">New: 0 | Existing: 0</span>
+                </div>
+
+                <div class="breakup-grid">
+                    <div class="breakup-card good">
+                        <span>Primary New</span>
+                        <strong id="primaryNewBox">0</strong>
+                        <small id="primaryNewSub">Out of Primary: 0</small>
+                    </div>
+
+                    <div class="breakup-card">
+                        <span>Primary Existing</span>
+                        <strong id="primaryExistingBox">0</strong>
+                        <small id="primaryExistingSub">Out of Primary: 0</small>
+                    </div>
+
+                    <div class="breakup-card good">
+                        <span>Secondary New</span>
+                        <strong id="secondaryNewBox">0</strong>
+                        <small id="secondaryNewSub">Out of Secondary: 0</small>
+                    </div>
+
+                    <div class="breakup-card">
+                        <span>Secondary Existing</span>
+                        <strong id="secondaryExistingBox">0</strong>
+                        <small id="secondaryExistingSub">Out of Secondary: 0</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ALERTS -->
+            <div class="panel">
+                <div class="panel-title">
+                    <h3><i class="fa-solid fa-triangle-exclamation"></i> Low Performance Alerts</h3>
+                    <span id="alertCount">0 alerts</span>
+                </div>
+
+                <div class="alert-grid" id="alertBox"></div>
+            </div>
+
+            <!-- CHARTS ROW 1 -->
+            <div class="chart-grid">
+                <div class="panel">
+                    <div class="panel-title">
+                        <h3>Visit Type Overview</h3>
+                    </div>
+                    <div class="chart-box donut-box">
+                        <canvas id="typeChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">
+                        <h3>Top States by Visits</h3>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="stateChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHARTS ROW 2 -->
+            <div class="chart-grid-2">
+                <div class="panel">
+                    <div class="panel-title">
+                        <h3>Date-wise Visit Trend</h3>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="dailyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">
+                        <h3>Top Manager Conversion</h3>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="managerChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MAP VIEW -->
+            <div class="panel">
+                <div class="panel-title">
+                    <div>
+                        <h3><i class="fa-solid fa-map-location-dot"></i> Map View</h3>
+                        <span>Visit pins based on Latitude and Longitude from Google Sheet.</span>
+                    </div>
+                    <span id="mapInfo">0 mapped visits</span>
+                </div>
+
+                <div class="map-grid">
+                    <div id="visitMap"></div>
+
+                    <div class="map-side">
+                        <h4>Latest Mapped Visits</h4>
+                        <div id="mapList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MANAGER REPORT -->
+            <div class="panel">
+                <div class="panel-title">
+                    <h3><i class="fa-solid fa-user-tie"></i> Manager-wise Performance</h3>
+                    <span>Target, actual visit and achievement included</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Lead Manager</th>
+                                <th>Daily Target</th>
+                                <th>Target Days</th>
+                                <th>Target</th>
+                                <th>Actual Visits</th>
+                                <th>Achieved %</th>
+                                <th>Gap</th>
+                                <th>Today</th>
+                                <th>Primary</th>
+                                <th>Secondary</th>
+                                <th>Orders</th>
+                                <th>Conversion %</th>
+                                <th>Mapped</th>
+                                <th>Top State</th>
+                                <th>Last Visit</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="managerTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- LATEST RECORDS -->
+            <div class="panel">
+                <div class="panel-title">
+                    <h3><i class="fa-solid fa-clock-rotate-left"></i> Latest 15 Visit Records</h3>
+                    <span>Latest first from filtered result</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Date</th>
+                                <th>Company</th>
+                                <th>Mobile</th>
+                                <th>City</th>
+                                <th>State</th>
+                                <th>Type</th>
+                                <th>Customer</th>
+                                <th>Lead Owner</th>
+                                <th>Lead Manager</th>
+                                <th>Order Received</th>
+                                <th>Order Amount</th>
+                                <th>Map</th>
+                                <th>Remark</th>
+                            </tr>
+                        </thead>
+                        <tbody id="latestTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/js/petro-visit-store.js?v=20261205.6"></script>
+    <script src="js/app-config.js?v=20260909-92"></script>
+
+    <script>
+        const DASHBOARD_BUILD = "v5.1-2026-08-29-config-ready";
+        const WEB_APP_URL = window.PETRO_CONFIG?.WEB_APP_URL || "";
+        const API_PAGE_SIZE = 300;
+        const API_TIMEOUT_MS = 60000;
+        const API_RETRIES = 1;
+        const API_CONCURRENCY = 2;
+        const MAP_MARKER_LIMIT = 2000;
+
+        console.log("PETRO ADVANCED DASHBOARD BUILD:", DASHBOARD_BUILD);
+        console.log("PETRO API URL:", WEB_APP_URL);
+
+        /*
+            IMPORTANT: This mapping must match Apps Script doGet() response.
+            Apps Script returns:
+            13 = Order Received, 14 = Order Amount, 15 = Order Photo skipped,
+            16 = Remark, 17 = Submitted At, 18 = Sheet Row.
+        */
+        const COL = {
+            date: 0,
+            selfie: 1,
+            company: 2,
+            mobile: 3,
+            city: 4,
+            state: 5,
+            lat: 6,
+            lng: 7,
+            map: 8,
+            type: 9,          // Customer Sales Type
+            customer: 10,     // Customer Details
+            leadOwner: 11,
+            leadManager: 12,
+            order: 13,        // Order Received
+            orderAmount: 14,  // Order Amount
+            photo: 15,        // Order Photo
+            remark: 16,       // Remark
+            submittedAt: 17,  // Submitted At
+            sheetRow: 18      // Sheet Row Number
+        };
+
+        const LOW_CONVERSION_LIMIT = 10;
+        const LOW_VISIT_LIMIT = 3;
+        const LOW_TARGET_ACHIEVEMENT_LIMIT = 80;
+ 
+        let MANAGER_TARGET_RULES = [
+            { display: "Amit Soni", aliases: ["amit soni", "amit"], dailyTarget: 12 },
+            { display: "Ankit Kalra", aliases: ["ankit kalra", "ankit"], dailyTarget: 12 },
+            { display: "Vivek Srivastava", aliases: ["vivek srivastava", "vivek", "viveck", "vivcelk", "vivelk"], dailyTarget: 12 },
+            { display: "Rup Ranjan Bora", aliases: ["rup ranjan bora", "rup ranjan", "rup", "rupranjan", "rupanjan"], dailyTarget: 12 },
+            { display: "Sariya Murtuza", aliases: ["sariya murtuza", "sariya", "murtuza", "murtza", "murtaja"], dailyTarget: 20 },
+            { display: "Prince Gupta", aliases: ["prince gupta", "princegupta", "prince guptha"], dailyTarget: 20 },
+            { display: "Shubham Meena", aliases: ["shubham meena", "shubhammeena", "shubham meenaa"], dailyTarget: 20 },
+            { display: "Parmeshwar Kumar", aliases: ["parmeshwar kumar", "parmeshwar", "parmeshworkumar"], dailyTarget: 20 },
+        ];
+
+        async function loadManagerTargetRulesFromJson() {
+            try {
+                const url = window.PETRO_CONFIG?.SALES_TEAM_JSON || "data/sales-team.json";
+                const joiner = url.includes("?") ? "&" : "?";
+                const response = await fetch(`${url}${joiner}v=${Date.now()}`, { cache: "no-store" });
+                if (!response.ok) return;
+
+                const json = await response.json();
+                const list = Array.isArray(json) ? json : json?.leadManagers;
+                if (!Array.isArray(list) || !list.length) return;
+
+                const parsed = list.map(item => {
+                    if (typeof item === "string") {
+                        return { display: item, aliases: [item], dailyTarget: 0 };
+                    }
+                    return {
+                        display: String(item?.name || "").trim(),
+                        aliases: Array.isArray(item?.aliases) ? item.aliases.map(String) : [String(item?.name || "")],
+                        dailyTarget: Number(item?.dailyTarget || 0)
+                    };
+                }).filter(item => item.display);
+
+                if (parsed.length) MANAGER_TARGET_RULES = parsed;
+            } catch (_) {
+                // Fallback rules above remain active.
+            }
+        }
+
+        let allData = [];
+        let filteredData = [];
+        let currentAlerts = [];
+
+        let typeChart = null;
+        let stateChart = null;
+        let dailyChart = null;
+        let managerChart = null;
+
+        let visitMap = null;
+        let markerLayer = null;
+
+        function showLoading(title, sub) {
+            document.getElementById("loadingState").style.display = "flex";
+            document.getElementById("dashboardWrapper").style.display = "none";
+            document.getElementById("loadTitle").textContent = title || "Loading Dashboard...";
+            document.getElementById("loadSub").textContent = sub || "";
+        }
+
+        function hideLoading() {
+            document.getElementById("loadingState").style.display = "none";
+            document.getElementById("dashboardWrapper").style.display = "block";
+        }
+
+        function safeText(value) {
+            return String(value || "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function plain(value) {
+            return String(value || "").trim();
+        }
+
+        function lower(value) {
+            return plain(value).toLowerCase();
+        }
+
+        function number(value) {
+            return Number(value || 0).toLocaleString("en-IN");
+        }
+
+        function percent(part, total) {
+            if (!total) return "0%";
+            return ((part / total) * 100).toFixed(1).replace(".0", "") + "%";
+        }
+
+        function parseDashboardDate(value) {
+            if (!value) return null;
+
+            if (value instanceof Date && !isNaN(value.getTime())) {
+                return new Date(value.getFullYear(), value.getMonth(), value.getDate());
+            }
+
+            const raw = String(value).trim();
+            if (!raw) return null;
+
+            let match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (match) {
+                const d = new Date(
+                    Number(match[1]),
+                    Number(match[2]) - 1,
+                    Number(match[3])
+                );
+                return isNaN(d.getTime()) ? null : d;
+            }
+
+            match = raw.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);
+            if (match) {
+                const d = new Date(
+                    Number(match[3]),
+                    Number(match[2]) - 1,
+                    Number(match[1])
+                );
+                return isNaN(d.getTime()) ? null : d;
+            }
+
+            const parsed = new Date(raw);
+            if (isNaN(parsed.getTime())) return null;
+
+            return new Date(
+                parsed.getFullYear(),
+                parsed.getMonth(),
+                parsed.getDate()
+            );
+        }
+
+        function getDateOnly(value) {
+            const d = parseDashboardDate(value);
+            if (!d) return "";
+
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+
+            return `${year}-${month}-${day}`;
+        }
+
+        function formatDate(value) {
+            const d = parseDashboardDate(value);
+            if (!d) return "";
+
+            const day = String(d.getDate()).padStart(2, "0");
+            const month = String(d.getMonth() + 1).padStart(2, "0");
+            const year = d.getFullYear();
+
+            return `${day}-${month}-${year}`;
+        }
+
+        function toDateInput(date) {
+            const d = new Date(date);
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, "0");
+            const day = String(d.getDate()).padStart(2, "0");
+            return `${year}-${month}-${day}`;
+        }
+
+        function addDays(date, days) {
+            const d = new Date(date);
+            d.setDate(d.getDate() + days);
+            return d;
+        }
+
+        function startOfMonth(date) {
+            const d = new Date(date);
+            return new Date(d.getFullYear(), d.getMonth(), 1);
+        }
+
+        function isValidOrder(value) {
+            const v = lower(value);
+
+            if (!v) return false;
+
+            const invalid = [
+                "no",
+                "none",
+                "na",
+                "n/a",
+                "-",
+                "nil",
+                "no order",
+                "not order",
+                "not received",
+                "no requirement"
+            ];
+
+            if (invalid.includes(v)) return false;
+            if (v.includes("no order")) return false;
+            if (v.includes("not interested")) return false;
+
+            return true;
+        }
+
+        function parseLatLng(row) {
+            const lat = parseFloat(row[COL.lat]);
+            const lng = parseFloat(row[COL.lng]);
+
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+            if (lat === 0 || lng === 0) return null;
+            if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+
+            return { lat, lng };
+        }
+
+        function getMapUrl(row) {
+            const mapValue = plain(row[COL.map]);
+
+            if (mapValue.startsWith("http")) return mapValue;
+
+            const pos = parseLatLng(row);
+            if (!pos) return "";
+
+            return `https://www.google.com/maps?q=${pos.lat},${pos.lng}`;
+        }
+
+        function countBy(data, index) {
+            const obj = {};
+
+            data.forEach(row => {
+                const key = plain(row[index]);
+                if (!key) return;
+                obj[key] = (obj[key] || 0) + 1;
+            });
+
+            return obj;
+        }
+
+        function getTopKey(obj) {
+            let bestKey = "-";
+            let bestValue = 0;
+
+            Object.keys(obj).forEach(key => {
+                if (obj[key] > bestValue) {
+                    bestValue = obj[key];
+                    bestKey = key;
+                }
+            });
+
+            return bestKey;
+        }
+
+        function getDateSpanDays(data) {
+            const dates = data
+                .map(row => getDateOnly(row[COL.date]))
+                .filter(Boolean)
+                .sort();
+
+            if (!dates.length) return 0;
+
+            const first = new Date(dates[0] + "T00:00:00");
+            const last = new Date(dates[dates.length - 1] + "T00:00:00");
+
+            const diff = Math.round((last - first) / (1000 * 60 * 60 * 24)) + 1;
+
+            return Math.max(diff, 1);
+        }
+
+        function dateDiffInclusive(fromDate, toDate) {
+            if (!fromDate || !toDate) return 0;
+
+            const first = new Date(fromDate + "T00:00:00");
+            const last = new Date(toDate + "T00:00:00");
+
+            if (isNaN(first) || isNaN(last)) return 0;
+
+            const diff = Math.round((last - first) / (1000 * 60 * 60 * 24)) + 1;
+            return Math.max(diff, 1);
+        }
+        function workingDaysInclusive(fromDate, toDate) {
+            if (!fromDate || !toDate) return 0;
+
+            const first = new Date(fromDate + "T00:00:00");
+            const last = new Date(toDate + "T00:00:00");
+
+            if (isNaN(first) || isNaN(last)) return 0;
+
+            let workingDays = 0;
+            const current = new Date(first);
+
+            while (current <= last) {
+                // Sunday = 0, Sunday count nahi hoga
+                if (current.getDay() !== 0) {
+                    workingDays++;
+                }
+
+                current.setDate(current.getDate() + 1);
+            }
+
+            return workingDays;
+        }
+
+        function getTargetDays(data) {
+            const fromDate = document.getElementById("fromDate")?.value || "";
+            const toDate = document.getElementById("toDate")?.value || "";
+
+            if (fromDate && toDate) {
+                return workingDaysInclusive(fromDate, toDate);
+            }
+
+            const dates = data
+                .map(row => getDateOnly(row[COL.date]))
+                .filter(Boolean)
+                .sort();
+
+            if (fromDate && dates.length) {
+                return workingDaysInclusive(fromDate, dates[dates.length - 1]);
+            }
+
+            if (toDate && dates.length) {
+                return workingDaysInclusive(dates[0], toDate);
+            }
+
+            if (!dates.length) return 0;
+
+            return workingDaysInclusive(dates[0], dates[dates.length - 1]);
+        }
+        function normalizeManagerName(value) {
+            return plain(value)
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "")
+                .trim();
+        }
+
+        function getManagerTargetRule(managerName) {
+            const key = normalizeManagerName(managerName);
+
+            if (!key) return null;
+
+            return MANAGER_TARGET_RULES.find(rule => {
+                const displayKey = normalizeManagerName(rule.display);
+
+                if (displayKey === key) return true;
+
+                return rule.aliases.some(alias => {
+                    const aliasKey = normalizeManagerName(alias);
+                    if (!aliasKey) return false;
+
+                    // Exact match: "Amit Soni" -> "amit soni"
+                    if (aliasKey === key) return true;
+
+                    // Safe short-name match: "Amit" should match "Amit Soni"
+                    return key.startsWith(aliasKey) || displayKey.startsWith(key);
+                });
+            }) || null;
+        }
+
+        function getManagerDailyTarget(managerName) {
+            const rule = getManagerTargetRule(managerName);
+            return rule ? rule.dailyTarget : 0;
+        }
+
+        function getConfiguredManagerNames() {
+            return MANAGER_TARGET_RULES.map(rule => rule.display);
+        }
+
+        function getSelectedTargetManagers(data) {
+            const selectedManager = plain(document.getElementById("managerFilter")?.value || "");
+            const state = plain(document.getElementById("stateFilter")?.value || "");
+            const type = plain(document.getElementById("typeFilter")?.value || "");
+            const search = plain(document.getElementById("searchInput")?.value || "");
+
+            const managersFromData = [...new Set(
+                data.map(row => plain(row[COL.leadManager])).filter(Boolean)
+            )];
+
+            // Lead Manager selected: target only that manager.
+            if (selectedManager) {
+                return [selectedManager];
+            }
+
+            // State/type/search selected: target only those managers who are visible in filtered result.
+            // This avoids charging full monthly target when user is checking one state/type/search result.
+            if (state || type || search) {
+                return managersFromData;
+            }
+
+            // Normal date-wise report: count all configured salesmen, even if one salesman has 0 visits.
+            return getConfiguredManagerNames();
+        }
+
+        function getTargetSummary(data) {
+            const days = getTargetDays(data);
+            const managers = getSelectedTargetManagers(data);
+            const dailyTarget = managers.reduce((sum, manager) => {
+                return sum + getManagerDailyTarget(manager);
+            }, 0);
+
+            const targetVisits = days * dailyTarget;
+            const actualVisits = data.length;
+            const gap = Math.max(targetVisits - actualVisits, 0);
+            const extra = Math.max(actualVisits - targetVisits, 0);
+            const achievementNumber = targetVisits ? (actualVisits / targetVisits) * 100 : 0;
+            const achievementText = targetVisits ? achievementNumber.toFixed(1).replace(".0", "") + "%" : "0%";
+
+            return {
+                days,
+                managers,
+                dailyTarget,
+                targetVisits,
+                actualVisits,
+                gap,
+                extra,
+                achievementNumber,
+                achievementText
+            };
+        }
+
+        function isNewCustomer(value) {
+            const v = lower(value);
+            if (!v) return false;
+
+            return ["new", "naya", "fresh", "new customer", "new counter"].some(word => v.includes(word));
+        }
+
+        function isExistingCustomer(value) {
+            const v = lower(value);
+            if (!v) return false;
+
+            return ["existing", "old", "repeat", "regular", "purana", "old customer"].some(word => v.includes(word));
+        }
+
+        function getCustomerBreakup(data, visitType) {
+            const rows = data.filter(row => lower(row[COL.type]) === visitType);
+            const total = rows.length;
+            const newCount = rows.filter(row => isNewCustomer(row[COL.customer])).length;
+            const existingCount = rows.filter(row => isExistingCustomer(row[COL.customer])).length;
+            const unknownCount = Math.max(total - newCount - existingCount, 0);
+
+            return {
+                total,
+                newCount,
+                existingCount,
+                unknownCount
+            };
+        }
+
+        function csvCell(value) {
+            const v = String(value || "").replaceAll('"', '""');
+            return `"${v}"`;
+        }
+
+        function downloadCSV(filename, rows) {
+            if (!rows || !rows.length) {
+                alert("No data available for export.");
+                return;
+            }
+
+            const csv = rows.map(row => row.map(csvCell).join(",")).join("\n");
+            const blob = new Blob(["\ufeff" + csv], {
+                type: "text/csv;charset=utf-8;"
+            });
+
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function validateApiUrl() {
+            if (
+                !WEB_APP_URL ||
+                WEB_APP_URL.includes("PASTE_FRESH_APPS_SCRIPT_EXEC_URL_HERE") ||
+                !WEB_APP_URL.startsWith("https://script.google.com/macros/s/") ||
+                !WEB_APP_URL.endsWith("/exec")
+            ) {
+                throw new Error("Fresh Apps Script /exec URL dashboard.html me paste karo.");
+            }
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function fetchJsonWithTimeout(url, timeoutMs = API_TIMEOUT_MS, retries = API_RETRIES) {
+            let lastError = null;
+
+            for (let attempt = 0; attempt <= retries; attempt++) {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+                try {
+                    const response = await fetch(url, {
+                        method: "GET",
+                        cache: "no-store",
+                        redirect: "follow",
+                        signal: controller.signal
+                    });
+
+                    const text = await response.text();
+
+                    console.log(
+                        `API attempt ${attempt + 1}/${retries + 1}`,
+                        "status:", response.status,
+                        "final:", response.url
+                    );
+
+                    if (!response.ok) {
+                        throw new Error(`Apps Script HTTP ${response.status}`);
+                    }
+
+                    if (!text) {
+                        throw new Error("Apps Script empty response.");
+                    }
+
+                    let result;
+
+                    try {
+                        result = JSON.parse(text);
+                    } catch (error) {
+                        console.error("Invalid JSON response:", text.slice(0, 1200));
+                        throw new Error(
+                            "Apps Script JSON ke bajay HTML/text return kar raha hai."
+                        );
+                    }
+
+                    if (
+                        result &&
+                        typeof result === "object" &&
+                        !Array.isArray(result) &&
+                        (result.status === "error" || result.success === false)
+                    ) {
+                        throw new Error(result.message || "Apps Script API error.");
+                    }
+
+                    return result;
+
+                } catch (error) {
+                    lastError = error;
+
+                    const message =
+                        error && error.name === "AbortError"
+                            ? `Apps Script ${Math.round(timeoutMs / 1000)} seconds me response nahi de raha.`
+                            : (error.message || String(error));
+
+                    console.warn(
+                        `API attempt ${attempt + 1} failed:`,
+                        message
+                    );
+
+                    if (attempt < retries) {
+                        await sleep(1200 * (attempt + 1));
+                    }
+
+                } finally {
+                    clearTimeout(timer);
+                }
+            }
+
+            throw lastError && lastError.name === "AbortError"
+                ? new Error(
+                    `Apps Script ${Math.round(API_TIMEOUT_MS / 1000)} sec timeout ke baad bhi response nahi de raha. ` +
+                    `Apps Script Executions / deployment check karo.`
+                  )
+                : lastError;
+        }
+
+        async function fetchDashboardPage(page) {
+            const url =
+                `${WEB_APP_URL}?action=dashboardPage` +
+                `&page=${page}` +
+                `&pageSize=${API_PAGE_SIZE}` +
+                `&_=${Date.now()}`;
+
+            return fetchJsonWithTimeout(url);
+        }
+
+        async function runWithConcurrency(items, worker, concurrency, onProgress) {
+            const results = new Array(items.length);
+            let nextIndex = 0;
+            let completed = 0;
+
+            async function runner() {
+                while (true) {
+                    const index = nextIndex++;
+                    if (index >= items.length) return;
+
+                    results[index] = await worker(items[index]);
+
+                    completed++;
+                    if (onProgress) {
+                        onProgress(completed, items.length);
+                    }
+                }
+            }
+
+            const workers = Array.from(
+                { length: Math.min(concurrency, items.length) },
+                () => runner()
+            );
+
+            await Promise.all(workers);
+            return results;
+        }
+
+        async function fetchAllVisitRows() {
+            // v5: shared 20-minute cache (IndexedDB). Refresh button forces a new download.
+            if (window.PetroVisitStore) {
+                const force = !!window.__visitForce; window.__visitForce = false;
+                const r = await PetroVisitStore.rows({ force, onProgress: (d, t) => showLoading("Loading Advanced Dashboard...", `Loading all records: page ${d}/${t}`) });
+                return r.rows.slice();
+            }
+            validateApiUrl();
+
+            showLoading(
+                "Loading Advanced Dashboard...",
+                "Loading first data page..."
+            );
+
+            // First page gives us totalRows + totalPages.
+            const first = await fetchDashboardPage(1);
+
+            if (!first || !Array.isArray(first.data)) {
+                throw new Error("dashboardPage API ka data format invalid hai.");
+            }
+
+            const totalPages = Math.max(Number(first.totalPages || 1), 1);
+            const totalRows = Math.max(Number(first.totalRows || first.data.length), 0);
+
+            let rows = [...first.data];
+
+            if (totalPages <= 1) {
+                return rows;
+            }
+
+            const remainingPages = [];
+            for (let page = 2; page <= totalPages; page++) {
+                remainingPages.push(page);
+            }
+
+            const pageResults = await runWithConcurrency(
+                remainingPages,
+                async page => {
+                    const result = await fetchDashboardPage(page);
+
+                    if (!result || !Array.isArray(result.data)) {
+                        throw new Error(`Page ${page} ka response invalid hai.`);
+                    }
+
+                    return result.data;
+                },
+                API_CONCURRENCY,
+                (completed, total) => {
+                    const loadedPages = completed + 1; // + first page
+                    showLoading(
+                        "Loading Advanced Dashboard...",
+                        `Loading all records: page ${loadedPages}/${totalPages} | Total rows: ${totalRows.toLocaleString("en-IN")}`
+                    );
+                }
+            );
+
+            pageResults.forEach(pageData => {
+                rows.push(...pageData);
+            });
+
+            return rows;
+        }
+
+        async function loadDashboard() {
+            try {
+                showLoading("Loading Advanced Dashboard...", "Connecting to PETRO server...");
+
+                let data = await fetchAllVisitRows();
+
+                showLoading(
+                    "Loading Advanced Dashboard...",
+                    `Processing ${data.length.toLocaleString("en-IN")} visit records...`
+                );
+
+                if (data.length > 0) {
+                    const firstCompanyCell = lower(data[0][COL.company]);
+
+                    if (firstCompanyCell.includes("company")) {
+                        data.shift();
+                    }
+                }
+
+                data.reverse();
+
+                allData = data;
+
+                populateFilters();
+                hideLoading();
+                applyDashboardFilters();
+
+                document.getElementById("lastSync").textContent =
+                    `Last sync: ${new Date().toLocaleString("en-IN")} | Loaded: ${number(allData.length)}`;
+
+            } catch (error) {
+                console.error("Advanced Dashboard Load Error:", error);
+                showLoading(
+                    "Dashboard Load Failed",
+                    error.message || "Apps Script deployment/API check karo."
+                );
+            }
+        }
+
+        function populateFilters() {
+            const stateSelect = document.getElementById("stateFilter");
+            const managerSelect = document.getElementById("managerFilter");
+
+            const oldState = stateSelect.value;
+            const oldManager = managerSelect.value;
+
+            const states = [...new Set(
+                allData.map(row => plain(row[COL.state])).filter(Boolean)
+            )].sort();
+
+            const managers = [...new Set(
+                allData.map(row => plain(row[COL.leadManager])).filter(Boolean)
+            )].sort();
+
+            stateSelect.innerHTML = `<option value="">All State</option>`;
+            managerSelect.innerHTML = `<option value="">All Manager</option>`;
+
+            states.forEach(state => {
+                stateSelect.innerHTML += `<option value="${safeText(state)}">${safeText(state)}</option>`;
+            });
+
+            managers.forEach(manager => {
+                managerSelect.innerHTML += `<option value="${safeText(manager)}">${safeText(manager)}</option>`;
+            });
+
+            stateSelect.value = oldState;
+            managerSelect.value = oldManager;
+        }
+
+        function setQuickRange(range) {
+            const today = new Date();
+
+            const fromDate = document.getElementById("fromDate");
+            const toDate = document.getElementById("toDate");
+
+            if (range === "all") {
+                fromDate.value = "";
+                toDate.value = "";
+            }
+
+            if (range === "today") {
+                fromDate.value = toDateInput(today);
+                toDate.value = toDateInput(today);
+            }
+
+            if (range === "yesterday") {
+                const y = addDays(today, -1);
+                fromDate.value = toDateInput(y);
+                toDate.value = toDateInput(y);
+            }
+
+            if (range === "last7") {
+                fromDate.value = toDateInput(addDays(today, -6));
+                toDate.value = toDateInput(today);
+            }
+
+            if (range === "last30") {
+                fromDate.value = toDateInput(addDays(today, -29));
+                toDate.value = toDateInput(today);
+            }
+
+            if (range === "month") {
+                fromDate.value = toDateInput(startOfMonth(today));
+                toDate.value = toDateInput(today);
+            }
+
+            document.querySelectorAll(".chip").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.range === range);
+            });
+
+            applyDashboardFilters();
+        }
+
+        function applyDashboardFilters() {
+            let fromDate = document.getElementById("fromDate").value;
+            let toDate = document.getElementById("toDate").value;
+
+            if (fromDate && toDate && fromDate > toDate) {
+                const temp = fromDate;
+                fromDate = toDate;
+                toDate = temp;
+                document.getElementById("fromDate").value = fromDate;
+                document.getElementById("toDate").value = toDate;
+            }
+
+            const type = lower(document.getElementById("typeFilter").value);
+            const state = lower(document.getElementById("stateFilter").value);
+            const manager = lower(document.getElementById("managerFilter").value);
+            const search = lower(document.getElementById("searchInput").value);
+
+            filteredData = allData.filter(row => {
+                const rowDate = getDateOnly(row[COL.date]);
+                const rowType = lower(row[COL.type]);
+                const rowState = lower(row[COL.state]);
+                const rowManager = lower(row[COL.leadManager]);
+
+                if (fromDate && rowDate < fromDate) return false;
+                if (toDate && rowDate > toDate) return false;
+                if (type && rowType !== type) return false;
+                if (state && rowState !== state) return false;
+                if (manager && rowManager !== manager) return false;
+
+                if (search) {
+                    const haystack = [
+                        row[COL.company],
+                        row[COL.mobile],
+                        row[COL.city],
+                        row[COL.state],
+                        row[COL.type],
+                        row[COL.customer],
+                        row[COL.leadOwner],
+                        row[COL.leadManager],
+                        row[COL.order],
+                        row[COL.orderAmount],
+                        row[COL.remark]
+                    ].map(v => lower(v)).join(" ");
+
+                    if (!haystack.includes(search)) return false;
+                }
+
+                return true;
+            });
+
+            renderDashboard();
+        }
+
+        function renderDashboard() {
+            document.getElementById("loadedCount").textContent = number(allData.length);
+            document.getElementById("filteredCount").textContent = number(filteredData.length);
+
+            updateFilterText();
+            renderStats();
+            renderTargetSummary();
+            renderCustomerBreakup();
+            renderAlerts();
+            renderCharts();
+            renderMap();
+            renderManagerTable();
+            renderLatestTable();
+        }
+
+        function updateFilterText() {
+            const fromDate = document.getElementById("fromDate").value;
+            const toDate = document.getElementById("toDate").value;
+            const type = plain(document.getElementById("typeFilter").value);
+            const state = plain(document.getElementById("stateFilter").value);
+            const manager = plain(document.getElementById("managerFilter").value);
+            const search = plain(document.getElementById("searchInput").value);
+
+            const parts = [];
+
+            if (fromDate || toDate) parts.push(`Date: ${fromDate || "Start"} to ${toDate || "End"}`);
+            if (type) parts.push(`Type: ${type}`);
+            if (state) parts.push(`State: ${state}`);
+            if (manager) parts.push(`Manager: ${manager}`);
+            if (search) parts.push(`Search: ${search}`);
+
+            document.getElementById("filterText").textContent =
+                parts.length ? parts.join(" | ") : "Showing all data";
+        }
+
+        function renderStats() {
+            const today = toDateInput(new Date());
+
+            const total = filteredData.length;
+            const todayVisits = filteredData.filter(row => getDateOnly(row[COL.date]) === today).length;
+            const primary = filteredData.filter(row => lower(row[COL.type]) === "primary").length;
+            const secondary = filteredData.filter(row => lower(row[COL.type]) === "secondary").length;
+
+            const orderRows = filteredData.filter(row => isValidOrder(row[COL.order]));
+            const orderVisits = orderRows.length;
+
+            const orderNew = orderRows.filter(row => isNewCustomer(row[COL.customer])).length;
+            const orderExisting = orderRows.filter(row => isExistingCustomer(row[COL.customer])).length;
+            const orderOther = Math.max(orderRows.length - orderNew - orderExisting, 0);
+
+            const conversion = percent(orderVisits, total);
+
+            const primaryBreakup = getCustomerBreakup(filteredData, "primary");
+            const secondaryBreakup = getCustomerBreakup(filteredData, "secondary");
+            const targetSummary = getTargetSummary(filteredData);
+
+            const activeManagers = new Set(
+                filteredData.map(row => plain(row[COL.leadManager])).filter(Boolean)
+            ).size;
+
+            const mapped = filteredData.filter(row => parseLatLng(row)).length;
+            const missing = total - mapped;
+
+            const days = getDateSpanDays(filteredData);
+            const avgDaily = days ? (total / days).toFixed(1).replace(".0", "") : 0;
+
+            document.getElementById("totalVisits").textContent = number(total);
+            document.getElementById("todayVisits").textContent = number(todayVisits);
+            document.getElementById("primaryVisits").textContent = number(primary);
+            document.getElementById("secondaryVisits").textContent = number(secondary);
+
+            document.getElementById("orderVisits").textContent = number(orderVisits);
+
+            document.getElementById("orderBreakupSub").textContent =
+                orderVisits > 0
+                    ? `New: ${number(orderNew)} | Existing: ${number(orderExisting)}${orderOther ? ` | Other: ${number(orderOther)}` : ""}`
+                    : `New: 0 | Existing: 0`;
+
+            document.getElementById("conversionRate").textContent = conversion;
+            document.getElementById("targetVisits").textContent = number(targetSummary.targetVisits);
+            document.getElementById("targetAchieved").textContent = targetSummary.achievementText;
+            document.getElementById("targetGap").textContent = number(targetSummary.gap);
+            document.getElementById("activeManagers").textContent = number(activeManagers);
+            document.getElementById("mappedVisits").textContent = number(mapped);
+            document.getElementById("missingLocation").textContent = number(missing);
+            document.getElementById("avgDailyVisits").textContent = number(avgDaily);
+
+            document.getElementById("primaryBreakupSub").textContent =
+                `New: ${number(primaryBreakup.newCount)} | Existing: ${number(primaryBreakup.existingCount)}${primaryBreakup.unknownCount ? ` | Other: ${number(primaryBreakup.unknownCount)}` : ""}`;
+
+            document.getElementById("secondaryBreakupSub").textContent =
+                `New: ${number(secondaryBreakup.newCount)} | Existing: ${number(secondaryBreakup.existingCount)}${secondaryBreakup.unknownCount ? ` | Other: ${number(secondaryBreakup.unknownCount)}` : ""}`;
+
+            document.getElementById("targetDaysSub").textContent =
+                `Target days: ${number(targetSummary.days)} | Daily target: ${number(targetSummary.dailyTarget)}`;
+
+            document.getElementById("targetAchievedSub").textContent =
+                `Actual ${number(targetSummary.actualVisits)} / Target ${number(targetSummary.targetVisits)}`;
+        }
+
+        function renderTargetSummary() {
+            const summary = getTargetSummary(filteredData);
+            const achievementBox = document.getElementById("achievementBox");
+
+            document.getElementById("targetSummaryText").textContent =
+                `Target: ${number(summary.targetVisits)} | Actual: ${number(summary.actualVisits)} | Gap: ${number(summary.gap)}`;
+
+            document.getElementById("targetDaysBox").textContent = number(summary.days);
+            document.getElementById("dailyTargetBox").textContent = number(summary.dailyTarget);
+            document.getElementById("actualVisitsBox").textContent = number(summary.actualVisits);
+            document.getElementById("achievementBoxValue").textContent = summary.achievementText;
+            document.getElementById("achievementBoxSub").textContent =
+                `Actual ${number(summary.actualVisits)} / Target ${number(summary.targetVisits)}${summary.extra ? ` | Extra ${number(summary.extra)}` : ` | Gap ${number(summary.gap)}`}`;
+            document.getElementById("targetManagersBox").textContent =
+                `Managers counted: ${number(summary.managers.filter(manager => getManagerDailyTarget(manager) > 0).length)}`;
+
+            achievementBox.classList.remove("good", "warning", "danger");
+
+            if (!summary.targetVisits) {
+                achievementBox.classList.add("warning");
+            } else if (summary.achievementNumber >= 100) {
+                achievementBox.classList.add("good");
+            } else if (summary.achievementNumber >= LOW_TARGET_ACHIEVEMENT_LIMIT) {
+                achievementBox.classList.add("warning");
+            } else {
+                achievementBox.classList.add("danger");
+            }
+        }
+
+        function renderCustomerBreakup() {
+            const primaryBreakup = getCustomerBreakup(filteredData, "primary");
+            const secondaryBreakup = getCustomerBreakup(filteredData, "secondary");
+            const totalNew = primaryBreakup.newCount + secondaryBreakup.newCount;
+            const totalExisting = primaryBreakup.existingCount + secondaryBreakup.existingCount;
+
+            document.getElementById("customerBreakupText").textContent =
+                `New: ${number(totalNew)} | Existing: ${number(totalExisting)}`;
+
+            document.getElementById("primaryNewBox").textContent = number(primaryBreakup.newCount);
+            document.getElementById("primaryExistingBox").textContent = number(primaryBreakup.existingCount);
+            document.getElementById("secondaryNewBox").textContent = number(secondaryBreakup.newCount);
+            document.getElementById("secondaryExistingBox").textContent = number(secondaryBreakup.existingCount);
+
+            document.getElementById("primaryNewSub").textContent =
+                `Out of Primary: ${number(primaryBreakup.total)}${primaryBreakup.unknownCount ? ` | Other: ${number(primaryBreakup.unknownCount)}` : ""}`;
+            document.getElementById("primaryExistingSub").textContent =
+                `Out of Primary: ${number(primaryBreakup.total)}${primaryBreakup.unknownCount ? ` | Other: ${number(primaryBreakup.unknownCount)}` : ""}`;
+            document.getElementById("secondaryNewSub").textContent =
+                `Out of Secondary: ${number(secondaryBreakup.total)}${secondaryBreakup.unknownCount ? ` | Other: ${number(secondaryBreakup.unknownCount)}` : ""}`;
+            document.getElementById("secondaryExistingSub").textContent =
+                `Out of Secondary: ${number(secondaryBreakup.total)}${secondaryBreakup.unknownCount ? ` | Other: ${number(secondaryBreakup.unknownCount)}` : ""}`;
+        }
+
+        function getManagerRows(data) {
+            const today = toDateInput(new Date());
+            const groups = {};
+
+            data.forEach(row => {
+                const manager = plain(row[COL.leadManager]) || "Not Assigned";
+
+                if (!groups[manager]) {
+                    groups[manager] = [];
+                }
+
+                groups[manager].push(row);
+            });
+
+            getSelectedTargetManagers(data).forEach(manager => {
+                if (!groups[manager]) {
+                    groups[manager] = [];
+                }
+            });
+
+            const targetDays = getTargetDays(data);
+
+            return Object.keys(groups).map(manager => {
+                const rows = groups[manager];
+
+                const total = rows.length;
+                const todayCount = rows.filter(row => getDateOnly(row[COL.date]) === today).length;
+                const primary = rows.filter(row => lower(row[COL.type]) === "primary").length;
+                const secondary = rows.filter(row => lower(row[COL.type]) === "secondary").length;
+                const orders = rows.filter(row => isValidOrder(row[COL.order])).length;
+                const mapped = rows.filter(row => parseLatLng(row)).length;
+                const conversionNumber = total ? (orders / total) * 100 : 0;
+
+                const dailyTarget = getManagerDailyTarget(manager);
+                const targetVisits = dailyTarget * targetDays;
+                const targetGap = Math.max(targetVisits - total, 0);
+                const targetExtra = Math.max(total - targetVisits, 0);
+                const achievementNumber = targetVisits ? (total / targetVisits) * 100 : 0;
+                const achievementText = targetVisits ? achievementNumber.toFixed(1).replace(".0", "") + "%" : "0%";
+
+                const dates = rows
+                    .map(row => getDateOnly(row[COL.date]))
+                    .filter(Boolean)
+                    .sort();
+
+                const lastVisit = dates.length ? dates[dates.length - 1] : "";
+
+                let status = "Good";
+                let statusClass = "badge-good";
+
+                if (dailyTarget > 0 && targetVisits > 0 && achievementNumber < LOW_TARGET_ACHIEVEMENT_LIMIT) {
+                    status = "Low Target";
+                    statusClass = "badge-bad";
+                }
+
+                if (dailyTarget > 0 && targetVisits > 0 && achievementNumber >= LOW_TARGET_ACHIEVEMENT_LIMIT && achievementNumber < 100) {
+                    status = "Near Target";
+                    statusClass = "badge-mid";
+                }
+
+                if (dailyTarget > 0 && targetVisits > 0 && achievementNumber >= 100) {
+                    status = "Target Done";
+                    statusClass = "badge-good";
+                }
+
+                if (!dailyTarget && total > 0) {
+                    status = "No Target Set";
+                    statusClass = "badge-mid";
+                }
+
+                if (total >= LOW_VISIT_LIMIT && orders === 0) {
+                    status = "No Order";
+                    statusClass = "badge-bad";
+                }
+
+                if (total >= 10 && conversionNumber < LOW_CONVERSION_LIMIT) {
+                    status = "Low Conv.";
+                    statusClass = "badge-bad";
+                }
+
+                return {
+                    manager,
+                    total,
+                    todayCount,
+                    primary,
+                    secondary,
+                    orders,
+                    mapped,
+                    dailyTarget,
+                    targetDays,
+                    targetVisits,
+                    targetGap,
+                    targetExtra,
+                    achievementNumber,
+                    achievementText,
+                    conversionNumber,
+                    conversionText: conversionNumber.toFixed(1).replace(".0", "") + "%",
+                    topState: getTopKey(countBy(rows, COL.state)),
+                    lastVisit,
+                    status,
+                    statusClass
+                };
+            }).sort((a, b) => {
+                if (b.targetVisits !== a.targetVisits) return b.targetVisits - a.targetVisits;
+                return b.total - a.total;
+            });
+        }
+
+        function renderAlerts() {
+            const alertBox = document.getElementById("alertBox");
+            const total = filteredData.length;
+            const orders = filteredData.filter(row => isValidOrder(row[COL.order])).length;
+            const mapped = filteredData.filter(row => parseLatLng(row)).length;
+            const missingLocation = total - mapped;
+
+            const conversionNumber = total ? (orders / total) * 100 : 0;
+            const managerRows = getManagerRows(filteredData);
+            const targetSummary = getTargetSummary(filteredData);
+
+            currentAlerts = [];
+
+            if (total === 0) {
+                currentAlerts.push({
+                    type: "warning",
+                    title: "No Data Found",
+                    message: "Current filter me koi visit record nahi mila. Date range ya filters reset karke check karein."
+                });
+            }
+
+            if (targetSummary.targetVisits > 0 && targetSummary.achievementNumber < LOW_TARGET_ACHIEVEMENT_LIMIT) {
+                currentAlerts.push({
+                    type: "danger",
+                    title: "Low Target Achievement",
+                    message: `Target ${targetSummary.targetVisits} tha, actual ${targetSummary.actualVisits} visits hain. Achievement ${targetSummary.achievementText} hai aur gap ${targetSummary.gap} visits ka hai.`
+                });
+            }
+
+            if (total >= 10 && conversionNumber < LOW_CONVERSION_LIMIT) {
+                currentAlerts.push({
+                    type: "danger",
+                    title: "Low Conversion Rate",
+                    message: `Current filter conversion ${conversionNumber.toFixed(1)}% hai. Minimum recommended ${LOW_CONVERSION_LIMIT}% se kam hai.`
+                });
+            }
+
+            const lowTargetManagers = managerRows
+                .filter(item => item.dailyTarget > 0 && item.targetVisits > 0 && item.achievementNumber < LOW_TARGET_ACHIEVEMENT_LIMIT)
+                .slice(0, 6);
+
+            if (lowTargetManagers.length) {
+                currentAlerts.push({
+                    type: "warning",
+                    title: "Managers Below Target",
+                    message: lowTargetManagers.map(item => `${item.manager}: ${item.total}/${item.targetVisits} (${item.achievementText})`).join(", ")
+                });
+            }
+
+            const noOrderManagers = managerRows
+                .filter(item => item.total >= LOW_VISIT_LIMIT && item.orders === 0)
+                .slice(0, 6);
+
+            if (noOrderManagers.length) {
+                currentAlerts.push({
+                    type: "danger",
+                    title: "Managers With Zero Orders",
+                    message: noOrderManagers.map(item => `${item.manager} (${item.total} visits)`).join(", ")
+                });
+            }
+
+            const lowVisitManagers = managerRows
+                .filter(item => item.total > 0 && item.total < LOW_VISIT_LIMIT)
+                .slice(0, 6);
+
+            if (lowVisitManagers.length) {
+                currentAlerts.push({
+                    type: "warning",
+                    title: "Low Visit Managers",
+                    message: lowVisitManagers.map(item => `${item.manager} (${item.total})`).join(", ")
+                });
+            }
+
+            if (total > 0 && missingLocation > 0) {
+                currentAlerts.push({
+                    type: "warning",
+                    title: "Missing Location Data",
+                    message: `${missingLocation} visits me valid Latitude/Longitude missing hai. Map tracking incomplete ho sakti hai.`
+                });
+            }
+
+            if (targetSummary.targetVisits > 0 && targetSummary.achievementNumber >= 100) {
+                currentAlerts.push({
+                    type: "success",
+                    title: "Target Achieved",
+                    message: `Current filter target ${targetSummary.targetVisits} tha aur actual ${targetSummary.actualVisits} visits hain. Achievement ${targetSummary.achievementText}.`
+                });
+            }
+
+            if (total > 0 && orders > 0 && conversionNumber >= LOW_CONVERSION_LIMIT) {
+                currentAlerts.push({
+                    type: "success",
+                    title: "Conversion Looks Good",
+                    message: `Current filter conversion ${conversionNumber.toFixed(1)}% hai. Performance acceptable range me hai.`
+                });
+            }
+
+            document.getElementById("alertCount").textContent =
+                `${currentAlerts.length} alerts`;
+
+            if (!currentAlerts.length) {
+                alertBox.innerHTML = `
+                    <div class="alert-card success">
+                        <div class="a-icon"><i class="fa-solid fa-check"></i></div>
+                        <div>
+                            <h4>Everything Looks Good</h4>
+                            <p>Current filter ke hisaab se koi major low performance alert nahi mila.</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            alertBox.innerHTML = currentAlerts.map(alert => {
+                const icon = alert.type === "danger"
+                    ? "fa-circle-exclamation"
+                    : alert.type === "warning"
+                        ? "fa-triangle-exclamation"
+                        : "fa-check";
+
+                return `
+                    <div class="alert-card ${alert.type}">
+                        <div class="a-icon"><i class="fa-solid ${icon}"></i></div>
+                        <div>
+                            <h4>${safeText(alert.title)}</h4>
+                            <p>${safeText(alert.message)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderCharts() {
+            renderTypeChart();
+            renderStateChart();
+            renderDailyChart();
+            renderManagerChart();
+        }
+
+        function renderTypeChart() {
+            const primary = filteredData.filter(row => lower(row[COL.type]) === "primary").length;
+            const secondary = filteredData.filter(row => lower(row[COL.type]) === "secondary").length;
+            const other = Math.max(filteredData.length - primary - secondary, 0);
+
+            const ctx = document.getElementById("typeChart");
+
+            if (typeChart) typeChart.destroy();
+
+            typeChart = new Chart(ctx, {
+                type: "doughnut",
+                data: {
+                    labels: ["Primary", "Secondary", "Other"],
+                    datasets: [{
+                        data: [primary, secondary, other],
+                        backgroundColor: ["#0a7f5a", "#f59e0b", "#94a3b8"],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "62%",
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: {
+                                boxWidth: 13,
+                                font: { size: 12 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderStateChart() {
+            const stateCount = countBy(filteredData, COL.state);
+
+            const topStates = Object.entries(stateCount)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10);
+
+            const ctx = document.getElementById("stateChart");
+
+            if (stateChart) stateChart.destroy();
+
+            stateChart = new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels: topStates.map(item => item[0]),
+                    datasets: [{
+                        label: "Visits",
+                        data: topStates.map(item => item[1]),
+                        backgroundColor: "#0a7f5a",
+                        borderRadius: 7,
+                        barThickness: 34,
+                        maxBarThickness: 42
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            ticks: {
+                                font: { size: 11 },
+                                maxRotation: 35,
+                                minRotation: 0
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                precision: 0,
+                                font: { size: 11 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderDailyChart() {
+            const dateCount = countBy(filteredData, COL.date);
+            const normalized = {};
+
+            filteredData.forEach(row => {
+                const d = getDateOnly(row[COL.date]);
+                if (!d) return;
+                normalized[d] = (normalized[d] || 0) + 1;
+            });
+
+            const entries = Object.entries(normalized)
+                .sort((a, b) => a[0].localeCompare(b[0]))
+                .slice(-30);
+
+            const ctx = document.getElementById("dailyChart");
+
+            if (dailyChart) dailyChart.destroy();
+
+            dailyChart = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: entries.map(item => formatDate(item[0])),
+                    datasets: [{
+                        label: "Visits",
+                        data: entries.map(item => item[1]),
+                        borderColor: "#0a7f5a",
+                        backgroundColor: "rgba(10,127,90,0.12)",
+                        fill: true,
+                        tension: 0.35,
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { precision: 0 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderManagerChart() {
+            const managers = getManagerRows(filteredData)
+                .filter(item => item.total > 0)
+                .sort((a, b) => b.conversionNumber - a.conversionNumber)
+                .slice(0, 8);
+
+            const ctx = document.getElementById("managerChart");
+
+            if (managerChart) managerChart.destroy();
+
+            managerChart = new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels: managers.map(item => item.manager),
+                    datasets: [{
+                        label: "Conversion %",
+                        data: managers.map(item => Number(item.conversionNumber.toFixed(1))),
+                        backgroundColor: "#2563eb",
+                        borderRadius: 7,
+                        barThickness: 28,
+                        maxBarThickness: 38
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: "y",
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: value => value + "%"
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                font: { size: 11 }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initMap() {
+            if (visitMap) return;
+
+            visitMap = L.map("visitMap", {
+                scrollWheelZoom: true
+            }).setView([22.9734, 78.6569], 5);
+
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: "© OpenStreetMap"
+            }).addTo(visitMap);
+
+            markerLayer = L.layerGroup().addTo(visitMap);
+        }
+
+        function renderMap() {
+            initMap();
+
+            markerLayer.clearLayers();
+
+            const mappedRows = filteredData
+                .map(row => ({ row, pos: parseLatLng(row) }))
+                .filter(item => item.pos);
+
+            document.getElementById("mapInfo").textContent =
+                `${number(mappedRows.length)} mapped visits | ${number(Math.min(mappedRows.length, MAP_MARKER_LIMIT))} pins shown`;
+
+            const bounds = [];
+
+            mappedRows.slice(0, MAP_MARKER_LIMIT).forEach(item => {
+                const row = item.row;
+                const pos = item.pos;
+                const type = lower(row[COL.type]);
+
+                const color = type === "primary"
+                    ? "#0a7f5a"
+                    : type === "secondary"
+                        ? "#f59e0b"
+                        : "#2563eb";
+
+                const popup = `
+                    <div style="min-width:190px;">
+                        <strong>${safeText(row[COL.company]) || "Company"}</strong><br>
+                        <span>${safeText(row[COL.city])}, ${safeText(row[COL.state])}</span><br>
+                        <span>Date: ${safeText(formatDate(row[COL.date]))}</span><br>
+                        <span>Manager: ${safeText(row[COL.leadManager])}</span><br>
+                        <span>Type: ${safeText(row[COL.type])}</span><br>
+                        <span>Order: ${safeText(row[COL.order]) || "-"}</span><br>
+                        <span>Order Amount: ${safeText(row[COL.orderAmount]) || "-"}</span><br>
+                        <a href="${safeText(getMapUrl(row))}" target="_blank" rel="noopener">Open in Google Map</a>
+                    </div>
+                `;
+
+                const marker = L.circleMarker([pos.lat, pos.lng], {
+                    radius: 7,
+                    color: color,
+                    fillColor: color,
+                    fillOpacity: 0.78,
+                    weight: 2
+                }).bindPopup(popup);
+
+                marker.addTo(markerLayer);
+                bounds.push([pos.lat, pos.lng]);
+            });
+
+            if (bounds.length) {
+                visitMap.fitBounds(bounds, { padding: [30, 30] });
+            } else {
+                visitMap.setView([22.9734, 78.6569], 5);
+            }
+
+            setTimeout(() => {
+                visitMap.invalidateSize();
+            }, 120);
+
+            renderMapList(mappedRows);
+        }
+
+        function renderMapList(mappedRows) {
+            const box = document.getElementById("mapList");
+
+            if (!mappedRows.length) {
+                box.innerHTML = `
+                    <div class="empty-box">
+                        No mapped visit found.
+                    </div>
+                `;
+                return;
+            }
+
+            box.innerHTML = mappedRows.slice(0, 12).map(item => {
+                const row = item.row;
+                const mapUrl = getMapUrl(row);
+
+                return `
+                    <div class="map-list-item">
+                        <strong>${safeText(row[COL.company]) || "Company"}</strong>
+                        <span>${safeText(formatDate(row[COL.date]))} | ${safeText(row[COL.city])}, ${safeText(row[COL.state])}</span>
+                        <span>Manager: ${safeText(row[COL.leadManager]) || "-"}</span>
+                        <div style="margin-top:8px;">
+                            <a class="mini-btn" href="${safeText(mapUrl)}" target="_blank" rel="noopener">
+                                <i class="fa-solid fa-map-location-dot"></i> Open Map
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderManagerTable() {
+            const tbody = document.getElementById("managerTable");
+            const rows = getManagerRows(filteredData);
+
+            if (!rows.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="17" class="empty-box">No manager data found.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = rows.map((item, index) => {
+                const gapText = item.targetExtra
+                    ? `+${number(item.targetExtra)}`
+                    : number(item.targetGap);
+
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${safeText(item.manager)}</strong></td>
+                        <td>${number(item.dailyTarget)}</td>
+                        <td>${number(item.targetDays)}</td>
+                        <td><strong>${number(item.targetVisits)}</strong></td>
+                        <td><strong>${number(item.total)}</strong></td>
+                        <td><strong>${safeText(item.achievementText)}</strong></td>
+                        <td>${safeText(gapText)}</td>
+                        <td>${number(item.todayCount)}</td>
+                        <td>${number(item.primary)}</td>
+                        <td>${number(item.secondary)}</td>
+                        <td>${number(item.orders)}</td>
+                        <td><strong>${safeText(item.conversionText)}</strong></td>
+                        <td>${number(item.mapped)}</td>
+                        <td>${safeText(item.topState)}</td>
+                        <td>${item.lastVisit ? safeText(formatDate(item.lastVisit)) : "-"}</td>
+                        <td><span class="badge-x ${item.statusClass}">${safeText(item.status)}</span></td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function renderLatestTable() {
+            const tbody = document.getElementById("latestTable");
+            const latest = filteredData.slice(0, 15);
+
+            if (!latest.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="14" class="empty-box">No latest records found.</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = latest.map((row, index) => {
+                const type = lower(row[COL.type]);
+
+                const typeBadge = type === "primary"
+                    ? `<span class="badge-x badge-primary-x">Primary</span>`
+                    : type === "secondary"
+                        ? `<span class="badge-x badge-secondary-x">Secondary</span>`
+                        : safeText(row[COL.type]);
+
+                const mapUrl = getMapUrl(row);
+                const mapBtn = mapUrl
+                    ? `<a class="mini-btn" href="${safeText(mapUrl)}" target="_blank" rel="noopener"><i class="fa-solid fa-location-dot"></i> Map</a>`
+                    : "-";
+
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${safeText(formatDate(row[COL.date]))}</td>
+                        <td><strong>${safeText(row[COL.company])}</strong></td>
+                        <td>${safeText(row[COL.mobile])}</td>
+                        <td>${safeText(row[COL.city])}</td>
+                        <td>${safeText(row[COL.state])}</td>
+                        <td>${typeBadge}</td>
+                        <td>${safeText(row[COL.customer])}</td>
+                        <td>${safeText(row[COL.leadOwner])}</td>
+                        <td>${safeText(row[COL.leadManager])}</td>
+                        <td>${safeText(row[COL.order]) || "-"}</td>
+                        <td>${safeText(row[COL.orderAmount]) || "-"}</td>
+                        <td>${mapBtn}</td>
+                        <td>${safeText(row[COL.remark]) || "-"}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function resetFilters() {
+            document.getElementById("fromDate").value = "";
+            document.getElementById("toDate").value = "";
+            document.getElementById("typeFilter").value = "";
+            document.getElementById("stateFilter").value = "";
+            document.getElementById("managerFilter").value = "";
+            document.getElementById("searchInput").value = "";
+
+            document.querySelectorAll(".chip").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.range === "all");
+            });
+
+            applyDashboardFilters();
+        }
+
+        function exportVisitsCSV() {
+            const rows = [
+                [
+                    "Date",
+                    "Company",
+                    "Mobile",
+                    "City",
+                    "State",
+                    "Latitude",
+                    "Longitude",
+                    "Map",
+                    "Type",
+                    "Customer",
+                    "Lead Owner",
+                    "Lead Manager",
+                    "Order Received",
+                    "Order Amount",
+                    "Remark",
+                    "Submitted At",
+                    "Sheet Row"
+                ]
+            ];
+
+            filteredData.forEach(row => {
+                rows.push([
+                    formatDate(row[COL.date]),
+                    row[COL.company],
+                    row[COL.mobile],
+                    row[COL.city],
+                    row[COL.state],
+                    row[COL.lat],
+                    row[COL.lng],
+                    getMapUrl(row),
+                    row[COL.type],
+                    row[COL.customer],
+                    row[COL.leadOwner],
+                    row[COL.leadManager],
+                    row[COL.order],
+                    row[COL.orderAmount],
+                    row[COL.remark],
+                    row[COL.submittedAt],
+                    row[COL.sheetRow]
+                ]);
+            });
+
+            downloadCSV("petro-filtered-visit-report.csv", rows);
+        }
+
+        function exportManagersCSV() {
+            const managerRows = getManagerRows(filteredData);
+
+            const rows = [
+                [
+                    "Lead Manager",
+                    "Daily Target",
+                    "Target Days",
+                    "Target Visits",
+                    "Actual Visits",
+                    "Target Achievement %",
+                    "Target Gap",
+                    "Today Visits",
+                    "Primary",
+                    "Secondary",
+                    "Order Visits",
+                    "Conversion %",
+                    "Mapped Visits",
+                    "Top State",
+                    "Last Visit",
+                    "Status"
+                ]
+            ];
+
+            managerRows.forEach(item => {
+                rows.push([
+                    item.manager,
+                    item.dailyTarget,
+                    item.targetDays,
+                    item.targetVisits,
+                    item.total,
+                    item.achievementText,
+                    item.targetExtra ? `+${item.targetExtra}` : item.targetGap,
+                    item.todayCount,
+                    item.primary,
+                    item.secondary,
+                    item.orders,
+                    item.conversionText,
+                    item.mapped,
+                    item.topState,
+                    item.lastVisit ? formatDate(item.lastVisit) : "",
+                    item.status
+                ]);
+            });
+
+            downloadCSV("petro-manager-performance-report.csv", rows);
+        }
+
+        function exportAlertsCSV() {
+            const rows = [
+                ["Alert Type", "Title", "Message"]
+            ];
+
+            currentAlerts.forEach(alert => {
+                rows.push([
+                    alert.type,
+                    alert.title,
+                    alert.message
+                ]);
+            });
+
+            downloadCSV("petro-low-performance-alerts.csv", rows);
+        }
+
+        function setupEvents() {
+            ["fromDate", "toDate", "typeFilter", "stateFilter", "managerFilter"].forEach(id => {
+                const el = document.getElementById(id);
+
+                if (!el) return;
+
+                el.addEventListener("input", () => {
+                    document.querySelectorAll(".chip").forEach(btn => btn.classList.remove("active"));
+                    applyDashboardFilters();
+                });
+
+                el.addEventListener("change", () => {
+                    document.querySelectorAll(".chip").forEach(btn => btn.classList.remove("active"));
+                    applyDashboardFilters();
+                });
+            });
+
+            const searchInput = document.getElementById("searchInput");
+            let searchTimer = null;
+
+            searchInput.addEventListener("input", () => {
+                clearTimeout(searchTimer);
+                document.querySelectorAll(".chip").forEach(btn => btn.classList.remove("active"));
+
+                searchTimer = setTimeout(() => {
+                    applyDashboardFilters();
+                }, 250);
+            });
+
+            document.querySelectorAll(".chip").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    setQuickRange(btn.dataset.range);
+                });
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            await loadManagerTargetRulesFromJson();
+            setupEvents();
+            loadDashboard();
+        });
+    </script>
+
+    
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script><script src="/js/subscription-manager.js?v=20261205.6"></script></body>
+
+</html>

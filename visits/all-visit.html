@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Visit Records | Petro Management System</title>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/all-visit.css">
+    <style>
+        .view-btn {
+            background: #0a7f5a;
+            color: #fff !important;
+            padding: 5px 11px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .view-btn:hover:not(:disabled) {
+            background: #086a4b;
+        }
+
+        .view-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .view-btn .spinner {
+            width: 10px;
+            height: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            display: none;
+        }
+
+        .view-btn.loading .spinner {
+            display: inline-block;
+        }
+
+        .view-btn.loading .btn-text {
+            display: none;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .content {
+            margin-left: 240px;
+            margin-top: 110px;
+            background: #fff;
+            min-height: auto;
+            padding-bottom: 40px;
+        }
+
+        /* ── FILTER CARD ── */
+        .filter-card {
+            background: #ffffff;
+            padding: 18px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .filter-card h3 {
+            margin: 0 0 14px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 14px;
+            align-items: end;
+        }
+
+        .filter-grid div {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-grid label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 6px;
+        }
+
+        .filter-grid input,
+        .filter-grid select {
+            height: 42px;
+            padding: 8px 12px;
+            font-size: 14px;
+            border-radius: 8px;
+            border: 1px solid #d1d5db;
+            background: #ffffff;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+
+        .filter-grid input:focus,
+        .filter-grid select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+        }
+
+        .filter-grid input::placeholder {
+            color: #9ca3af;
+            font-size: 13px;
+        }
+
+        @media (max-width: 992px) {
+            .filter-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ── LOADING STATE ── */
+        #loadingState {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 60px 20px;
+        }
+
+        .load-spinner {
+            width: 52px;
+            height: 52px;
+            border: 5px solid #e5e7eb;
+            border-top-color: #0a7f5a;
+            border-radius: 50%;
+            animation: spin 0.85s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        #loadTitle {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 6px;
+        }
+
+        #loadCount {
+            font-size: 38px;
+            font-weight: 700;
+            color: #0a7f5a;
+            margin: 6px 0;
+            min-height: 48px;
+            letter-spacing: -1px;
+        }
+
+        #loadSub {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        /* ── RECORD BAR ── */
+        #recordBar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        #recordBar strong {
+            color: #1f2937;
+        }
+
+        /* ── TABLE ── */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #d1d5db;
+        }
+
+        thead {
+            background: #1e293b;
+            color: white;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #d1d5db;
+            font-size: 14px;
+        }
+
+        /* ── SHIMMER ── */
+        .shimmer-line {
+            height: 16px;
+            width: 100%;
+            border-radius: 6px;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: -200% 0
+            }
+
+            100% {
+                background-position: 200% 0
+            }
+        }
+
+        /* ── PAGINATION ── */
+        #paginationBox {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        #paginationBox button {
+            padding: 8px 14px;
+            border: 1px solid #d1d5db;
+            background: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        #paginationBox button:hover:not(:disabled) {
+            background: #0a7f5a;
+            color: #fff;
+        }
+
+        #paginationBox button.active {
+            background: #0a7f5a;
+            color: #fff;
+            font-weight: 700;
+            border-color: #0a7f5a;
+        }
+
+        #paginationBox button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* v5 filters */
+        .av-filter-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+        .av-filter-head h3{margin:0!important;font-size:17px;display:flex;gap:8px;align-items:center}
+        .av-filter-head h3 i{color:#0e8f83;font-size:14px}
+        .av-quick{display:flex;gap:6px;flex-wrap:wrap}
+        .av-quick button{border:1px solid #cfe5e1;background:#f2faf8;color:#0a6d65;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+        .av-quick button.on{background:#0e8f83;color:#fff;border-color:#0e8f83}
+        .av-quick button.ghost{background:#fff;border-color:#dfe7ec;color:#41576b;border-radius:10px}
+        .av-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+        .av-grid input,.av-grid select{width:100%;min-width:0}
+        .av-search{grid-column:span 2}
+        .av-sync{margin:10px 0 0;font-size:11.5px;color:#64788c}
+        .av-sync i{color:#0e8f83}
+        .av-na{color:#9aa9b6;font-size:12px;white-space:nowrap}
+        .av-pill{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800}
+        .av-pill.yes{background:#dcfce7;color:#15803d}.av-pill.no{background:#f1f5f9;color:#64748b}
+        .av-tel{color:#0a6d65;text-decoration:none;font-weight:600}
+        a.view-btn{text-decoration:none;display:inline-flex;align-items:center}
+        .av-remark{min-width:220px;white-space:normal}
+        @media(max-width:1100px){.av-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+        @media(max-width:700px){.av-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.av-search{grid-column:1/-1}}
+        /* v7: table scrolls sideways on every screen */
+        #tableWrapper{overflow:visible!important}
+        .av-scroll{width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;border-radius:12px;scrollbar-width:thin;scrollbar-color:#0e8f83 #eef3f5}
+        .av-scroll::-webkit-scrollbar{height:10px}
+        .av-scroll::-webkit-scrollbar-thumb{background:#0e8f83;border-radius:10px}
+        .av-scroll::-webkit-scrollbar-track{background:#eef3f5}
+        .av-scroll table{width:max-content!important;min-width:100%!important;border-collapse:collapse}
+        .av-scroll th,.av-scroll td{white-space:nowrap}
+        .av-scroll td.av-remark{white-space:normal;min-width:240px;max-width:340px}
+        .av-scroll thead th{position:sticky;top:0;z-index:2}
+        #recordBar{flex-wrap:wrap;gap:6px}
+        @media(max-width:700px){.av-scroll th,.av-scroll td{font-size:12.5px;padding:9px 10px!important}}
+    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261205.7"></script><script src="/visits/js/auth-check.js?v=20261205.1"></script></head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="logo mt-4 mb-4"><img src="petro-circle-logo.webp"></div>
+        <div class="sidebar-menu">
+            <a href="admin.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+            <a href="all-visit.html" class="active"><i class="fa-solid fa-box"></i> All Visit</a>
+            <a href="dashboard.html">
+                <i class="fa-solid fa-chart-line"></i>
+                Chart
+            </a>
+            <a href="javascript:void(0)" onclick="logoutUser()">
+                <i class="fa-solid fa-right-from-bracket"></i> Log Out
+            </a>
+        </div>
+    </div>
+
+    <div class="top-header">
+        <div>
+            <i class="fa-solid fa-phone"></i> +91-8000007336
+            <i class="fa-solid fa-envelope ms-3"></i> contact@petroindustech.com
+        </div>
+        <div>
+            <i class="fa-brands fa-facebook me-2"></i>
+            <i class="fa-brands fa-instagram me-2"></i>
+            <i class="fa-brands fa-x-twitter"></i>
+        </div>
+    </div>
+
+    <div class="main-header">
+        <div><img src="logo.webp"></div>
+        <div class="user-box">
+            <div class="user-avatar">A</div>
+            <span>Admin</span>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <!-- FILTER CARD (v5) -->
+        <div class="filter-card av-filters">
+            <div class="av-filter-head">
+                <h3><i class="fa-solid fa-filter"></i> Filter Visits</h3>
+                <div class="av-quick">
+                    <button type="button" data-range="today">Today</button>
+                    <button type="button" data-range="yesterday">Yesterday</button>
+                    <button type="button" data-range="7">Last 7 days</button>
+                    <button type="button" data-range="month">This month</button>
+                    <button type="button" id="avReset" class="ghost"><i class="fa-solid fa-xmark"></i> Reset</button>
+                    <button type="button" id="avRefresh" class="ghost" title="Download latest data from Google Sheet"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                </div>
+            </div>
+            <div class="filter-grid av-grid">
+                <div><label>From date</label><input type="date" id="fromFilter"></div>
+                <div><label>To date</label><input type="date" id="toFilter"></div>
+                <div><label>Type</label><select id="typeFilter"><option value="">All types</option><option value="primary">Primary</option><option value="secondary">Secondary</option></select></div>
+                <div><label>Customer</label><select id="customerFilter"><option value="">New + Existing</option><option value="new">New</option><option value="existing">Existing</option></select></div>
+                <div><label>Order received</label><select id="orderFilter"><option value="">All</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+                <div><label>State</label><select id="stateFilter"><option value="">All states</option></select></div>
+                <div><label>Lead owner</label><select id="ownerFilter"><option value="">All lead owners</option></select></div>
+                <div><label>Lead manager</label><select id="managerFilter"><option value="">All lead managers</option></select></div>
+                <div class="av-search"><label>Search</label><input type="text" id="searchInput" placeholder="Company, mobile no., city, remark…"></div>
+            </div>
+            <p class="av-sync" id="avSync"></p>
+        </div>
+
+        <!-- LOADING STATE -->
+        <div id="loadingState">
+            <div class="load-spinner"></div>
+            <div id="loadTitle">Loading Visit Records...</div>
+            <div id="loadCount"></div>
+            <div id="loadSub">Connecting to server...</div>
+        </div>
+
+        <!-- TABLE WRAPPER (hidden jab tak data nahi aata) -->
+        <div id="tableWrapper" style="display:none;">
+            <div id="recordBar">
+                <span>
+                    Total: <strong id="totalCount">0</strong> &nbsp;|&nbsp;
+                    Filtered: <strong id="filteredCount">0</strong>
+                </span>
+                <span id="pageInfo" style="color:#374151;"></span>
+            </div>
+
+            <div class="av-scroll" tabindex="0" aria-label="Visit table, scroll sideways for more columns">
+            <table>
+                <thead>
+                    <tr>
+                        <th>S.No</th>
+                        <th>Date</th>
+                        <th>Selfie</th>
+                        <th>Company Name</th>
+                        <th>Mobile</th>
+                        <th>City</th>
+                        <th>State</th>
+                        <th>Type</th>
+                        <th>Customer</th>
+                        <th>Lead Owner</th>
+                        <th>Lead Manager</th>
+                        <th>Order</th>
+                        <th>Order Amount</th>
+                        <th>Photo</th>
+                        <th>Remark</th>
+                    </tr>
+                </thead>
+                <tbody id="orderTable"></tbody>
+            </table>
+            </div>
+
+            <div id="paginationBox"></div>
+        </div>
+
+    </div><!-- /content -->
+
+    <script src="/js/petro-visit-store.js?v=20261205.6"></script>
+    <script src="js/app-config.js?v=20260909-92"></script>
+    <script>
+        const WEB_APP_URL = window.PETRO_CONFIG?.WEB_APP_URL || "";
+        /* Col index map (dashboardPage):
+           0 Date | 1 Selfie | 2 Company | 3 Mobile | 4 City | 5 State | 6 Lat | 7 Lng | 8 Map
+           9 Type | 10 Customer | 11 Lead Owner | 12 Lead Manager | 13 Order | 14 Order Amount
+           15 Order Photo | 16 Remark | 17 SubmittedAt | 18 Sheet Row Number */
+        let allData = [], filteredData = [], currentPage = 1;
+        const ROWS_PER_PAGE = 20;
+        const $ = id => document.getElementById(id);
+        const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const low = v => String(v ?? "").trim().toLowerCase();
+        const IST = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
+
+        /* ── Dates (sheet dates can be "2026-12-05", ISO UTC or dd/mm/yyyy) ── */
+        function dateKey(v) {
+            const s = String(v ?? "").trim(); if (!s) return "";
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            if (/^\d{4}-\d{2}-\d{2}[ T]/.test(s)) { const t = new Date(s); return isNaN(t) ? s.slice(0, 10) : IST.format(t); }
+            const m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/); if (m) return m[3] + "-" + m[2].padStart(2, "0") + "-" + m[1].padStart(2, "0");
+            const t = new Date(s); return isNaN(t) ? "" : IST.format(t);
+        }
+        const showDate = k => k ? k.slice(8, 10) + "-" + k.slice(5, 7) + "-" + k.slice(0, 4) : "";
+        const todayKey = () => IST.format(new Date());
+        const shift = d => IST.format(new Date(Date.now() - d * 864e5));
+
+        /* ── Loading state ── */
+        function setLoading(title, count, sub) {
+            $("loadTitle").textContent = title || "";
+            $("loadCount").textContent = (count !== undefined && count !== null) ? count.toLocaleString("en-IN") + " records" : "";
+            $("loadSub").textContent = sub || "";
+        }
+        function showLoading() { $("loadingState").style.display = "flex"; $("tableWrapper").style.display = "none"; }
+        function hideLoading() { $("loadingState").style.display = "none"; $("tableWrapper").style.display = "block"; }
+
+        /* ── Canonical lead-manager names from data/sales-team.json ── */
+        let managerCanonicalMap = new Map();
+        const normName = v => String(v || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+        async function loadManagerCanonicalMap() {
+            try {
+                const url = window.PETRO_CONFIG?.SALES_TEAM_JSON || "data/sales-team.json";
+                const response = await fetch(url, { cache: "default" });
+                if (!response.ok) return;
+                const json = await response.json();
+                (json?.leadManagers || []).forEach(item => {
+                    const canonical = String(typeof item === "string" ? item : item?.name || "").trim();
+                    if (!canonical) return;
+                    [canonical, ...(item?.aliases || [])].forEach(n => { const k = normName(n); if (k) managerCanonicalMap.set(k, canonical); });
+                });
+            } catch (_) {}
+        }
+        const canon = v => { const raw = String(v || "").trim(); return raw ? (managerCanonicalMap.get(normName(raw)) || raw) : ""; };
+
+        /* ── Load (shared 20-minute cache: reloading this page does not call the sheet again) ── */
+        function prepare(rows) {
+            return rows.filter(Array.isArray).map(r => { const x = r.slice(); x._d = dateKey(x[0] || x[17]); x._owner = String(x[11] || "").trim(); x._mgr = canon(x[12]); return x; })
+                .sort((a, b) => (b._d || "").localeCompare(a._d || "") || (Number(b[18]) || 0) - (Number(a[18]) || 0));
+        }
+        function syncText(at, stale) {
+            if (!at) return "";
+            const min = Math.max(0, Math.round((Date.now() - at) / 60000));
+            return `<i class="fa-solid fa-cloud"></i> Google Sheet data from ${min ? min + " min ago" : "just now"} · auto-updates every 20 min${stale ? " (updating…)" : ""}`;
+        }
+        async function loadAllVisits(force) {
+            try {
+                if (!allData.length) { showLoading(); setLoading("Loading Visit Records...", null, "Connecting to Google Sheet..."); }
+                const r = await PetroVisitStore.rows({ force: !!force, onProgress: (d, t) => setLoading("Loading Visit Records...", null, `Downloading page ${d} of ${t}…`) });
+                allData = prepare(r.rows);
+                $("avSync").innerHTML = syncText(r.at, r.stale) + (r.error ? " · live sheet not reachable, showing saved data" : "");
+                buildOptions();
+                hideLoading();
+                applyFilters(true);
+            } catch (err) {
+                console.error(err);
+                setLoading("⚠️ Error loading data", null, "Google Sheet not reachable. Press Refresh to try again.");
+            }
+        }
+        window.addEventListener("petro:visit-store-updated", e => {
+            if (!e.detail?.rows) return;
+            allData = prepare(e.detail.rows); $("avSync").innerHTML = syncText(e.detail.at); buildOptions(); applyFilters(true);
+        });
+
+        function fillSelect(id, values, label) {
+            const sel = $(id), cur = sel.value;
+            sel.innerHTML = `<option value="">${label}</option>` + values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+            if (values.includes(cur)) sel.value = cur;
+        }
+        function uniq(fn) { const m = new Map(); allData.forEach(r => { const v = fn(r); const k = normName(v); if (k && !m.has(k)) m.set(k, v); }); return [...m.values()].sort((a, b) => a.localeCompare(b)); }
+        function buildOptions() {
+            fillSelect("stateFilter", uniq(r => String(r[5] || "").trim()), "All states");
+            fillSelect("ownerFilter", uniq(r => r._owner), "All lead owners");
+            fillSelect("managerFilter", uniq(r => r._mgr), "All lead managers");
+        }
+
+        /* ── Filters ── */
+        function applyFilters(keepPage) {
+            if (keepPage !== true) currentPage = 1;
+            const from = $("fromFilter").value, to = $("toFilter").value;
+            const type = $("typeFilter").value, cust = $("customerFilter").value, ord = $("orderFilter").value;
+            const state = low($("stateFilter").value), owner = normName($("ownerFilter").value), mgr = normName($("managerFilter").value);
+            const q = low($("searchInput").value), qDigits = q.replace(/\D/g, "");
+            filteredData = allData.filter(r => {
+                if (from && (!r._d || r._d < from)) return false;
+                if (to && (!r._d || r._d > to)) return false;
+                if (type && low(r[9]) !== type) return false;
+                if (cust && low(r[10]) !== cust) return false;
+                if (ord && (ord === "yes" ? !/^(yes|y)$/.test(low(r[13])) : /^(yes|y)$/.test(low(r[13])))) return false;
+                if (state && low(r[5]) !== state) return false;
+                if (owner && normName(r._owner) !== owner) return false;
+                if (mgr && normName(r._mgr) !== mgr) return false;
+                if (q) {
+                    const hay = [r[2], r[3], r[4], r[5], r[9], r[10], r[11], r._mgr, r[13], r[14], r[16]].map(low).join(" ");
+                    const phone = String(r[3] || "").replace(/\D/g, "");
+                    if (!hay.includes(q) && !(qDigits.length >= 3 && phone.includes(qDigits))) return false;
+                }
+                return true;
+            });
+            const pages = Math.max(1, Math.ceil(filteredData.length / ROWS_PER_PAGE));
+            if (currentPage > pages) currentPage = pages;
+            renderTable();
+        }
+        function setRange(kind) {
+            const t = todayKey();
+            if (kind === "today") { $("fromFilter").value = t; $("toFilter").value = t; }
+            else if (kind === "yesterday") { const y = shift(1); $("fromFilter").value = y; $("toFilter").value = y; }
+            else if (kind === "7") { $("fromFilter").value = shift(6); $("toFilter").value = t; }
+            else if (kind === "month") { $("fromFilter").value = t.slice(0, 8) + "01"; $("toFilter").value = t; }
+            document.querySelectorAll(".av-quick [data-range]").forEach(b => b.classList.toggle("on", b.dataset.range === kind));
+            applyFilters();
+        }
+
+        function formatOrderAmount(value, orderReceived) {
+            if (!/^(yes|y)$/.test(low(orderReceived))) return "—";
+            const raw = String(value ?? "").trim(); if (!raw) return "—";
+            const n = Number(raw.replace(/[,₹\s]/g, ""));
+            return Number.isFinite(n) ? `₹${n.toLocaleString("en-IN")}` : (raw.startsWith("₹") ? raw : `₹${raw}`);
+        }
+
+        /* ── Media: View only when a file exists; links remembered after first check ── */
+        const isUrl = v => /^https?:\/\//i.test(String(v || "").trim());
+        const NA = '<span class="av-na">—</span>';
+        function mediaCell(r, kind) {
+            const direct = kind === "selfie" ? r[1] : r[15];
+            if (isUrl(direct)) return `<a class="view-btn" href="${esc(String(direct).trim())}" target="_blank" rel="noopener"><span class="btn-text">View</span></a>`;
+            if (kind === "photo" && !/^(yes|y)$/.test(low(r[13]))) return NA;   // no order → no order photo
+            const row = r[18]; if (!row) return NA;
+            const m = PetroVisitStore.mediaGet(row);
+            if (m) {
+                const url = kind === "selfie" ? m.selfie : m.orderPhoto;
+                if (url) return `<a class="view-btn" href="${esc(url)}" target="_blank" rel="noopener"><span class="btn-text">View</span></a>`;
+                const fresh = Date.now() - (m.at || 0) < 20 * 60 * 1000;
+                const recent = r._d && r._d >= shift(2);
+                if (fresh || !recent) return '<span class="av-na" title="No file uploaded">Not uploaded</span>';
+            }
+            return `<button class="view-btn" type="button" data-media-row="${esc(row)}" data-kind="${kind}"><span class="spinner"></span><span class="btn-text">View</span></button>`;
+        }
+        async function openImage(row, kind, btn) {
+            btn.disabled = true; btn.classList.add("loading");
+            const win = window.open("", "_blank");
+            try {
+                const res = await fetch(`${WEB_APP_URL}?action=getImage&row=${encodeURIComponent(row)}`, { cache: "no-store" });
+                const data = await res.json();
+                if (data.status !== "success") throw new Error(data.message || "Image fetch failed");
+                PetroVisitStore.mediaSet(row, { selfie: data.selfie || "", orderPhoto: data.orderPhoto || "" });
+                const url = kind === "selfie" ? data.selfie : data.orderPhoto;
+                if (url) { if (win) win.location.href = url; else window.open(url, "_blank"); }
+                else { if (win) win.close(); btn.outerHTML = '<span class="av-na">Not uploaded</span>'; return; }
+                renderTable();
+            } catch (err) {
+                if (win) win.close();
+                alert("File could not be loaded. Please try again.");
+                console.error(err);
+            } finally { if (btn.isConnected) { btn.disabled = false; btn.classList.remove("loading"); } }
+        }
+        document.addEventListener("click", e => { const b = e.target.closest("[data-media-row]"); if (b) openImage(b.dataset.mediaRow, b.dataset.kind, b); });
+
+        /* ── Render table ── */
+        function renderTable() {
+            const tbody = $("orderTable");
+            $("totalCount").textContent = allData.length.toLocaleString("en-IN");
+            $("filteredCount").textContent = filteredData.length.toLocaleString("en-IN");
+            if (!filteredData.length) {
+                tbody.innerHTML = `<tr><td colspan="15" style="text-align:center;padding:28px;color:#6b7280;">No visit records match these filters</td></tr>`;
+                $("paginationBox").innerHTML = ""; $("pageInfo").textContent = ""; return;
+            }
+            const totalPages = Math.ceil(filteredData.length / ROWS_PER_PAGE);
+            $("pageInfo").textContent = `Page ${currentPage} of ${totalPages}`;
+            const start = (currentPage - 1) * ROWS_PER_PAGE;
+            tbody.innerHTML = filteredData.slice(start, start + ROWS_PER_PAGE).map((r, i) => {
+                const yes = /^(yes|y)$/.test(low(r[13]));
+                return `<tr>
+        <td>${start + i + 1}</td>
+        <td>${esc(showDate(r._d))}</td>
+        <td>${mediaCell(r, "selfie")}</td>
+        <td>${esc(r[2])}</td>
+        <td>${r[3] ? `<a class="av-tel" href="tel:${esc(String(r[3]).replace(/\D/g, ""))}">${esc(r[3])}</a>` : "—"}</td>
+        <td>${esc(r[4])}</td>
+        <td>${esc(r[5])}</td>
+        <td>${esc(r[9])}</td>
+        <td>${esc(r[10])}</td>
+        <td>${esc(r._owner)}</td>
+        <td>${esc(r._mgr)}</td>
+        <td><span class="av-pill ${yes ? "yes" : "no"}">${yes ? "YES" : "NO"}</span></td>
+        <td>${formatOrderAmount(r[14], r[13])}</td>
+        <td>${mediaCell(r, "photo")}</td>
+        <td class="av-remark">${esc(r[16])}</td></tr>`;
+            }).join("");
+            renderPagination();
+            prefetchMedia(filteredData.slice(start, start + ROWS_PER_PAGE));
+        }
+
+        /* Check which rows on this page really have files, so "View" shows only when a file exists.
+           Apps Script only (no Firestore). Each row is checked once and remembered. */
+        let mediaBusy = false;
+        let prefetchMedia = async function (rows) {
+            if (mediaBusy || !WEB_APP_URL) return;
+            const need = rows.filter(r => {
+                if (!r[18] || (isUrl(r[1]) && (isUrl(r[15]) || !/^(yes|y)$/.test(low(r[13]))))) return false;
+                const m = PetroVisitStore.mediaGet(r[18]);
+                if (!m) return true;
+                const complete = m.selfie && (m.orderPhoto || !/^(yes|y)$/.test(low(r[13])));
+                return !complete && r._d >= shift(2) && Date.now() - (m.at || 0) >= 20 * 60 * 1000;
+            }).map(r => r[18]);
+            if (!need.length) return;
+            mediaBusy = true;
+            try {
+                for (let i = 0; i < need.length; i += 4) {
+                    await Promise.all(need.slice(i, i + 4).map(async row => {
+                        try {
+                            const res = await fetch(`${WEB_APP_URL}?action=getImage&row=${encodeURIComponent(row)}`, { cache: "no-store" });
+                            const d = await res.json();
+                            if (d.status === "success") PetroVisitStore.mediaSet(row, { selfie: d.selfie || "", orderPhoto: d.orderPhoto || "" });
+                        } catch (_) {}
+                    }));
+                }
+            } finally { mediaBusy = false; }
+            renderTableOnly();
+        };
+        function renderTableOnly() { const keep = prefetchMedia; prefetchMedia = () => {}; try { renderTable(); } finally { prefetchMedia = keep; } }
+
+        /* ── Pagination ── */
+        function renderPagination() {
+            const box = $("paginationBox"), totalPages = Math.ceil(filteredData.length / ROWS_PER_PAGE);
+            box.innerHTML = ""; if (totalPages <= 1) return;
+            const go = p => { currentPage = p; renderTable(); window.scrollTo(0, 0); };
+            box.appendChild(mkBtn("← Prev", currentPage === 1, () => go(currentPage - 1)));
+            const lo = Math.max(1, currentPage - 3), hi = Math.min(totalPages, currentPage + 3);
+            if (lo > 1) { box.appendChild(mkBtn("1", false, () => go(1))); if (lo > 2) box.appendChild(mkDots()); }
+            for (let p = lo; p <= hi; p++) { const b = mkBtn(String(p), false, () => go(p)); if (p === currentPage) b.classList.add("active"); box.appendChild(b); }
+            if (hi < totalPages) { if (hi < totalPages - 1) box.appendChild(mkDots()); box.appendChild(mkBtn(String(totalPages), false, () => go(totalPages))); }
+            box.appendChild(mkBtn("Next →", currentPage === totalPages, () => go(currentPage + 1)));
+        }
+        function mkBtn(label, disabled, fn) { const b = document.createElement("button"); b.textContent = label; b.disabled = disabled; if (!disabled) b.onclick = fn; return b; }
+        function mkDots() { const b = document.createElement("button"); b.textContent = "..."; b.disabled = true; return b; }
+
+        /* ── Listeners ── */
+        ["fromFilter", "toFilter", "typeFilter", "customerFilter", "orderFilter", "stateFilter", "ownerFilter", "managerFilter"].forEach(id => $(id).addEventListener("change", () => { if (id === "fromFilter" || id === "toFilter") document.querySelectorAll(".av-quick [data-range]").forEach(b => b.classList.remove("on")); applyFilters(); }));
+        let searchTimer; $("searchInput").addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(applyFilters, 200); });
+        document.querySelectorAll(".av-quick [data-range]").forEach(b => b.addEventListener("click", () => setRange(b.dataset.range)));
+        $("avReset").addEventListener("click", () => { ["fromFilter", "toFilter", "typeFilter", "customerFilter", "orderFilter", "stateFilter", "ownerFilter", "managerFilter", "searchInput"].forEach(id => $(id).value = ""); document.querySelectorAll(".av-quick [data-range]").forEach(b => b.classList.remove("on")); applyFilters(); });
+        $("avRefresh").addEventListener("click", async () => { const b = $("avRefresh"); b.disabled = true; b.innerHTML = '<i class="fa-solid fa-rotate fa-spin"></i> Refreshing'; await loadAllVisits(true); b.disabled = false; b.innerHTML = '<i class="fa-solid fa-rotate"></i> Refresh'; });
+
+        document.addEventListener("DOMContentLoaded", async () => { await loadManagerCanonicalMap(); await loadAllVisits(false); });
+    </script>
+
+    
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script><script src="/js/subscription-manager.js?v=20261205.6"></script></body>
+
+</html>

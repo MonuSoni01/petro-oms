@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+
+    <title>Sales Team Visit EOD Form | Petro Industech</title>
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <!-- Local assets are versioned so a fresh deployment does not reuse old CSS/JS. -->
+    <link rel="stylesheet" href="css/style.css?v=20260829-90" />
+    <link rel="stylesheet" href="css/form.css?v=20260829-90" />
+    <link rel="stylesheet" href="css/responsive.css?v=20261205.4" />
+    <link rel="stylesheet" href="css/visit-v4.css?v=20261205.4" />
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261205.7"></script><script src="/visits/js/auth-check.js?v=20261205.1"></script></head>
+
+<body>
+    <header>
+        
+
+        <nav class="top-nav">
+            <div class="shell nav-inner">
+                <a href="/index.html" class="brand" aria-label="PETRO home">
+                    <img src="logo.webp" alt="PETRO" class="brand-logo"
+                         onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+                    <span class="brand-fallback">PETRO</span>
+                </a>
+                <div class="visit-page-title"><b>Sales Visit / EOD</b><a href="tel:+917669036573"><i class="fa-solid fa-headset"></i> Help 7669036573</a></div>
+
+                <div class="nav-actions"><div id="syncStatus" class="sync-status" hidden aria-hidden="true"><span></span></div><a class="btn-ui btn-outline visit-home-icon" href="/index.html" title="ERP Home" aria-label="ERP Home"><i class="fa-solid fa-house"></i></a>
+                    
+
+                    <button id="hardRefreshBtn" type="button" class="btn-ui btn-outline" title="Retry pending uploads">
+                        <i class="fa-solid fa-rotate"></i>
+                        <span class="visit-nav-label">Refresh</span>
+                    </button>
+
+                    <button id="newVisitBtn" type="button" class="btn-ui btn-primary" title="New Visit" aria-label="New Visit">
+                        <i class="fa-solid fa-plus"></i>
+                        <span class="visit-nav-label">New Visit</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="visit-section">
+        <div class="shell form-shell">
+            <section class="visit-panel">
+                
+
+                <div class="form-card">
+                    <form id="visitForm" autocomplete="off" novalidate>
+                        <div class="visit-grid">
+<!-- DATE -->
+                            <div class="visit-field field-date">
+                                <label for="visitDate">
+                                    <i class="fa-solid fa-calendar-days"></i>
+                                    <span>Date</span>
+                                    <span class="required-star" aria-hidden="true">*</span>
+                                </label>
+                                <input id="visitDate" type="date" name="date" required />
+                            </div>
+
+<!-- SELFIE - OPTIONAL -->
+                            <div class="visit-field field-selfie">
+                                <label for="selfieInput">
+                                    <i class="fa-solid fa-camera"></i>
+                                    <span>Selfie With Timestamp</span>
+                                    <span class="optional-badge">Optional</span>
+                                </label>
+                                <div class="selfie-input">
+                                    <input
+                                        type="file"
+                                        id="selfieInput"
+                                        name="selfie"
+                                        accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif,.jfif,.bmp,.gif,.tif,.tiff,.avif"
+                                        hidden
+                                    />
+                                    <button type="button" class="selfie-box" id="selfieBox">
+                                        <i class="fa-solid fa-camera"></i>
+                                        <span>Upload Selfie</span>
+                                    </button>
+                                </div>
+                            </div>
+
+<!-- CUSTOMER DETAILS -->
+                            <div class="visit-field field-customer-type">
+                                <label for="customerDetails">
+                                    <i class="fa-solid fa-user"></i>
+                                    <span>Customer Details</span>
+                                    <span class="required-star" aria-hidden="true">*</span>
+                                </label>
+                                <select name="customerDetails" id="customerDetails" required>
+                                    <option value="" disabled selected>New / Existing</option>
+                                    <option value="New">New</option>
+                                    <option value="Existing">Existing</option>
+                                </select>
+                            </div>
+
+<!-- MOBILE -->
+                            <div class="visit-field field-mobile">
+                                <label for="mobile">
+                                    <i class="fa-solid fa-phone"></i>
+                                    <span>Mobile Number</span>
+                                    <span class="required-star" aria-hidden="true">*</span>
+                                </label>
+                                <input
+                                    id="mobile"
+                                    type="tel"
+                                    name="mobile"
+                                    placeholder="10-digit number"
+                                    maxlength="10"
+                                    inputmode="numeric"
+                                    autocomplete="tel"
+                                    required
+                                />
+                                
+                            </div>
+
+<div class="visit-field full lookup-row"><small id="customerLookupStatus" class="lookup-status" aria-live="polite"></small></div>
+
+                            <!-- COMPANY -->
+                            <div class="visit-field field-company mobile-full">
+                                <label for="companyName">
+                                    <i class="fa-solid fa-building"></i>
+                                    <span>Company Name</span>
+                                    <span class="required-star" aria-hidden="true">*</span>
+                                </label>
+                                <input id="companyName" type="text" name="companyName" placeholder="Enter company or shop name" required />
+                            </div>
+
+<!-- CITY -->
+                            <div class="visit-field field-city">
+                                <label for="city">
+                                    <i class="fa-solid fa-city"></i>
+                                    <span>City</span>
+                                    <span class="required-star" aria-hidden="true">*</span>
+                                </label>
+                                <input id="city" type="text" name="city" list="citySuggestions" placeholder="Type or select city" autocomplete="off" required />
+                                <datalist id="citySuggestions"></datalist>
+                            </div>
+
+<!-- STATE -->
+                            <div class="visit-field field-state">
+                                <label for="state">
+                                    <i class="fa-solid fa-location-dot"></i>
+                                    <span>State</span>
+                                    <span class="required-star" aria-hidden="true">*</span>
+                                </label>
+                                <select name="state" id="state" required>
+                                    <option value="" disabled selected>Select State / Union Territory</option>
+                                    <option>Andhra Pradesh</option>
+                                    <option>Arunachal Pradesh</option>
+                                    <option>Assam</option>
+                                    <option>Bihar</option>
+                                    <option>Chhattisgarh</option>
+                                    <option>Goa</option>
+                                    <option>Gujarat</option>
+                                    <option>Haryana</option>
+                                    <option>Himachal Pradesh</option>
+                                    <option>Jharkhand</option>
+                                    <option>Karnataka</option>
+                                    <option>Kerala</option>
+                                    <option>Madhya Pradesh</option>
+                                    <option>Maharashtra</option>
+                                    <option>Manipur</option>
+                                    <option>Meghalaya</option>
+                                    <option>Mizoram</option>
+                                    <option>Nagaland</option>
+                                    <option>Odisha</option>
+                                    <option>Punjab</option>
+                                    <option>Rajasthan</option>
+                                    <option>Sikkim</option>
+                                    <option>Tamil Nadu</option>
+                                    <option>Telangana</option>
+                                    <option>Tripura</option>
+                                    <option>Uttar Pradesh</option>
+                                    <option>Uttarakhand</option>
+                                    <option>West Bengal</option>
+                                    <option>Andaman and Nicobar Islands</option>
+                                    <option>Chandigarh</option>
+                                    <option>Dadra and Nagar Haveli and Daman and Diu</option>
+                                    <option>Delhi</option>
+                                    <option>Jammu and Kashmir</option>
+                                    <option>Ladakh</option>
+                                    <option>Lakshadweep</option>
+                                    <option>Puducherry</option>
+                                </select>
+                            </div>
+
+<!-- SALES TYPE -->
+                            <div class="visit-field field-sales-type">
+                                <label for="customerSalesType">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                    <span>Customer Type</span>
+                                    <span class="required-star" aria-hidden="true">*</span>
+                                </label>
+                                <select name="customerSalesType" id="customerSalesType" required>
+                                    <option value="" disabled selected>Select Sales Type</option>
+                                    <option value="Primary">Primary</option>
+                                    <option value="Secondary">Secondary</option>
+                                </select>
+                            </div>
+
+<!-- ORDER RECEIVED -->
+                            <div class="visit-field field-order">
+                                <label for="orderReceived">
+                                    <i class="fa-solid fa-box"></i>
+                                    <span>Order Received</span>
+                                    <span class="required-star" aria-hidden="true">*</span>
+                                </label>
+                                <select name="orderReceived" id="orderReceived" required>
+                                    <option value="" disabled selected>Select</option>
+                                    <option value="YES">YES</option>
+                                    <option value="NO">NO</option>
+                                </select>
+                            </div>
+
+<!-- LEAD OWNER -->
+                            <div class="visit-field field-owner">
+                                <label for="leadOwner">
+                                    <i class="fa-solid fa-user-tie"></i>
+                                    <span>Lead Owner</span>
+                                    <span class="required-star" aria-hidden="true">*</span>
+                                </label>
+                                <select name="leadOwner" id="leadOwner" required>
+                                    <option value="" disabled selected>Loading Lead Owners...</option>
+                                </select>
+                            </div>
+
+<!-- LEAD MANAGER -->
+                            <div class="visit-field field-manager">
+                                <label for="leadManager">
+                                    <i class="fa-solid fa-users"></i>
+                                    <span>Lead Manager</span>
+                                    <span class="required-star" aria-hidden="true">*</span>
+                                </label>
+                                <select name="leadManager" id="leadManager" required>
+                                    <option value="" disabled selected>Loading Lead Managers...</option>
+                                </select>
+                            </div>
+
+<!-- ORDER AMOUNT - REQUIRED ONLY WHEN YES -->
+                            <div class="visit-field field-order-amount" id="orderAmountField" hidden>
+                                <label for="orderAmount">
+                                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                                    <span>Order Amount</span>
+                                    <span class="required-star" id="orderAmountStar" aria-hidden="true">*</span>
+                                </label>
+                                <input
+                                    type="number"
+                                    id="orderAmount"
+                                    name="orderAmount"
+                                    placeholder="Enter amount"
+                                    min="1"
+                                    step="1"
+                                    inputmode="numeric"
+                                />
+                            </div>
+
+<!-- ORDER FILE - OPTIONAL -->
+                            <div class="visit-field mobile-full" id="orderPhotoField" hidden>
+                                <label for="orderPhoto">
+                                    <i class="fa-solid fa-file-arrow-up"></i>
+                                    <span>Order Image / PDF</span>
+                                    <span class="optional-badge">Optional</span>
+                                </label>
+                                <div class="upload-input">
+                                    <input
+                                        type="file"
+                                        id="orderPhoto"
+                                        name="orderPhoto"
+                                        accept="image/*,application/pdf,.pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.jfif,.bmp,.gif,.tif,.tiff,.avif"
+                                        hidden
+                                    />
+                                    <button type="button" class="upload-box" id="orderPhotoBox">
+                                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                                        <span>Upload Image / PDF</span>
+                                    </button>
+                                    <small class="upload-note">Optional • Image/PDF • Max 10MB</small>
+                                </div>
+                            </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                            <input type="hidden" id="latitude" name="latitude" />
+                            <input type="hidden" id="longitude" name="longitude" />
+
+                            <!-- REMARK - OPTIONAL -->
+                            <div class="visit-field full">
+                                <label for="remark">
+                                    <i class="fa-solid fa-pen"></i>
+                                    <span>Remark</span>
+                                    <span class="optional-badge">Optional</span>
+                                </label>
+                                <textarea id="remark" name="remark" placeholder="Write a short remark, if needed"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="visit-footer">
+                            <div id="formMessage" class="form-message" aria-live="polite"></div>
+                            <button type="submit" class="visit-submit">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Submit Visit</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="js/app-config.js?v=20260909-92"></script>
+    <script src="/js/petro-sales-visits.js?v=20261205.6"></script>
+    <script src="js/form.js?v=20261205.5"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script><script src="/js/petro-activity.js?v=20261205.5"></script><script src="/js/subscription-manager.js?v=20261205.6"></script></body>
+</html>

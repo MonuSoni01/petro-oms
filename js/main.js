@@ -952,6 +952,7 @@ window.submitTableOrder = async function () {
             order
         );
 
+        void window.PetroReads?.invalidate();
         // ACTIVITY LOG – order created (never blocks the order)
         try {
             if (window.PetroActivity) {
@@ -1134,6 +1135,7 @@ window.submitCartOrder = async function () {
 
         }
 
+        void window.PetroReads?.invalidate();
         showPetroMessage("success", "Products Saved", "Products were saved successfully.");
 
         localStorage.removeItem("cart");

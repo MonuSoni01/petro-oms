@@ -125,7 +125,7 @@
             .kpi b { font-size: 18px; }
         }
     </style>
-</head>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261205.7"></script></head>
 
 <body>
     <header class="topbar">
@@ -147,8 +147,8 @@
         <div class="state"><i class="fa-solid fa-spinner fa-spin"></i>Loading team…</div>
     </main>
 
-    <script src="/js/petro-activity.js?v=20261117.team1"></script>
-    <script src="/js/petro-users.js?v=20261117.team1"></script>
+    <script src="/js/petro-activity.js?v=20261205.5"></script>
+    <script src="/js/petro-users.js?v=20261205.6"></script>
     <script src="/js/petro-profile.js?v=20261117.team1"></script>
     <script>
     (function () {
@@ -219,7 +219,7 @@
             });
             sales.sort((a, b) => a.name.localeCompare(b.name));
             admins.sort((a, b) => a.name.localeCompare(b.name));
-            await U.loadSalesmen(true).catch(() => {});
+            U.cacheSnapshot(sSnap);
             render();
         }
 
@@ -619,7 +619,7 @@
         });
     })();
     </script>
-    <script src="/js/subscription-manager.js?v=2026.09.02.3"></script>
+    <script src="/js/subscription-manager.js?v=20261205.6"></script>
 </body>
 
 </html>

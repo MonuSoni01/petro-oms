@@ -16,10 +16,10 @@
     "adminStatus", "adminDocId", "loggedAdmin", "firebaseAuthLogin", "erp_role",
     "admin",
     "petro_order_draft", "petro_order_auto_draft", "petro_order_data", "cart",
-    "petro_activity_queue", "petro_login_logged"
+    "petro_activity_queue", "petro_login_logged", "petro_visit_form_draft_v8"
   ];
   /* IndexedDB databases that hold the Firebase login – never delete */
-  var KEEP_DB = ["firebaseLocalStorageDb"];
+  var KEEP_DB = ["firebaseLocalStorageDb", "petro_sales_eod_db"];
 
   /* ------------------------------------------------------------------ */
   /* Small UI helpers                                                    */
@@ -72,6 +72,7 @@
   }
 
   async function clearEverything() {
+    try { await global.PetroReads?.invalidate(); global.PetroSalesVisits?.invalidate(); } catch (_) {}
     // a) Service workers (old cached app versions)
     if ("serviceWorker" in navigator) {
       try {
@@ -191,7 +192,8 @@
     btn.title = "Clear cache & refresh app";
     btn.setAttribute("aria-label", "Clear cache and refresh app");
     btn.innerHTML = '<i class="fa-solid fa-rotate"></i>';
-    btn.addEventListener("click", function () { clearCacheAndRefresh(btn); });
+    btn.addEventListener("click", function () { if(typeof global.PetroRefreshWorkspace==="function")global.PetroRefreshWorkspace();else clearCacheAndRefresh(btn); });
+    if(document.getElementById("homeStats")){btn.title="Refresh orders and visits";btn.setAttribute("aria-label","Refresh orders and visits");}
 
     // Wrap profile + new button so header layout (space-between) stays intact
     var wrap = document.createElement("div");
@@ -230,53 +232,28 @@
     try { return !!(n.share && n.canShare && n.canShare(data)); } catch (e) { return false; }
   }
 
-  function downloadBlob(blob, name, win) {
-    win = win || global;
-    var url = win.URL.createObjectURL(blob);
-    var a = win.document.createElement("a");
-    a.href = url;
-    a.download = name;
-    win.document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { win.URL.revokeObjectURL(url); }, 4000);
-  }
-
-  function showShareSheet(win, data, blob, name) {
-    return new Promise(function (resolve) {
-      var doc = win.document;
-      injectStyles(doc);
-      var ov = doc.createElement("div");
-      ov.className = "petro-tools-overlay";
-      ov.innerHTML =
-        '<div class="petro-tools-sheet" role="dialog" aria-modal="true">' +
-        '<div class="pt-ico" style="background:#e8fbef;color:#1a9e52">&#10004;</div>' +
-        "<h3>PDF is ready</h3>" +
-        "<p>" + name.replace(/[<>&]/g, "") + "<br>Tap <b>Share</b> to send on WhatsApp or any app.</p>" +
-        '<div class="pt-row"><button type="button" class="pt-light" data-a="dl">Download</button>' +
-        '<button type="button" class="pt-wa" data-a="share">Share PDF</button></div>' +
-        '<div class="pt-row" style="margin-top:8px"><button type="button" class="pt-light" data-a="close" style="background:transparent">Close</button></div></div>';
-
-      ov.addEventListener("click", function (e) {
-        var b = e.target.closest("button[data-a]");
-        if (!b) { if (e.target === ov) { ov.remove(); resolve(false); } return; }
-        var a = b.dataset.a;
-        if (a === "close") { ov.remove(); resolve(false); return; }
-        if (a === "dl") { downloadBlob(blob, name, win); ov.remove(); resolve(false); return; }
-        // a === "share" → called synchronously inside the tap = valid gesture
-        win.navigator.share(data).then(function () {
-          ov.remove(); resolve(true);
-        }).catch(function (err) {
-          ov.remove();
-          if (err && err.name === "AbortError") { resolve(false); return; }
-          downloadBlob(blob, name, win);
-          toast("Sharing not available – PDF downloaded. Attach it in WhatsApp.", doc, 3500);
-          resolve(false);
-        });
+  // A real link inside the document that owns the Blob URL. Avoid delayed
+  // synthetic downloads and premature revocation on mobile Safari / Android.
+  function showReadyPdf(win,data,blob,name) {
+    return new Promise(function(resolve){
+      var doc=win.document;injectStyles(doc);
+      var url=win.URL.createObjectURL(blob),ov=doc.createElement("div");ov.className="petro-tools-overlay";
+      ov.innerHTML='<div class="petro-tools-sheet" role="dialog" aria-modal="true"><div class="pt-ico" style="background:#e8fbef;color:#1a9e52">&#10004;</div><h3>PDF is ready</h3><p class="pdf-ready-filename"></p><div class="pt-row"><a class="pt-light" data-a="download">Download PDF</a><a class="pt-primary" data-a="open" target="_blank" rel="noopener">Open PDF</a></div><div class="pt-row" style="margin-top:8px"><button type="button" class="pt-wa" data-a="share">Share PDF</button><button type="button" class="pt-light" data-a="close">Close</button></div><p class="pdf-ready-note" style="margin:10px 0 0">If download is blocked, tap Open PDF and use your browser’s Save or Share option.</p></div>';
+      var filename=ov.querySelector(".pdf-ready-filename");filename.textContent=name;
+      var download=ov.querySelector('[data-a="download"]'),open=ov.querySelector('[data-a="open"]'),share=ov.querySelector('[data-a="share"]');
+      [download,open].forEach(function(a){a.href=url;Object.assign(a.style,{flex:"1",borderRadius:"14px",padding:"13px 10px",textDecoration:"none",fontSize:"13px",fontWeight:"800",display:"block"})});
+      download.download=name;share.hidden=!data||!canShareFile(win,data);if(share.hidden)share.style.display="none";
+      var done=false;
+      function close(result){if(done)return;done=true;ov.remove();win.setTimeout(function(){win.URL.revokeObjectURL(url)},120000);resolve(result)}
+      ov.addEventListener("click",function(e){
+        var b=e.target.closest("[data-a]");if(!b)return;if(b.dataset.a==="close"){close(false);return}
+        if(b.dataset.a==="share"){try{win.navigator.share(data).then(function(){close(true)}).catch(function(err){if(err?.name!=="AbortError")ov.querySelector(".pdf-ready-note").textContent="Sharing is unavailable. Tap Download or Open PDF."})}catch(_){ov.querySelector(".pdf-ready-note").textContent="Sharing is unavailable. Use Download or Open PDF."}}
       });
       doc.body.appendChild(ov);
     });
   }
+  function downloadBlob(blob,name,win){return showReadyPdf(win||global,null,blob,name)}
+  function showShareSheet(win,data,blob,name){return showReadyPdf(win,data,blob,name)}
 
   /**
    * Share a ready PDF blob safely.
@@ -285,13 +262,10 @@
   async function sharePdfBlob(blob, name, opts) {
     opts = opts || {};
     var win = opts.win || global;
-    var file = new win.File([blob], name, { type: "application/pdf" });
-    var data = { files: [file], title: opts.title || name, text: opts.text || "" };
+    var data=null;
+    try{var file = new win.File([blob], name, { type: "application/pdf" });data={files:[file],title:opts.title||name,text:opts.text||""}}catch(_){}
 
-    if (!canShareFile(win, data)) {
-      downloadBlob(blob, name, win);
-      return false;
-    }
+    if (!data || !canShareFile(win, data)) return showReadyPdf(win,null,blob,name);
 
     if (gestureActive(win)) {
       try {
@@ -299,7 +273,7 @@
         return true;
       } catch (err) {
         if (err && err.name === "AbortError") return false;
-        if (!(err && (err.name === "NotAllowedError" || /user gesture/i.test(err.message || "")))) throw err;
+        // Native share failed; keep the actual PDF available for a fresh tap.
         // gesture expired mid-way → fall through to sheet
       }
     }
