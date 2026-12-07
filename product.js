@@ -2778,4 +2778,62 @@ window.itemMaster = {
   },
   photo: "/images/products/telescopicchannel/744.webp"
 },
+"816": {
+  name: "Auto Hinges SS 2D 0 Crank (816) PETRO",
+  category: "hardware",
+  units: {
+    SET: { rate: 181 },
+    CTN: { rate: 181 * 50 }
+  },
+  photo: "/images/products/hardware/816.webp"
+},
+
+"817": {
+  name: "Auto Hinges SS 2D 8 Crank (817) PETRO",
+  category: "hardware",
+  units: {
+    SET: { rate: 181 },
+    CTN: { rate: 181 * 50 }
+  },
+  photo: "/images/products/hardware/817.webp"
+},
+
+"818": {
+  name: "Auto Hinges SS 2D 15 Crank (818) PETRO",
+  category: "hardware",
+  units: {
+    SET: { rate: 181 },
+    CTN: { rate: 181 * 50 }
+  },
+  photo: "/images/products/hardware/818.webp"
+},
+ "821": {
+  name: "Auto Hinges SS 3D 0 Crank (821) PETRO",
+  category: "hardware",
+  units: {
+    SET: { rate: 217 },
+    CTN: { rate: 217 * 50 }
+  },
+  photo: "/images/products/hardware/821.webp"
+},
+
+"822": {
+  name: "Auto Hinges SS 3D 8 Crank (822) PETRO",
+  category: "hardware",
+  units: {
+    SET: { rate: 217 },
+    CTN: { rate: 217 * 50 }
+  },
+  photo: "/images/products/hardware/822.webp"
+},
+
+"823": {
+  name: "Auto Hinges SS 3D 15 Crank (823) PETRO",
+  category: "hardware",
+  units: {
+    SET: { rate: 217 },
+    CTN: { rate: 217 * 50 }
+  },
+  photo: "/images/products/hardware/823.webp"
+}
 };
