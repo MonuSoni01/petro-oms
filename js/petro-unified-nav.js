@@ -8,7 +8,7 @@ window.PetroSession={admin,sales,name:()=>localStorage.getItem('loggedSalesman')
   try{if(window.PetroActivity)await PetroActivity.logout();}catch(_){}
   try{if(window.firebase?.auth&&firebase.apps?.length&&firebase.auth().currentUser)await firebase.auth().signOut();}catch(_){}
   try{await window.PetroReads?.invalidate();if(window.PetroSalesVisits)PetroSalesVisits.invalidate();else ['petro_sales_visit_history_v3','petro_customer_directory_v1','petro_visit_customer_index_v4'].forEach(k=>localStorage.removeItem(k));}catch(_){}
-  try{indexedDB.deleteDatabase('petro_erp_visit_store_v1');localStorage.removeItem('petro_visit_media_v1');}catch(_){}
+  try{indexedDB.deleteDatabase('petro_erp_visit_store_v1');localStorage.removeItem('petro_visit_media_v1');localStorage.removeItem('petro_visit_team_v1');}catch(_){}
   try{Object.keys(localStorage).filter(k=>k.startsWith('petro_admin_visits_v1')).forEach(k=>localStorage.removeItem(k));}catch(_){}
   ['adminUid','adminEmail','adminName','adminRole','adminRawRole','adminStatus','adminDocId','loggedAdmin','user_email','firebaseAuthLogin','erp_role','user_role','user_name','salesman','loggedSalesman','prefix','salesmanPrefix','loginTime','sessionExpiresAt'].forEach(k=>localStorage.removeItem(k));
   ['salesLoginStatus','salesUserEmail','salesUserRole','salesLoginDocId'].forEach(k=>sessionStorage.removeItem(k));

@@ -81,3 +81,6 @@ Release: 2026-12-05
 - ☰ button in the top bar collapses the sidebar to an icon rail on desktop (remembered per browser); on mobile it opens/closes the drawer.
 - More compact sizes: sidebar 236px with 13px links, smaller KPI cards and headings, shorter chart.
 - Visit Records table scrolls sideways on desktop and mobile (teal scrollbar), header row stays at top, remark wraps.
+
+## Team & daily targets update (2026-12-19)
+See TEAM_TARGETS_README.md for configuration, calculations, staging checklist and test instructions.

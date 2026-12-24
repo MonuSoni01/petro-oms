@@ -140,7 +140,7 @@ function enforceRequiredRules(els) {
 
 /* =========================================================
    SALES TEAM MASTER
-   Future ASM changes: edit only data/sales-team.json
+   Managed through Users & Team; JSON is the offline/bootstrap fallback.
    - manager name
    - dailyTarget
    - districts
@@ -164,10 +164,12 @@ async function loadPeopleDropdowns(els) {
             { name: "Rup Ranjan Bora", manager: "Rup Ranjan Bora" },
             { name: "Sariya Murtuza", manager: "Sariya Murtuza" },
             { name: "Prince Gupta", manager: "Prince Gupta" },
+            { name: "Shubham Singh", manager: "Shubham Singh" },
             { name: "Sumanta Kumar", manager: "Sumanta Kumar" },
             { name: "Parmeshwar Kumar", manager: "Parmeshwar Kumar" }
         ],
         leadManagers: [
+    { name: "Shubham Singh", dailyTarget: 16, aliases: ["shubham singh", "shubhamsingh"] },
     { 
         name: "Ankit Kalra", 
         dailyTarget: 12, 
@@ -227,6 +229,15 @@ async function loadPeopleDropdowns(els) {
 }
 
 async function fetchSalesTeamConfig(fallback) {
+    if (window.PetroTeamTargets) {
+        try {
+            const state = await PetroTeamTargets.load();
+            const notice=document.getElementById("visitTeamNotice");
+            if (notice) { notice.style.display=state.stale?"block":"none";notice.textContent=state.stale?"Using saved/default visit team; refresh when online.":""; }
+            if (state.stale) console.warn("Using saved/default visit team while Firestore is unavailable.");
+            return PetroTeamTargets.toConfig(state.records);
+        } catch (err) { console.warn("Visit roster unavailable; falling back to bundled team",err); }
+    }
     const url = window.PETRO_CONFIG?.SALES_TEAM_JSON || "data/sales-team.json";
     try {
         const joiner = String(url).includes("?") ? "&" : "?";
@@ -373,8 +384,11 @@ function prefillLoggedVisitUser(els) {
     if(!window.PetroSession?.sales()) return;
     const me=PetroSession.name();
     if(!me||!els.leadOwner)return;
-    if(!Array.from(els.leadOwner.options).some(o=>o.value===me))els.leadOwner.add(new Option(me,me));
-    if(!els.leadOwner.value)els.leadOwner.value=me;
+    const canonical = window.PetroTeamTargets && salesTeamConfig.records ? PetroTeamTargets.canonical(salesTeamConfig.records, me) : me;
+    const listed = Array.from(els.leadOwner.options).some(o=>o.value===canonical);
+    // Managed roster is authoritative; never re-add disabled users from the login session.
+    if (!listed && !salesTeamConfig.records) els.leadOwner.add(new Option(me,me));
+    if(!els.leadOwner.value && (listed || !salesTeamConfig.records)) els.leadOwner.value=listed?canonical:me;
 }
 function applyOwnerManagerAutomation(els) {
     if (!els.leadOwner || !els.leadManager) return;
@@ -764,6 +778,14 @@ function validateForm(els) {
         }
     }
 
+    if (salesTeamConfig.records) {
+        const owner = salesTeamConfig.leadOwners.some(x=>x.name===els.leadOwner.value);
+        const manager = salesTeamConfig.leadManagers.some(x=>x.name===els.leadManager.value);
+        if (!owner || !manager) {
+            showError(!owner?els.leadOwner:els.leadManager, "Select an active visit team member.");
+            return {ok:false};
+        }
+    }
     if (!/^\d{10}$/.test(String(els.form.elements.mobile.value || ""))) {
         showError(els.form.elements.mobile, "Enter valid 10-digit mobile number");
         return { ok: false };

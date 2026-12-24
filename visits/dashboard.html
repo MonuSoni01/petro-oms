@@ -731,7 +731,7 @@
             }
         }
     </style>
-<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261205.7"></script><script src="/visits/js/auth-check.js?v=20261205.1"></script></head>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261219.1"></script><script src="/visits/js/auth-check.js?v=20261205.1"></script></head>
 
 <body>
 
@@ -800,6 +800,7 @@
                 </div>
 
                 <div class="head-actions">
+                    <a class="btn-main" href="/team.html?tab=visits" style="text-decoration:none"><i class="fa-solid fa-user-plus"></i> Manage Visit Team</a>
                     <button class="btn-main" onclick="window.__visitForce=true;loadDashboard()">
                         <i class="fa-solid fa-rotate-right"></i> Refresh
                     </button>
@@ -809,7 +810,7 @@
                     </button>
 
                     <button class="btn-lightx" onclick="exportManagersCSV()">
-                        <i class="fa-solid fa-table"></i> Export Manager Report
+                        <i class="fa-solid fa-table"></i> Export Team Report
                     </button>
 
                     <button class="btn-dangerx" onclick="exportAlertsCSV()">
@@ -862,9 +863,13 @@
                     </div>
 
                     <div class="filter-item">
-                        <label>Lead Manager</label>
+                        <label for="targetBy">Performance by</label>
+                        <select id="targetBy"><option value="manager">Lead Manager</option><option value="owner">Lead Owner</option></select>
+                    </div>
+                    <div class="filter-item">
+                        <label id="personFilterLabel" for="managerFilter">Lead Manager</label>
                         <select id="managerFilter">
-                            <option value="">All Manager</option>
+                            <option value="">All Members</option>
                         </select>
                     </div>
 
@@ -951,7 +956,7 @@
 
                 <div class="stat-card blue">
                     <div class="stat-icon"><i class="fa-solid fa-user-tie"></i></div>
-                    <div class="stat-label">Active Managers</div>
+                    <div class="stat-label">Active Members</div>
                     <div class="stat-value" id="activeManagers">0</div>
                     <div class="stat-sub">Managers in filtered data</div>
                 </div>
@@ -983,7 +988,8 @@
                 <div class="panel-title">
                     <div>
                         <h3><i class="fa-solid fa-bullseye"></i> Target vs Actual Summary</h3>
-                        <span>Target auto-calculate hota hai selected date/filter ke basis par.</span>
+                        <span>Daily target × Mon–Sat days. Sunday has no target; recorded Sunday visits still count as actual. Current settings apply to the selected period.</span>
+                        <div id="visitRosterStatus" style="font-size:12px;color:#9a6700" role="status"></div>
                     </div>
                     <span id="targetSummaryText">Target: 0 | Actual: 0</span>
                 </div>
@@ -992,19 +998,19 @@
                     <div class="target-box">
                         <span>Target Days</span>
                         <strong id="targetDaysBox">0</strong>
-                        <small>Selected date range ke total days</small>
+                        <small>Selected working days (Sunday excluded)</small>
                     </div>
 
                     <div class="target-box">
                         <span>Daily Target</span>
                         <strong id="dailyTargetBox">0</strong>
-                        <small id="targetManagersBox">Managers counted: 0</small>
+                        <small id="targetManagersBox">Members with targets: 0</small>
                     </div>
 
                     <div class="target-box good">
                         <span>Actual Visits</span>
                         <strong id="actualVisitsBox">0</strong>
-                        <small>Filtered result ka actual counter visit</small>
+                        <small>Actual visits for users with targets</small>
                     </div>
 
                     <div class="target-box" id="achievementBox">
@@ -1096,7 +1102,7 @@
 
                 <div class="panel">
                     <div class="panel-title">
-                        <h3>Top Manager Conversion</h3>
+                        <h3>Top Team Member Conversion</h3>
                     </div>
                     <div class="chart-box">
                         <canvas id="managerChart"></canvas>
@@ -1127,7 +1133,7 @@
             <!-- MANAGER REPORT -->
             <div class="panel">
                 <div class="panel-title">
-                    <h3><i class="fa-solid fa-user-tie"></i> Manager-wise Performance</h3>
+                    <h3><i class="fa-solid fa-user-tie"></i> Team Member Performance</h3>
                     <span>Target, actual visit and achievement included</span>
                 </div>
 
@@ -1136,7 +1142,7 @@
                         <thead>
                             <tr>
                                 <th>S.No</th>
-                                <th>Lead Manager</th>
+                                <th id="targetPersonHeading">Lead Manager</th>
                                 <th>Daily Target</th>
                                 <th>Target Days</th>
                                 <th>Target</th>
@@ -1199,6 +1205,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="/js/petro-visit-store.js?v=20261205.6"></script>
     <script src="js/app-config.js?v=20260909-92"></script>
+    <script src="/js/petro-team-targets.js?v=20261219.1"></script>
 
     <script>
         const DASHBOARD_BUILD = "v5.1-2026-08-29-config-ready";
@@ -1245,6 +1252,7 @@
         const LOW_TARGET_ACHIEVEMENT_LIMIT = 80;
  
         let MANAGER_TARGET_RULES = [
+            { display: "Shubham Singh", aliases: ["shubham singh", "shubhamsingh"], dailyTarget: 16 },
             { display: "Amit Soni", aliases: ["amit soni", "amit"], dailyTarget: 12 },
             { display: "Ankit Kalra", aliases: ["ankit kalra", "ankit"], dailyTarget: 12 },
             { display: "Vivek Srivastava", aliases: ["vivek srivastava", "vivek", "viveck", "vivcelk", "vivelk"], dailyTarget: 12 },
@@ -1255,31 +1263,24 @@
             { display: "Parmeshwar Kumar", aliases: ["parmeshwar kumar", "parmeshwar", "parmeshworkumar"], dailyTarget: 20 },
         ];
 
-        async function loadManagerTargetRulesFromJson() {
+        let visitRoster = [];
+        let rosterState = null;
+        function targetRole() { return document.getElementById("targetBy")?.value === "owner" ? "owner" : "manager"; }
+        function canonicalPerson(name) { return window.PetroTeamTargets && visitRoster.length ? PetroTeamTargets.canonical(visitRoster,name) : plain(name); }
+        function performancePerson(row) { return canonicalPerson(row[targetRole()==="owner"?COL.leadOwner:COL.leadManager]); }
+        function activeRules() {
+            if (rosterState) return visitRoster.filter(r=>r[targetRole()]).map(r=>({display:r.name,aliases:r.aliases,dailyTarget:r.status==="active"?r.dailyTarget:0,active:r.status==="active"}));
+            return targetRole()==="manager"?MANAGER_TARGET_RULES:[];
+        }
+        async function loadManagerTargetRulesFromJson(force=false) {
             try {
-                const url = window.PETRO_CONFIG?.SALES_TEAM_JSON || "data/sales-team.json";
-                const joiner = url.includes("?") ? "&" : "?";
-                const response = await fetch(`${url}${joiner}v=${Date.now()}`, { cache: "no-store" });
-                if (!response.ok) return;
-
-                const json = await response.json();
-                const list = Array.isArray(json) ? json : json?.leadManagers;
-                if (!Array.isArray(list) || !list.length) return;
-
-                const parsed = list.map(item => {
-                    if (typeof item === "string") {
-                        return { display: item, aliases: [item], dailyTarget: 0 };
-                    }
-                    return {
-                        display: String(item?.name || "").trim(),
-                        aliases: Array.isArray(item?.aliases) ? item.aliases.map(String) : [String(item?.name || "")],
-                        dailyTarget: Number(item?.dailyTarget || 0)
-                    };
-                }).filter(item => item.display);
-
-                if (parsed.length) MANAGER_TARGET_RULES = parsed;
-            } catch (_) {
-                // Fallback rules above remain active.
+                rosterState=await PetroTeamTargets.load(force);
+                visitRoster=rosterState.records;
+                document.getElementById("visitRosterStatus").textContent=rosterState.stale
+                    ? "Live team unavailable. Showing saved/default targets; refresh once online." : "";
+            } catch(e) {
+                console.warn("Unable to load visit team",e);
+                document.getElementById("visitRosterStatus").textContent="Visit team unavailable; bundled manager targets only.";
             }
         }
 
@@ -1374,25 +1375,12 @@
         }
 
         function getDateOnly(value) {
-            const d = parseDashboardDate(value);
-            if (!d) return "";
-
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, "0");
-            const day = String(d.getDate()).padStart(2, "0");
-
-            return `${year}-${month}-${day}`;
+            return PetroTeamTargets.dateKey(value);
         }
 
         function formatDate(value) {
-            const d = parseDashboardDate(value);
-            if (!d) return "";
-
-            const day = String(d.getDate()).padStart(2, "0");
-            const month = String(d.getMonth() + 1).padStart(2, "0");
-            const year = d.getFullYear();
-
-            return `${day}-${month}-${year}`;
+            const d=getDateOnly(value);
+            return d ? d.slice(8,10)+"-"+d.slice(5,7)+"-"+d.slice(0,4) : "";
         }
 
         function toDateInput(date) {
@@ -1515,142 +1503,56 @@
             return Math.max(diff, 1);
         }
         function workingDaysInclusive(fromDate, toDate) {
-            if (!fromDate || !toDate) return 0;
-
-            const first = new Date(fromDate + "T00:00:00");
-            const last = new Date(toDate + "T00:00:00");
-
-            if (isNaN(first) || isNaN(last)) return 0;
-
-            let workingDays = 0;
-            const current = new Date(first);
-
-            while (current <= last) {
-                // Sunday = 0, Sunday count nahi hoga
-                if (current.getDay() !== 0) {
-                    workingDays++;
-                }
-
-                current.setDate(current.getDate() + 1);
-            }
-
-            return workingDays;
+            return PetroTeamTargets.workingDays(fromDate, toDate);
         }
 
         function getTargetDays(data) {
             const fromDate = document.getElementById("fromDate")?.value || "";
             const toDate = document.getElementById("toDate")?.value || "";
-
-            if (fromDate && toDate) {
-                return workingDaysInclusive(fromDate, toDate);
-            }
-
-            const dates = data
-                .map(row => getDateOnly(row[COL.date]))
-                .filter(Boolean)
-                .sort();
-
-            if (fromDate && dates.length) {
-                return workingDaysInclusive(fromDate, dates[dates.length - 1]);
-            }
-
-            if (toDate && dates.length) {
-                return workingDaysInclusive(dates[0], toDate);
-            }
-
-            if (!dates.length) return 0;
-
-            return workingDaysInclusive(dates[0], dates[dates.length - 1]);
-        }
-        function normalizeManagerName(value) {
-            return plain(value)
-                .toLowerCase()
-                .replace(/[^a-z0-9]+/g, "")
-                .trim();
+            const dates = allData.map(row=>getDateOnly(row[COL.date])).filter(Boolean).sort();
+            // Use full loaded history rather than filtered records; zero-visit members must
+            // have the same date window as everyone else. Explicit future dates are allowed.
+            const start = fromDate || dates[0] || toDate;
+            const end = toDate || (fromDate ? PetroTeamTargets.today() : dates[dates.length-1]) || fromDate;
+            return workingDaysInclusive(start,end);
         }
 
         function getManagerTargetRule(managerName) {
-            const key = normalizeManagerName(managerName);
-
-            if (!key) return null;
-
-            return MANAGER_TARGET_RULES.find(rule => {
-                const displayKey = normalizeManagerName(rule.display);
-
-                if (displayKey === key) return true;
-
-                return rule.aliases.some(alias => {
-                    const aliasKey = normalizeManagerName(alias);
-                    if (!aliasKey) return false;
-
-                    // Exact match: "Amit Soni" -> "amit soni"
-                    if (aliasKey === key) return true;
-
-                    // Safe short-name match: "Amit" should match "Amit Soni"
-                    return key.startsWith(aliasKey) || displayKey.startsWith(key);
-                });
-            }) || null;
+            const k=PetroTeamTargets.key(managerName);
+            return activeRules().find(r=>PetroTeamTargets.key(r.display)===k) ||
+                activeRules().find(r=>r.aliases.some(a=>PetroTeamTargets.key(a)===k)) || null;
         }
 
         function getManagerDailyTarget(managerName) {
-            const rule = getManagerTargetRule(managerName);
-            return rule ? rule.dailyTarget : 0;
+            return getManagerTargetRule(managerName)?.dailyTarget || 0;
         }
 
         function getConfiguredManagerNames() {
-            return MANAGER_TARGET_RULES.map(rule => rule.display);
+            return activeRules().filter(r=>r.active!==false).map(r=>r.display);
         }
 
         function getSelectedTargetManagers(data) {
-            const selectedManager = plain(document.getElementById("managerFilter")?.value || "");
-            const state = plain(document.getElementById("stateFilter")?.value || "");
-            const type = plain(document.getElementById("typeFilter")?.value || "");
-            const search = plain(document.getElementById("searchInput")?.value || "");
-
-            const managersFromData = [...new Set(
-                data.map(row => plain(row[COL.leadManager])).filter(Boolean)
-            )];
-
-            // Lead Manager selected: target only that manager.
-            if (selectedManager) {
-                return [selectedManager];
-            }
-
-            // State/type/search selected: target only those managers who are visible in filtered result.
-            // This avoids charging full monthly target when user is checking one state/type/search result.
-            if (state || type || search) {
-                return managersFromData;
-            }
-
-            // Normal date-wise report: count all configured salesmen, even if one salesman has 0 visits.
-            return getConfiguredManagerNames();
+            const selected=plain(document.getElementById("managerFilter")?.value || "");
+            if (selected) return [selected];
+            return isSubsetTarget() ? [...new Set(data.map(performancePerson).filter(Boolean))] : getConfiguredManagerNames();
         }
 
+        function isSubsetTarget() {
+            return ["stateFilter","typeFilter","searchInput"].some(id=>plain(document.getElementById(id)?.value));
+        }
         function getTargetSummary(data) {
             const days = getTargetDays(data);
             const managers = getSelectedTargetManagers(data);
-            const dailyTarget = managers.reduce((sum, manager) => {
-                return sum + getManagerDailyTarget(manager);
-            }, 0);
-
-            const targetVisits = days * dailyTarget;
-            const actualVisits = data.length;
+            const dailyTarget = managers.reduce((sum, manager)=>sum+getManagerDailyTarget(manager),0);
+            const subset=isSubsetTarget();
+            const targetVisits = subset?0:days*dailyTarget;
+            // Only users with an assigned positive target contribute to pooled achievement.
+            const actualVisits = data.filter(row=>getManagerDailyTarget(performancePerson(row))>0 && managers.includes(performancePerson(row))).length;
             const gap = Math.max(targetVisits - actualVisits, 0);
-            const extra = Math.max(actualVisits - targetVisits, 0);
-            const achievementNumber = targetVisits ? (actualVisits / targetVisits) * 100 : 0;
-            const achievementText = targetVisits ? achievementNumber.toFixed(1).replace(".0", "") + "%" : "0%";
-
-            return {
-                days,
-                managers,
-                dailyTarget,
-                targetVisits,
-                actualVisits,
-                gap,
-                extra,
-                achievementNumber,
-                achievementText
-            };
+            const extra = targetVisits>0?Math.max(actualVisits - targetVisits, 0):0;
+            const achievementNumber = targetVisits ? actualVisits/targetVisits*100 : 0;
+            const achievementText = targetVisits ? achievementNumber.toFixed(1).replace(".0","")+"%" : "—";
+            return {days,managers,dailyTarget:subset?0:dailyTarget,targetVisits,actualVisits,gap,extra,achievementNumber,achievementText,subset};
         }
 
         function isNewCustomer(value) {
@@ -1913,6 +1815,7 @@
             try {
                 showLoading("Loading Advanced Dashboard...", "Connecting to PETRO server...");
 
+                if(window.__visitForce) await loadManagerTargetRulesFromJson(true);
                 let data = await fetchAllVisitRows();
 
                 showLoading(
@@ -1923,7 +1826,7 @@
                 if (data.length > 0) {
                     const firstCompanyCell = lower(data[0][COL.company]);
 
-                    if (firstCompanyCell.includes("company")) {
+                    if (["company","company name"].includes(firstCompanyCell) && !getDateOnly(data[0][COL.date])) {
                         data.shift();
                     }
                 }
@@ -1960,11 +1863,11 @@
             )].sort();
 
             const managers = [...new Set(
-                allData.map(row => plain(row[COL.leadManager])).filter(Boolean)
+                [...allData.map(performancePerson), ...getConfiguredManagerNames()].filter(Boolean)
             )].sort();
 
             stateSelect.innerHTML = `<option value="">All State</option>`;
-            managerSelect.innerHTML = `<option value="">All Manager</option>`;
+            managerSelect.innerHTML = `<option value="">All Members</option>`;
 
             states.forEach(state => {
                 stateSelect.innerHTML += `<option value="${safeText(state)}">${safeText(state)}</option>`;
@@ -2043,10 +1946,10 @@
                 const rowDate = getDateOnly(row[COL.date]);
                 const rowType = lower(row[COL.type]);
                 const rowState = lower(row[COL.state]);
-                const rowManager = lower(row[COL.leadManager]);
+                const rowManager = lower(performancePerson(row));
 
-                if (fromDate && rowDate < fromDate) return false;
-                if (toDate && rowDate > toDate) return false;
+                if (fromDate && (!rowDate || rowDate < fromDate)) return false;
+                if (toDate && (!rowDate || rowDate > toDate)) return false;
                 if (type && rowType !== type) return false;
                 if (state && rowState !== state) return false;
                 if (manager && rowManager !== manager) return false;
@@ -2103,7 +2006,7 @@
             if (fromDate || toDate) parts.push(`Date: ${fromDate || "Start"} to ${toDate || "End"}`);
             if (type) parts.push(`Type: ${type}`);
             if (state) parts.push(`State: ${state}`);
-            if (manager) parts.push(`Manager: ${manager}`);
+            if (manager) parts.push(`Member: ${manager}`);
             if (search) parts.push(`Search: ${search}`);
 
             document.getElementById("filterText").textContent =
@@ -2132,7 +2035,7 @@
             const targetSummary = getTargetSummary(filteredData);
 
             const activeManagers = new Set(
-                filteredData.map(row => plain(row[COL.leadManager])).filter(Boolean)
+                filteredData.map(performancePerson).filter(Boolean)
             ).size;
 
             const mapped = filteredData.filter(row => parseLatLng(row)).length;
@@ -2154,9 +2057,9 @@
                     : `New: 0 | Existing: 0`;
 
             document.getElementById("conversionRate").textContent = conversion;
-            document.getElementById("targetVisits").textContent = number(targetSummary.targetVisits);
+            document.getElementById("targetVisits").textContent = targetSummary.subset ? "—" : number(targetSummary.targetVisits);
             document.getElementById("targetAchieved").textContent = targetSummary.achievementText;
-            document.getElementById("targetGap").textContent = number(targetSummary.gap);
+            document.getElementById("targetGap").textContent = targetSummary.subset ? "—" : number(targetSummary.gap);
             document.getElementById("activeManagers").textContent = number(activeManagers);
             document.getElementById("mappedVisits").textContent = number(mapped);
             document.getElementById("missingLocation").textContent = number(missing);
@@ -2168,10 +2071,10 @@
             document.getElementById("secondaryBreakupSub").textContent =
                 `New: ${number(secondaryBreakup.newCount)} | Existing: ${number(secondaryBreakup.existingCount)}${secondaryBreakup.unknownCount ? ` | Other: ${number(secondaryBreakup.unknownCount)}` : ""}`;
 
-            document.getElementById("targetDaysSub").textContent =
+            document.getElementById("targetDaysSub").textContent = targetSummary.subset ? "Target not applicable to subset" :
                 `Target days: ${number(targetSummary.days)} | Daily target: ${number(targetSummary.dailyTarget)}`;
 
-            document.getElementById("targetAchievedSub").textContent =
+            document.getElementById("targetAchievedSub").textContent = targetSummary.subset ? "Target not applicable to subset" :
                 `Actual ${number(targetSummary.actualVisits)} / Target ${number(targetSummary.targetVisits)}`;
         }
 
@@ -2179,17 +2082,17 @@
             const summary = getTargetSummary(filteredData);
             const achievementBox = document.getElementById("achievementBox");
 
-            document.getElementById("targetSummaryText").textContent =
+            document.getElementById("targetSummaryText").textContent = summary.subset ? "Targets not applicable to state/type/search subsets" :
                 `Target: ${number(summary.targetVisits)} | Actual: ${number(summary.actualVisits)} | Gap: ${number(summary.gap)}`;
 
             document.getElementById("targetDaysBox").textContent = number(summary.days);
-            document.getElementById("dailyTargetBox").textContent = number(summary.dailyTarget);
+            document.getElementById("dailyTargetBox").textContent = summary.subset ? "—" : number(summary.dailyTarget);
             document.getElementById("actualVisitsBox").textContent = number(summary.actualVisits);
             document.getElementById("achievementBoxValue").textContent = summary.achievementText;
-            document.getElementById("achievementBoxSub").textContent =
+            document.getElementById("achievementBoxSub").textContent = summary.subset ? "Target not applicable to subset" :
                 `Actual ${number(summary.actualVisits)} / Target ${number(summary.targetVisits)}${summary.extra ? ` | Extra ${number(summary.extra)}` : ` | Gap ${number(summary.gap)}`}`;
             document.getElementById("targetManagersBox").textContent =
-                `Managers counted: ${number(summary.managers.filter(manager => getManagerDailyTarget(manager) > 0).length)}`;
+                `Members with targets: ${number(summary.managers.filter(manager => getManagerDailyTarget(manager) > 0).length)}`;
 
             achievementBox.classList.remove("good", "warning", "danger");
 
@@ -2230,10 +2133,10 @@
 
         function getManagerRows(data) {
             const today = toDateInput(new Date());
-            const groups = {};
+            const groups = Object.create(null);
 
             data.forEach(row => {
-                const manager = plain(row[COL.leadManager]) || "Not Assigned";
+                const manager = performancePerson(row) || "Not Assigned";
 
                 if (!groups[manager]) {
                     groups[manager] = [];
@@ -2262,11 +2165,11 @@
                 const conversionNumber = total ? (orders / total) * 100 : 0;
 
                 const dailyTarget = getManagerDailyTarget(manager);
-                const targetVisits = dailyTarget * targetDays;
+                const targetVisits = isSubsetTarget() ? 0 : dailyTarget * targetDays;
                 const targetGap = Math.max(targetVisits - total, 0);
-                const targetExtra = Math.max(total - targetVisits, 0);
+                const targetExtra = targetVisits ? Math.max(total - targetVisits, 0) : 0;
                 const achievementNumber = targetVisits ? (total / targetVisits) * 100 : 0;
-                const achievementText = targetVisits ? achievementNumber.toFixed(1).replace(".0", "") + "%" : "0%";
+                const achievementText = targetVisits ? achievementNumber.toFixed(1).replace(".0", "") + "%" : "—";
 
                 const dates = rows
                     .map(row => getDateOnly(row[COL.date]))
@@ -2275,8 +2178,8 @@
 
                 const lastVisit = dates.length ? dates[dates.length - 1] : "";
 
-                let status = "Good";
-                let statusClass = "badge-good";
+                let status = isSubsetTarget() ? "Subset — no target" : !dailyTarget ? "No Target Set" : !targetDays ? "No Target Days" : "Good";
+                let statusClass = !targetVisits ? "badge-mid" : "badge-good";
 
                 if (dailyTarget > 0 && targetVisits > 0 && achievementNumber < LOW_TARGET_ACHIEVEMENT_LIMIT) {
                     status = "Low Target";
@@ -2293,7 +2196,7 @@
                     statusClass = "badge-good";
                 }
 
-                if (!dailyTarget && total > 0) {
+                if (!dailyTarget && total > 0 && !isSubsetTarget()) {
                     status = "No Target Set";
                     statusClass = "badge-mid";
                 }
@@ -2787,12 +2690,12 @@
                     <tr>
                         <td>${index + 1}</td>
                         <td><strong>${safeText(item.manager)}</strong></td>
-                        <td>${number(item.dailyTarget)}</td>
+                        <td>${isSubsetTarget()?"—":number(item.dailyTarget)}</td>
                         <td>${number(item.targetDays)}</td>
-                        <td><strong>${number(item.targetVisits)}</strong></td>
+                        <td><strong>${isSubsetTarget()?"—":number(item.targetVisits)}</strong></td>
                         <td><strong>${number(item.total)}</strong></td>
                         <td><strong>${safeText(item.achievementText)}</strong></td>
-                        <td>${safeText(gapText)}</td>
+                        <td>${isSubsetTarget()?"—":safeText(gapText)}</td>
                         <td>${number(item.todayCount)}</td>
                         <td>${number(item.primary)}</td>
                         <td>${number(item.secondary)}</td>
@@ -2923,7 +2826,7 @@
 
             const rows = [
                 [
-                    "Lead Manager",
+                    targetRole()==="owner"?"Lead Owner":"Lead Manager",
                     "Daily Target",
                     "Target Days",
                     "Target Visits",
@@ -2945,12 +2848,12 @@
             managerRows.forEach(item => {
                 rows.push([
                     item.manager,
-                    item.dailyTarget,
+                    isSubsetTarget() ? "" : item.dailyTarget,
                     item.targetDays,
-                    item.targetVisits,
+                    isSubsetTarget() ? "" : item.targetVisits,
                     item.total,
                     item.achievementText,
-                    item.targetExtra ? `+${item.targetExtra}` : item.targetGap,
+                    isSubsetTarget() ? "" : item.targetExtra ? `+${item.targetExtra}` : item.targetGap,
                     item.todayCount,
                     item.primary,
                     item.secondary,
@@ -2963,7 +2866,7 @@
                 ]);
             });
 
-            downloadCSV("petro-manager-performance-report.csv", rows);
+            downloadCSV("petro-"+targetRole()+"-performance-report.csv", rows);
         }
 
         function exportAlertsCSV() {
@@ -2999,6 +2902,13 @@
                 });
             });
 
+            document.getElementById("targetBy").addEventListener("change",()=>{
+                const label=targetRole()==="owner"?"Lead Owner":"Lead Manager";
+                document.getElementById("personFilterLabel").textContent=label;
+                document.getElementById("targetPersonHeading").textContent=label;
+                document.getElementById("managerFilter").value="";
+                populateFilters(); applyDashboardFilters();
+            });
             const searchInput = document.getElementById("searchInput");
             let searchTimer = null;
 
@@ -3026,6 +2936,6 @@
     </script>
 
     
-<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script><script src="/js/subscription-manager.js?v=20261205.6"></script></body>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script><script src="/js/subscription-manager.js?v=20261212.1"></script></body>
 
 </html>

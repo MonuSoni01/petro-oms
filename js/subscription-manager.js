@@ -20,7 +20,7 @@
   if (window.__OMS_SUBSCRIPTION_MANAGER_LOADED__) return;
   window.__OMS_SUBSCRIPTION_MANAGER_LOADED__ = true;
 
-  const VERSION = "2026.12.01-daily-reminder";
+  const VERSION = "2026.12.12-subscription-refresh";
   const FIREBASE_CONFIG = {
     apiKey: "AIzaSyCdfQu5GCsBCyMHM7HX8GRzY-VTZaEMU5M",
     authDomain: "petro-oms.firebaseapp.com",
@@ -48,6 +48,8 @@
   let currentStatus = null;
   let activeRequestId = null;
   let renewalFlowOpenedFromLock = false;
+  let subscriptionReadGeneration = 0;
+  let refreshInProgress = false;
 
   const styles = `
     #oms-subscription-banner{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:2147482000;background:rgba(15,23,42,.55);align-items:center;justify-content:center;padding:16px;box-sizing:border-box;font-family:Arial,sans-serif}
@@ -67,6 +69,13 @@
     .oms-sub-expiry-box{margin:18px 0;padding:13px 15px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;color:#334155;font-size:14px}
     .oms-sub-primary{width:100%;border:0;border-radius:11px;background:#108082;color:#fff;padding:13px 16px;font-size:15px;font-weight:900;cursor:pointer;margin-top:16px}
     .oms-sub-primary:hover{filter:brightness(.96)}
+    .oms-sub-refresh{width:100%;border:1px solid #108082;border-radius:11px;background:#fff;color:#108082;padding:12px 16px;min-height:44px;font-size:14px;font-weight:800;cursor:pointer;margin-top:9px}
+    .oms-sub-refresh:hover{background:#f0fafa}
+    .oms-sub-refresh:focus-visible{outline:2px solid #108082;outline-offset:2px}
+    .oms-sub-refresh:disabled,#oms-lock-renew-btn:disabled{opacity:.6;cursor:wait}
+    #oms-lock-refresh-message{margin-top:8px;font-size:13px;line-height:1.4;color:#64748b}
+    #oms-lock-refresh-message[data-state="error"]{color:#b91c1c}
+    #oms-lock-refresh-message[data-state="success"]{color:#108082}
     .oms-sub-secondary{width:100%;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#334155;padding:11px 16px;font-size:14px;font-weight:800;cursor:pointer;margin-top:9px}
     .oms-sub-link-btn{border:0;background:transparent;color:#0f766e;font-weight:800;cursor:pointer;text-decoration:underline;margin-top:12px}
     .oms-sub-close{position:absolute;right:14px;top:13px;width:34px;height:34px;border:0;border-radius:50%;background:#f1f5f9;color:#475569;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
@@ -157,6 +166,8 @@
           <p id="oms-lock-message">Your OMS subscription has expired. Renew your plan to continue working.</p>
           <div class="oms-sub-expiry-box" id="oms-lock-expiry"></div>
           <button class="oms-sub-primary" id="oms-lock-renew-btn">Renew Subscription</button>
+          <button type="button" class="oms-sub-refresh" id="oms-lock-refresh-btn">&#8635; Refresh Subscription Status</button>
+          <p id="oms-lock-refresh-message" role="status" aria-live="polite">Already renewed? Refresh your subscription status.</p>
           <button class="oms-sub-link-btn" id="oms-lock-whatsapp-btn">Contact Support on WhatsApp</button>
         </div>`;
       document.body.appendChild(lock);
@@ -177,6 +188,11 @@
   function bindGlobalButtons() {
     const renew = document.getElementById("oms-lock-renew-btn");
     const wa = document.getElementById("oms-lock-whatsapp-btn");
+    const refresh = document.getElementById("oms-lock-refresh-btn");
+    if (refresh && !refresh.dataset.bound) {
+      refresh.dataset.bound = "1";
+      refresh.addEventListener("click", refreshSubscriptionFromServer);
+    }
     if (renew && !renew.dataset.bound) {
       renew.dataset.bound = "1";
       renew.addEventListener("click", function () {
@@ -323,6 +339,7 @@
   }
 
   async function startSubscriptionListener() {
+    const generation = ++subscriptionReadGeneration;
     // v5: read the subscription doc at most once per 20 minutes (no live listener on every page)
     try {
       const raw = JSON.parse(localStorage.getItem(CONFIG.cacheKey) || "null");
@@ -332,7 +349,9 @@
       }
     } catch (_) {}
     try {
-      activeDocRef = await resolveSubscriptionDoc();
+      const resolvedRef = await resolveSubscriptionDoc();
+      if (generation !== subscriptionReadGeneration) return;
+      activeDocRef = resolvedRef;
       if (!activeDocRef) {
         console.warn("[Subscription Manager] No subscription document found. Create subscription/current in Firebase.");
         const cached = loadCache();
@@ -343,6 +362,7 @@
       if (unsubscribe) unsubscribe();
       unsubscribe = activeDocRef.onSnapshot(
         function (snap) {
+          if (generation !== subscriptionReadGeneration) return;
           if (!snap.exists) {
             if(activeDocRef?.id===CONFIG.preferredDocId && !snap.metadata?.fromCache) {
               // Cached preferred doc was removed; clear cache and resolve legacy once.
@@ -359,6 +379,7 @@
           if (unsubscribe) { unsubscribe(); unsubscribe = null; } // one read is enough
         },
         function (error) {
+          if (generation !== subscriptionReadGeneration) return;
           console.error("[Subscription Manager] Subscription listener error:", error);
           const cached = loadCache();
           if (cached) {
@@ -368,12 +389,104 @@
         }
       );
     } catch (error) {
+      if (generation !== subscriptionReadGeneration) return;
       console.error("[Subscription Manager] Subscription load failed:", error);
       const cached = loadCache();
       if (cached) {
         currentConfig = cached;
         applyConfig(cached);
       }
+    }
+  }
+
+  // Manual refresh deliberately bypasses both the 20-minute app cache and
+  // Firestore's local persistence. Follow the original document priority.
+  async function readSubscriptionFromServer() {
+    const collection = db.collection(CONFIG.collection);
+    const options = { source: "server" };
+    const assertServer = snapshot => {
+      if (snapshot.metadata?.fromCache || snapshot.metadata?.hasPendingWrites) {
+        throw new Error("Subscription is not confirmed by the server.");
+      }
+      return snapshot;
+    };
+    const preferred = assertServer(await collection.doc(CONFIG.preferredDocId).get(options));
+    if (preferred.exists) return preferred;
+    const legacy = assertServer(await collection.doc(CONFIG.legacyDocId).get(options));
+    if (legacy.exists) return legacy;
+    const first = assertServer(await collection.limit(1).get(options));
+    if (!first.empty) return assertServer(first.docs[0]);
+    throw new Error("Subscription document not found.");
+  }
+
+  function setRefreshMessage(message, state) {
+    const el = document.getElementById("oms-lock-refresh-message");
+    if (el) {
+      el.textContent = message;
+      el.dataset.state = state;
+    }
+  }
+
+  async function refreshSubscriptionFromServer() {
+    if (refreshInProgress) return;
+    const button = document.getElementById("oms-lock-refresh-btn");
+    const renew = document.getElementById("oms-lock-renew-btn");
+    refreshInProgress = true;
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Checking Subscription...";
+      button.setAttribute("aria-busy", "true");
+    }
+    if (renew) renew.disabled = true;
+    setRefreshMessage("Connecting to Firebase to verify your subscription...", "loading");
+
+    // Prevent an older startup snapshot from overwriting the verified result.
+    ++subscriptionReadGeneration;
+    if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+    let timeout;
+    try {
+      if (!db && !initializeFirebase()) throw new Error("Firebase unavailable.");
+      const snap = await Promise.race([
+        readSubscriptionFromServer(),
+        new Promise((_, reject) => {
+          timeout = setTimeout(() => reject(new Error("Subscription check timed out.")), 15000);
+        })
+      ]);
+      const config = normalizeConfig(snap.data(), snap.id);
+      const status = evaluateStatus(config);
+      // A missing/invalid expiry or unknown enabled status must not unlock
+      // an already locked OMS. Preserve the explicit admin disabled setting.
+      if (config.enabled && (status.type === "not_configured" ||
+        !["active", "suspended", "blocked", "expired", "inactive"].includes(config.status))) {
+        throw new Error("Subscription configuration is incomplete or invalid.");
+      }
+
+      // Invalidate only the subscription cache after a verified server read.
+      // Keep the prior cached lock on network failure, including its original TTL.
+      try { localStorage.removeItem(CONFIG.cacheKey); } catch (_) {}
+      activeDocRef = snap.ref;
+      currentConfig = config;
+      saveCache(config);
+      applyConfig(config);
+      if (status.type === "expired") {
+        setRefreshMessage("Subscription is still expired or inactive. Please renew or contact support.", "error");
+      } else {
+        setRefreshMessage("Subscription verified successfully.", "success");
+      }
+      return status;
+    } catch (error) {
+      console.warn("[Subscription Manager] Manual refresh failed:", error);
+      setRefreshMessage("Unable to verify subscription. Check your internet connection or contact support, then try again.", "error");
+      return null;
+    } finally {
+      clearTimeout(timeout);
+      refreshInProgress = false;
+      if (button) {
+        button.disabled = false;
+        button.textContent = "↻ Refresh Subscription Status";
+        button.removeAttribute("aria-busy");
+      }
+      if (renew) renew.disabled = false;
     }
   }
 
@@ -1002,6 +1115,7 @@
     openRenewal: function () { renewalFlowOpenedFromLock = false; openRenewalFlow(); },
     getConfig: function () { return currentConfig; },
     getStatus: function () { return currentStatus; },
-    refresh: reEvaluate
+    refresh: reEvaluate,
+    refreshFromServer: refreshSubscriptionFromServer
   };
 })();

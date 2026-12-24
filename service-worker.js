@@ -3,7 +3,7 @@
    NETWORK FIRST + SAFE OFFLINE CACHE
 ========================================= */
 
-const CACHE_NAME = "petro-erp-unified-20261205-v7";
+const CACHE_NAME = "petro-erp-unified-20261219-v9";
 
 /* New service worker ko immediately activate karo */
 self.addEventListener("message", function (event) {
@@ -27,6 +27,10 @@ const STATIC_ASSETS = [
   "/js/petro-activity.js",
   "/js/petro-profile.js",
   "/js/petro-users.js",
+  "/js/petro-users.js?v=20261219.1",
+  "/js/petro-team-targets.js",
+  "/js/petro-team-targets.js?v=20261219.1",
+  "/visits/js/form.js?v=20261219.1",
 
   "/vendor/bootstrap/css/bootstrap.min.css",
   "/css/style.css",
@@ -39,6 +43,7 @@ const STATIC_ASSETS = [
   "/vendor/jquery/jquery.min.js",
   "/vendor/bootstrap/js/bootstrap.bundle.min.js",
   "/js/subscription-manager.js",
+  "/js/subscription-manager.js?v=20261212.1",
 
   "/images/logo.webp",
   "/images/whatsapp_logo.png",
@@ -47,6 +52,7 @@ const STATIC_ASSETS = [
 
   "/js/petro-read-cache.js",
   "/js/petro-unified-nav.js",
+  "/js/petro-unified-nav.js?v=20261219.1",
   "/visits/index.html",
   "/visits/today.html",
   "/visits/js/auth-check.js",
@@ -104,7 +110,7 @@ self.addEventListener("activate", event => {
       return Promise.all(
 
         cacheNames
-          .filter(cacheName => cacheName !== CACHE_NAME)
+          .filter(cacheName => cacheName.startsWith("petro-erp-unified-") && cacheName !== CACHE_NAME)
           .map(cacheName => caches.delete(cacheName))
 
       );

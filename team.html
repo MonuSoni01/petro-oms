@@ -50,7 +50,7 @@
         .kpi span { font-size: 11.5px; color: var(--sub); }
 
         .toolbar { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(16, 52, 70, .05); }
-        .tabs { display: flex; gap: 6px; background: #f1f6f8; padding: 4px; border-radius: 14px; }
+        .tabs { display: flex; flex-wrap: wrap; max-width: 100%; gap: 6px; background: #f1f6f8; padding: 4px; border-radius: 14px; }
         .tab { border: 0; background: transparent; padding: 9px 14px; border-radius: 11px; font-weight: 700; font-size: 13px; color: #4a5a6c; }
         .tab.active { background: #fff; color: var(--teal-dark); box-shadow: 0 3px 10px rgba(0, 0, 0, .08); }
         .tab em { font-style: normal; font-size: 11px; background: #e3eef0; border-radius: 10px; padding: 1px 7px; margin-left: 4px; }
@@ -121,11 +121,12 @@
             .grid2 { grid-template-columns: 1fr; }
             .cards { grid-template-columns: 1fr; }
             .toolbar .btn.primary { width: 100%; justify-content: center; }
+            .tab { font-size: 12px; padding: 8px 10px; }
             .kpi { padding: 11px; }
             .kpi b { font-size: 18px; }
         }
     </style>
-<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261205.7"></script></head>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261219.1"></script></head>
 
 <body>
     <header class="topbar">
@@ -133,7 +134,7 @@
             <div class="tb-icon"><i class="fa-solid fa-user-gear"></i></div>
             <div>
                 <h1>Users &amp; Team</h1>
-                <p>Add, edit and control salesmen, managers and admins</p>
+                <p>Manage sales accounts, visit team, daily targets and admin access</p>
             </div>
         </div>
         <div class="tb-actions">
@@ -148,7 +149,8 @@
     </main>
 
     <script src="/js/petro-activity.js?v=20261205.5"></script>
-    <script src="/js/petro-users.js?v=20261205.6"></script>
+    <script src="/js/petro-users.js?v=20261219.1"></script>
+    <script src="/js/petro-team-targets.js?v=20261219.1"></script>
     <script src="/js/petro-profile.js?v=20261117.team1"></script>
     <script>
     (function () {
@@ -163,7 +165,9 @@
         let sales = [];        // salesmen docs (managed ones have prefix)
         let rawSales = [];     // all docs in salesmen collection
         let admins = [];
-        let tab = "sales";
+        let tab = new URLSearchParams(location.search).get("tab") === "visits" ? "visits" : "sales";
+        let visitRoster = [], visitState = null;
+        const T = window.PetroTeamTargets;
         let q = "";
         let statusFilter = "";
 
@@ -200,10 +204,12 @@
         /* ---------------- data ---------------- */
         async function load() {
             db = U.getDb();
-            const [sSnap, aSnap] = await Promise.all([
+            const [sSnap, aSnap, vState] = await Promise.all([
                 db.collection(U.SALES_COL).get(),
-                U.canManageAdmins() || me.role === "manager" ? db.collection(U.ADMIN_COL).get() : Promise.resolve({ forEach() {} })
+                U.canManageAdmins() || me.role === "manager" ? db.collection(U.ADMIN_COL).get() : Promise.resolve({ forEach() {} }),
+                T.load(true).catch(e => ({ records: [], stale: true, error: e.message }))
             ]);
+            visitState = vState; visitRoster = vState.records;
             rawSales = [];
             sSnap.forEach((d) => rawSales.push({ id: d.id, ...d.data() }));
             sales = rawSales.map((d) => ({ ...U.normalizeSalesman(d.id, d), raw: d }));
@@ -235,13 +241,13 @@
             const nManagers = admins.filter((a) => a.role === "manager").length;
 
             let banner = "";
-            if (!managed()) {
+            if (!managed() && tab === "sales") {
                 banner = '<div class="banner"><div><b><i class="fa-solid fa-circle-info"></i> Your salesmen are still fixed inside the app code</b>' +
                     "<span>Import them once (same names, prefixes, passwords and distributors). After that you manage everyone from this page.</span></div>" +
                     '<button class="btn warn" id="importBtn" type="button"><i class="fa-solid fa-file-import"></i> Import ' + U.BUILT_IN.length + " salesmen</button></div>";
             }
 
-            const list = tab === "sales" ? managedSales : admins;
+            const list = tab === "sales" ? managedSales : tab === "visits" ? visitRoster : admins;
             const filtered = list.filter((u) => {
                 if (statusFilter && u.status !== statusFilter) return false;
                 if (!q) return true;
@@ -251,22 +257,26 @@
             $("app").innerHTML = banner +
                 '<section class="kpis">' +
                 kpi("fa-user-tie", "#e3f8ee", "#0f9a5d", activeS, "Active salesmen") +
-                kpi("fa-user-slash", "#fde8e8", "#b42318", managedSales.length - activeS, "Disabled salesmen") +
+                kpi("fa-location-dot", "#e0f5fa", "#0e7490", visitRoster.filter(v => v.status === "active").length, "Active visit users") +
                 kpi("fa-user-shield", "#eee5ff", "#7833e9", nAdmins, "Admins") +
                 kpi("fa-user-gear", "#e5f0ff", "#276ddd", nManagers, "Managers") +
                 "</section>" +
                 '<section class="toolbar">' +
                 '<div class="tabs"><button class="tab' + (tab === "sales" ? " active" : "") + '" data-tab="sales" type="button"><i class="fa-solid fa-user-tie"></i> Salesmen <em>' + managedSales.length + "</em></button>" +
+                '<button class="tab' + (tab === "visits" ? " active" : "") + '" data-tab="visits" type="button"><i class="fa-solid fa-location-dot"></i> Visit Team <em>' + visitRoster.length + "</em></button>" +
                 (showAdmins ? '<button class="tab' + (tab === "admins" ? " active" : "") + '" data-tab="admins" type="button"><i class="fa-solid fa-user-shield"></i> Admins &amp; Managers <em>' + admins.length + "</em></button>" : "") + "</div>" +
                 '<div class="search"><i class="fa-solid fa-magnifying-glass"></i><input class="input" id="q" type="search" placeholder="Search name, prefix, email, mobile…" value="' + esc(q) + '"></div>' +
                 '<select class="input" id="st"><option value="">All status</option><option value="active"' + (statusFilter === "active" ? " selected" : "") + '>Active</option><option value="disabled"' + (statusFilter === "disabled" ? " selected" : "") + ">Disabled</option></select>" +
-                '<button class="btn primary" id="addBtn" type="button"><i class="fa-solid fa-user-plus"></i> Add ' + (tab === "sales" ? "salesman" : "admin / manager") + "</button>" +
+                '<button class="btn primary" id="addBtn" type="button"' + ((tab === "sales" && !managed()) || (tab === "visits" && visitState?.stale) || (tab === "admins" && !U.canManageAdmins()) ? " disabled" : "") + '><i class="fa-solid fa-user-plus"></i> Add ' + (tab === "sales" ? "salesman" : tab === "visits" ? "visit user" : "admin / manager") + "</button>" +
                 "</section>" +
+                (tab === "visits" ? '<div class="banner"><div><b>Visit team &amp; daily targets</b><span>Lead Owner / Lead Manager assignments. Sunday excluded from target days. Visit-only users do not receive a separate login. ' +
+                    (visitState?.stale ? 'Live roster unavailable; editing disabled. Refresh after checking Firestore access.' : 'Updates are shared across devices.') + '</span></div><button id="refreshVisitTeam" class="btn light" type="button">Refresh team</button></div>' :
+                    tab === "sales" ? '<p style="font-size:12px;color:#66748a">Daily sales value and order targets are optional. Sundays are excluded from target days. <a href="/dashboard/sales.html#salesTargets">View Sales Targets</a></p>' : "") +
                 '<section class="cards">' +
-                (filtered.length ? filtered.map(tab === "sales" ? salesCard : adminCard).join("") :
+                (filtered.length ? filtered.map(tab === "sales" ? salesCard : tab === "visits" ? visitCard : adminCard).join("") :
                     '<div class="state"><i class="fa-regular fa-folder-open"></i>' + (tab === "sales" && !managed() ? "Import your salesmen to start managing them here." : "No users found.") + "</div>") +
                 "</section>" +
-                (tab === "sales" && others.length && managed() ? '<p style="font-size:11.5px;color:#8a99aa;margin-top:14px">' + others.length + " older reminder-only record(s) without a prefix are hidden (managed on the Automation page).</p>" : "");
+                (tab === "sales" && others.length && managed() ? '<p style="font-size:11.5px;color:#8a99aa;margin-top:14px">' + others.length + " older reminder-only record(s) without a prefix are hidden (managed on legacy reminder records).</p>" : "");
 
             bind();
             if (window.PetroProfile) PetroProfile.mount();
@@ -288,6 +298,8 @@
                 '<span><i class="fa-solid fa-store"></i>' + (s.distributors.length ? s.distributors.length + " distributor(s)" : "No distributors") + "</span>" +
                 '<span><i class="fa-solid fa-key"></i>' + (s.hasPassword ? "Password set" : "Old password") + "</span>" +
                 '<span><i class="fa-solid fa-hashtag"></i>Orders: ' + esc(s.prefix) + "-…</span>" +
+                '<span><i class="fa-solid fa-bullseye"></i>Daily sales: ' + (s.dailySalesTarget ? "₹" + s.dailySalesTarget.toLocaleString("en-IN") : "Not set") + '</span>' +
+                '<span><i class="fa-solid fa-cart-shopping"></i>Daily orders: ' + (s.dailyOrderTarget || "Not set") + '</span>' +
                 "</div>" +
                 '<div class="c-actions">' +
                 '<button class="a" data-act="edit-s" data-id="' + s.id + '" type="button"><i class="fa-solid fa-pen"></i> Edit</button>' +
@@ -295,8 +307,46 @@
                 (on ? '<button class="a danger" data-act="toggle-s" data-id="' + s.id + '" type="button"><i class="fa-solid fa-user-slash"></i> Disable</button>'
                     : '<button class="a good" data-act="toggle-s" data-id="' + s.id + '" type="button"><i class="fa-solid fa-user-check"></i> Enable</button>') +
                 '<button class="a" data-act="logs" data-name="' + esc(s.name) + '" type="button"><i class="fa-solid fa-clock-rotate-left"></i> Logs</button>' +
-                (U.canManageAdmins() ? '<button class="a danger" data-act="del-s" data-id="' + s.id + '" type="button" title="Delete"><i class="fa-solid fa-trash-can"></i></button>' : "") +
+                (U.canManageAdmins() && sales.filter(x => x.prefix).length > 1 ? '<button class="a danger" data-act="del-s" data-id="' + s.id + '" type="button" title="Delete"><i class="fa-solid fa-trash-can"></i></button>' : "") +
                 "</div></article>";
+        }
+
+        function visitCard(v) {
+            const on = v.status === "active";
+            const roles = [v.owner ? "Lead Owner" : "", v.manager ? "Lead Manager" : ""].filter(Boolean).join(" / ");
+            const disabled = visitState?.stale ? " disabled" : "";
+            return '<article class="card' + (on ? "" : " off") + '">' +
+                '<div class="c-top"><div class="av" style="background:' + colorFor(v.name) + '">' + esc(initials(v.name)) + '</div>' +
+                '<div class="c-name"><b>' + esc(v.name) + '</b><small>' + esc(roles) + '</small></div><span class="pill ' + (on ? "on" : "off") + '">' + (on ? "Active" : "Disabled") + '</span></div>' +
+                '<div class="c-info"><span><i class="fa-solid fa-bullseye"></i>Daily target: ' + (v.dailyTarget ? v.dailyTarget + " visits" : "Not set") + '</span>' +
+                (v.owner ? '<span><i class="fa-solid fa-user-tie"></i>Manager: ' + esc(v.assignedManager || (v.manager ? v.name : "Manual selection")) + '</span>' : "") +
+                '</div><div class="c-actions"><button class="a" type="button" data-act="edit-v" data-name="' + esc(v.name) + '"' + disabled + '><i class="fa-solid fa-pen"></i> Edit / target</button>' +
+                '<button type="button" class="a ' + (on ? "danger" : "good") + '" data-act="toggle-v" data-name="' + esc(v.name) + '"' + disabled + '>' + (on ? "Disable" : "Enable") + '</button>' +
+                '<button type="button" class="a" data-act="logs" data-name="' + esc(v.name) + '"><i class="fa-solid fa-clock-rotate-left"></i> Logs</button></div></article>';
+        }
+
+        function visitForm(v) {
+            if (visitState?.stale) return toast("Refresh the live visit team before editing.");
+            const options = visitRoster.filter(x=>x.manager&&x.status==="active").map(x=>'<option value="'+esc(x.name)+'"'+(v?.assignedManager===x.name?' selected':'')+'>'+esc(x.name)+'</option>').join("");
+            const m=modal('<h3>'+ (v ? "Edit " + esc(v.name) : "Add visit user") + '</h3><p>Manage the Visit Form roster and performance target. This does not create an OMS login.</p><div class="grid2">' +
+                '<div class="fld full"><label>Full name <span class="req">*</span></label><input class="input" id="vName" maxlength="80" value="'+esc(v?.name||"")+'"'+(v?' readonly':'')+'><small>Keep the name unchanged so old visits remain linked.</small></div>' +
+                '<div class="fld full"><label>Visit roles</label><div style="display:flex;gap:18px;flex-wrap:wrap"><label><input id="vOwner" type="checkbox" '+(!v||v.owner?'checked':'')+'> Lead Owner</label><label><input id="vManager" type="checkbox" '+(v?.manager?'checked':'')+'> Lead Manager</label></div></div>' +
+                '<div class="fld"><label>Daily visits target</label><input class="input" type="number" id="vTarget" min="0" max="1000000" step="1" required value="'+(v?.dailyTarget||0)+'"><small>Mon–Sat only · 0 = not set</small></div>' +
+                '<div class="fld"><label>Assigned lead manager</label><select class="input" id="vAssigned"><option value="">Auto / manual</option>'+options+'</select><small>If also a manager, defaults to self.</small></div>' +
+                '<div class="fld full"><label>Historical name aliases (comma-separated)</label><input class="input" id="vAliases" value="'+esc(v?.aliases.join(", ")||"")+'"><small>Match existing reports without changing saved visits.</small></div>' +
+                '<div class="fld"><label>Status</label><select class="input" id="vStatus"><option value="active">Active</option><option value="disabled"'+(v?.status==="disabled"?' selected':'')+'>Disabled</option></select></div></div><div class="msg"></div>' +
+                '<div class="m-actions"><button type="button" class="btn light" data-close>Cancel</button><button type="button" class="btn primary" id="vSave">Save visit user</button></div>');
+            const el=id=>m.el.querySelector("#"+id), btn=el("vSave");
+            btn.onclick=async()=>{
+                const data={name:el("vName").value,owner:el("vOwner").checked,manager:el("vManager").checked,dailyTarget:el("vTarget").value,
+                    assignedManager:el("vOwner").checked?el("vAssigned").value:"",aliases:el("vAliases").value.split(",").map(x=>x.trim()).filter(Boolean),status:el("vStatus").value};
+                btn.disabled=true;btn.textContent="Saving…";
+                try {
+                    visitState=await T.save(data,v?.name);visitRoster=visitState.records;
+                    log(v?"user_updated":"user_added",(v?"updated":"added")+" visit user "+data.name,{name:data.name,role:"Visit Team",dailyTarget:Number(data.dailyTarget)});
+                    m.close();render();toast("Visit user saved");
+                } catch(e) {m.show("err",e.message||String(e));btn.disabled=false;btn.textContent="Save visit user";}
+            };
         }
 
         function adminCard(a) {
@@ -325,9 +375,10 @@
             const qi = $("q");
             qi.oninput = () => { q = qi.value.trim().toLowerCase(); const pos = qi.selectionStart; render(); const n = $("q"); n.focus(); n.setSelectionRange(pos, pos); };
             $("st").onchange = (e) => { statusFilter = e.target.value; render(); };
-            $("addBtn").onclick = () => tab === "sales" ? salesForm(null) : adminForm(null);
+            $("addBtn").onclick = () => tab === "sales" ? salesForm(null) : tab === "visits" ? visitForm(null) : adminForm(null);
+            if ($("refreshVisitTeam")) $("refreshVisitTeam").onclick = () => load().catch(err => toast("Could not refresh: " + err.message));
             const imp = $("importBtn"); if (imp) imp.onclick = importBuiltIn;
-            document.querySelectorAll("[data-act]").forEach((b) => b.onclick = () => action(b.dataset.act, b.dataset.id, b.dataset.name));
+            document.querySelectorAll("[data-act]").forEach((b) => b.onclick = () => action(b.dataset.act, b.dataset.id, b.dataset.name).catch(err => toast("Could not complete: " + err.message)));
         }
 
         /* ---------------- modal helper ---------------- */
@@ -349,7 +400,7 @@
             return '<div class="fld full"><label>Password ' + (required ? '<span class="req">*</span>' : "") + "</label>" +
                 '<div class="pw"><input class="input" id="' + id + '" type="text" autocomplete="new-password" minlength="6" placeholder="' + (required ? "Minimum 6 characters" : "Leave empty to keep current password") + '">' +
                 '<button type="button" data-gen="' + id + '"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate</button></div>' +
-                "<small>Share this password with the user. It is stored encrypted (hashed).</small></div>";
+                "<small>Share this password with the user. It is stored as a salted password hash.</small></div>";
         }
         function bindGen(m) {
             m.el.querySelectorAll("[data-gen]").forEach((b) => b.onclick = () => { m.el.querySelector("#" + b.dataset.gen).value = genPassword(); });
@@ -367,7 +418,7 @@
                 if (parts[1]) cands.push(parts[0][0] + parts[1].slice(0, 2));
             }
             for (const c of cands) if (c && !used.has(c)) return c;
-            for (let i = 2; i < 99; i++) { const c = (cands[0] || "S") + i; if (!used.has(c)) return c.slice(0, 5); }
+            for (const a of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") { const c = (cands[0] || "S").slice(0,4) + a; if (c.length >= 2 && !used.has(c)) return c; }
             return "";
         }
 
@@ -381,6 +432,8 @@
                 '<div class="fld"><label>Order prefix <span class="req">*</span></label><input class="input" id="fPrefix" maxlength="5" style="text-transform:uppercase" value="' + esc(s ? s.prefix : "") + '"' + (isNew ? "" : " readonly") + "><small>2–5 capital letters, unique</small></div>" +
                 '<div class="fld"><label>Mobile</label><input class="input" id="fMobile" inputmode="numeric" maxlength="10" value="' + esc(s ? s.mobile : "") + '"></div>' +
                 '<div class="fld"><label>Email</label><input class="input" id="fEmail" type="email" value="' + esc(s ? s.email : "") + '"><small>Used for reminder emails</small></div>' +
+                '<div class="fld"><label>Daily sales value (₹)</label><input class="input" id="fSalesTarget" type="number" min="0" max="100000000000" step="0.01" value="' + (s?.dailySalesTarget || 0) + '"><small>0 = no value target</small></div>' +
+                '<div class="fld"><label>Daily order target</label><input class="input" id="fOrderTarget" type="number" min="0" max="1000000" step="1" value="' + (s?.dailyOrderTarget || 0) + '"><small>Mon–Sat; Sundays excluded. 0 = not set</small></div>' +
                 '<div class="fld full"><label>Distributors (one per line)</label><textarea class="input" id="fDist" placeholder="Vardhman Traders&#10;Hind Enterprises">' + esc(s ? s.distributors.join("\n") : "") + "</textarea><small>Shown in the Distributor list when this salesman creates a Secondary order</small></div>" +
                 (isNew ? pwField("fPw", true) : "") +
                 '<div class="fld full"><label>Status</label><div class="seg" id="fStatus"><button type="button" data-v="active" class="' + (!s || s.status === "active" ? "active" : "") + '"><i class="fa-solid fa-user-check"></i> Active</button><button type="button" data-v="disabled" class="' + (s && s.status !== "active" ? "active" : "") + '"><i class="fa-solid fa-user-slash"></i> Disabled</button></div></div>' +
@@ -405,6 +458,9 @@
                 const prefix = prefEl.value.trim().toUpperCase();
                 const mobile = m.el.querySelector("#fMobile").value.trim();
                 const email = m.el.querySelector("#fEmail").value.trim().toLowerCase();
+                const dailySalesTarget = Number(m.el.querySelector("#fSalesTarget").value);
+                const dailyOrderTarget = Number(m.el.querySelector("#fOrderTarget").value);
+                if (!m.el.querySelector("#fSalesTarget").checkValidity() || !m.el.querySelector("#fOrderTarget").checkValidity() || !Number.isFinite(dailySalesTarget) || !Number.isSafeInteger(dailyOrderTarget)) return m.show("err", "Enter valid non-negative daily targets.");
                 const distributors = m.el.querySelector("#fDist").value.split(/\n+/).map((x) => x.trim()).filter(Boolean);
                 const status = m.el.querySelector("#fStatus .active").dataset.v;
                 const pw = isNew ? m.el.querySelector("#fPw").value : "";
@@ -412,6 +468,7 @@
                 if (name.length < 2) return m.show("err", "Enter the salesman's full name.");
                 if (sales.some((x) => x.prefix && x.nameLower === U.lower(name) && (!s || x.id !== s.id))) return m.show("err", "A salesman with this name already exists.");
                 if (isNew) {
+                    if (!managed()) return m.show("err", "Import the existing salesmen before adding new sales accounts.");
                     if (!/^[A-Z]{2,5}$/.test(prefix)) return m.show("err", "Prefix must be 2 to 5 capital letters.");
                     const taken = sales.some((x) => x.prefix === prefix) || Object.entries(U.prefixMap()).some(([n, p]) => p === prefix && U.lower(n) !== U.lower(name));
                     if (taken) return m.show("err", "Prefix " + prefix + " is already used. Choose another.");
@@ -423,7 +480,7 @@
                 btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving…';
                 try {
                     const data = {
-                        name, nameLower: U.lower(name), mobile, email, distributors, status, active: status === "active",
+                        name, nameLower: U.lower(name), mobile, email, distributors, dailySalesTarget, dailyOrderTarget, status, active: status === "active",
                         role: "sales", updatedAt: serverTs(), updatedBy: me.name
                     };
                     if (isNew) {
@@ -438,6 +495,8 @@
                         if (s.name !== name) changes.push({ field: "Name", from: s.name, to: name });
                         if (s.mobile !== mobile) changes.push({ field: "Mobile", from: s.mobile || "—", to: mobile || "—" });
                         if (s.email !== email) changes.push({ field: "Email", from: s.email || "—", to: email || "—" });
+                        if (s.dailySalesTarget !== dailySalesTarget) changes.push({ field: "Daily sales target", from: s.dailySalesTarget, to: dailySalesTarget });
+                        if (s.dailyOrderTarget !== dailyOrderTarget) changes.push({ field: "Daily order target", from: s.dailyOrderTarget, to: dailyOrderTarget });
                         if (s.status !== status) changes.push({ field: "Status", from: s.status, to: status });
                         if (s.distributors.join("|") !== distributors.join("|")) changes.push({ field: "Distributors", from: s.distributors.length, to: distributors.length });
                         log("user_updated", "updated salesman " + name, { name, role: "Salesman", prefix: s.prefix, changes });
@@ -529,6 +588,17 @@
             const s = sales.find((x) => x.id === id);
             const a = admins.find((x) => x.id === id);
 
+            if (act === "edit-v") return visitForm(visitRoster.find(v => v.name === name));
+            if (act === "toggle-v") {
+                const v = visitRoster.find(v => v.name === name);
+                if (!v || visitState?.stale) return;
+                const status = v.status === "active" ? "disabled" : "active";
+                if (!confirm((status === "disabled" ? "Disable " : "Enable ") + v.name + "? Existing visits will be preserved.")) return;
+                const assignedManager = visitRoster.some(x=>x.status==="active" && x.manager && x.name===v.assignedManager) ? v.assignedManager : "";
+                visitState = await T.save({...v,status,assignedManager}, v.name); visitRoster=visitState.records;
+                log(status === "disabled" ? "user_disabled" : "user_enabled", status + " visit user " + v.name, {name:v.name,role:"Visit Team"});
+                render(); toast("Visit user " + status); return;
+            }
             if (act === "edit-s") return salesForm(s);
             if (act === "edit-a") return adminForm(a);
 
@@ -569,6 +639,7 @@
 
             if (act === "del-s" || act === "del-a") {
                 const u = s || a;
+                if (s && sales.filter(x => x.prefix).length <= 1) { toast("Disable instead of deleting the last managed sales account."); return; }
                 const typed = prompt("Delete " + u.name + " permanently?\nOld orders stay safe. Type the name to confirm:");
                 if (typed === null) return;
                 if (U.lower(typed) !== U.lower(u.name)) { alert("Name did not match. Nothing deleted."); return; }
@@ -586,6 +657,7 @@
             let dist = {};
             try { dist = await (await fetch("/Asm-Distributor.json", { cache: "no-store" })).json(); } catch (e) { console.warn("Distributors not loaded", e); }
             try {
+                const batch = db.batch();
                 for (const b of U.BUILT_IN) {
                     const existing = rawSales.find((x) => U.lower(x.name) === U.lower(b.name));
                     const data = {
@@ -596,13 +668,14 @@
                     };
                     if (!(existing && (existing.passwordHash || existing.password)) && U.LEGACY_PASSWORDS[b.name]) Object.assign(data, U.hashPassword(U.LEGACY_PASSWORDS[b.name]));
                     if (existing) {
-                        if (existing.active === false) { data.status = "disabled"; data.active = false; }
-                        await db.collection(U.SALES_COL).doc(existing.id).update(data);
+                        if (existing.active === false || existing.status === "disabled") { data.status = "disabled"; data.active = false; }
+                        batch.update(db.collection(U.SALES_COL).doc(existing.id),data);
                     } else {
                         data.createdAt = serverTs();
-                        await db.collection(U.SALES_COL).add(data);
+                        batch.set(db.collection(U.SALES_COL).doc(),data);
                     }
                 }
+                await batch.commit();
                 log("team_imported", "imported " + U.BUILT_IN.length + " salesmen into User Management", { items: U.BUILT_IN.length + " salesmen" });
                 toast("✅ Salesmen imported. Manage them here from now on.");
                 await load();
@@ -619,7 +692,7 @@
         });
     })();
     </script>
-    <script src="/js/subscription-manager.js?v=20261205.6"></script>
+    <script src="/js/subscription-manager.js?v=20261212.1"></script>
 </body>
 
 </html>

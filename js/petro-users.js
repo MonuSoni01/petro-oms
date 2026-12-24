@@ -135,7 +135,9 @@
       email: d.email || "",
       distributors: Array.isArray(d.distributors) ? d.distributors : [],
       hasPassword: !!(d.passwordHash || d.password),
-      note: d.note || ""
+      note: d.note || "",
+      dailySalesTarget: Number.isFinite(Number(d.dailySalesTarget)) ? Math.max(0, Number(d.dailySalesTarget)) : 0,
+      dailyOrderTarget: Number.isSafeInteger(Number(d.dailyOrderTarget)) ? Math.max(0, Number(d.dailyOrderTarget)) : 0
     };
   }
 

@@ -440,7 +440,7 @@
         }
     </style>
 <link href="/css/petro-admin-refresh.css?v=20261110.2" rel="stylesheet"/><link href="/css/petro-product-insights.css?v=20261110.1" rel="stylesheet"/><link href="/css/petro-professional-v16.css?v=16.1" rel="stylesheet"/><link href="/css/petro-sales-premium-2026.css?v=3" rel="stylesheet"/>
-<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261205.7"></script></head>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261219.1"></script></head>
 <body data-petro-page="Product Sales Analysis">
 <!-- SIDEBAR -->
 <aside id="sidebar">
@@ -578,6 +578,25 @@
 <div class="insight-stat"><small>Product Lines</small><strong id="productLinesCount">—</strong></div>
 <div class="insight-stat"><small>Parties Sold To</small><strong id="productPartiesCount">—</strong></div>
 <div class="insight-stat"><small>Product Sales Value</small><strong id="productSalesValue">—</strong></div>
+</section>
+<section class="petro-party-breakdown" id="salesTargets" aria-labelledby="salesTargetsTitle">
+  <div class="petro-party-head">
+    <h3 id="salesTargetsTitle"><i class="fa-solid fa-bullseye"></i> Sales Team Targets</h3>
+    <p>Daily sales value and order targets × Monday–Saturday. Sunday orders count as actuals, with no Sunday target.</p>
+    <a class="action-btn csv-btn" href="/team.html?tab=sales" style="display:inline-flex;text-decoration:none;align-items:center;gap:7px;margin:6px 0"><i class="fa-solid fa-user-plus"></i> Add / Manage Sales Users</a>
+  </div>
+  <div class="row mx-2 mb-2 align-items-end">
+    <div class="col-md-3 mb-2"><label for="targetSalesFrom">Target from</label><input type="date" id="targetSalesFrom" class="form-control"></div>
+    <div class="col-md-3 mb-2"><label for="targetSalesTo">Target to</label><input type="date" id="targetSalesTo" class="form-control"></div>
+    <div class="col-md-3 mb-2"><label for="targetSalesPerson">Salesperson</label><select id="targetSalesPerson" class="form-control"><option value="">All active salespeople</option></select></div>
+    <div class="col-md-3 mb-2"><button class="action-btn clear-btn" type="button" id="targetSalesRefresh"><i class="fa-solid fa-rotate"></i> Refresh targets</button></div>
+  </div>
+  <p id="targetSalesStatus" role="status" class="mx-3 mb-2">Loading team and order data…</p>
+  <div class="petro-party-table-wrap"><table class="table">
+    <thead><tr><th>Salesperson</th><th>Daily ₹ target</th><th>Working days</th><th>Period ₹ target</th><th>Actual ₹ booked</th><th>Value achievement</th><th>Value gap</th><th>Daily order target</th><th>Period order target</th><th>Actual orders</th><th>Order achievement</th><th>Order gap</th></tr></thead>
+    <tbody id="targetSalesBody"><tr><td colspan="12">Loading…</td></tr></tbody>
+  </table></div>
+  <p class="mx-3 mb-3" style="font-size:12px;color:#64748b">Current active members and current targets applied to the selected period. Actual booked value = product line totals from loaded non-cancelled order records, before order-level discounts, freight and tax; not invoiced revenue or payment received. This target report has independent date and person filters.</p>
 </section><section aria-label="Product sales graphs" class="petro-product-charts">
 <div class="petro-chart-card"><h3>Sales Trend · Filtered Order Items</h3><div class="chart-fit"><canvas id="productSalesTrendChart"></canvas></div></div>
 <div class="petro-chart-card"><h3>Top 5 Products · Sales Value</h3><div id="topProductsVisual"></div></div>
@@ -644,7 +663,7 @@
         const db = firebase.firestore();
 
         const PAGE_SIZE = 250;
-        let orders = [];
+        let orders = [], targetOrders = [], targetsLoaded = false, orderTargetsLoaded = false, targetTeam = [], teamTargetError = "";
         let lastVisibleDoc = null;
         let flatExportData = [];
         let quantitySortDirection = "desc";
@@ -757,14 +776,8 @@
         }
 
         function itemAmount(item) {
-            const direct = num(
-                item?.amount ??
-                item?.total ??
-                item?.totalAmount ??
-                item?.lineTotal
-            );
-
-            if (direct) return direct;
+            const direct = item?.amount ?? item?.total ?? item?.totalAmount ?? item?.lineTotal;
+            if (direct != null && direct !== "" && Number.isFinite(Number(direct))) return Number(direct);
             return num(item?.rate ?? item?.price) * itemQty(item);
         }
 
@@ -893,7 +906,7 @@
             const selected = preserve ? el.salesman.value : "";
 
             const names = [...new Set(
-                orders.map(salesman).filter(name => name && name !== "N/A")
+                [...orders.map(salesman), ...(window.PetroUsers?.activeSalesmen()||[]).map(x=>x.name)].filter(name => name && name !== "N/A")
             )].sort((a, b) => a.localeCompare(b));
 
             el.salesman.innerHTML = '<option value="">All Salesperson</option>';
@@ -908,6 +921,59 @@
             if ([...el.salesman.options].some(option => option.value === selected)) {
                 el.salesman.value = selected;
             }
+        }
+
+        function orderMember(order, team) {
+            const prefix=orderNo(order).split("-")[0].toUpperCase();
+            return team.find(x=>x.prefix===prefix) || team.find(x=>lower(x.name)===lower(salesman(order)));
+        }
+        const trMoney = v => "₹"+Number(v).toLocaleString("en-IN",{maximumFractionDigits:2});
+        const trCount = v => Number(v).toLocaleString("en-IN");
+        const trPercent = (v,t) => t>0 ? (v/t*100).toFixed(1)+"%" : "—";
+        function renderSalesTargets() {
+            if (!targetsLoaded || !orderTargetsLoaded) return;
+            const $=id=>document.getElementById(id), from=$("targetSalesFrom").value, to=$("targetSalesTo").value;
+            const person=$("targetSalesPerson").value;
+            if(!from||!to||from>to) {
+                $("targetSalesStatus").textContent="Choose a valid target date range.";
+                $("targetSalesBody").innerHTML='<tr><td colspan="12">No valid date range.</td></tr>';return;
+            }
+            const days=PetroTeamTargets.workingDays(from,to);
+            const team=targetTeam.filter(x=>x.status==="active"&&(!person||x.prefix===person));
+            const actuals=new Map(team.map(x=>[x.prefix,{count:0,value:0}]));
+            const seen=new Set();
+            for(const o of targetOrders) {
+                if(/^(cancelled|canceled|rejected)$/i.test(s(o.status))) continue;
+                const dt=PetroTeamTargets.dateKey(o.orderDate ?? o.date ?? o.createdAt ?? o.savedAt);
+                if(!dt||dt<from||dt>to)continue;
+                const member=orderMember(o,team), actual=member&&actuals.get(member.prefix);
+                if(!actual)continue;
+                if(seen.has(o.id))continue;seen.add(o.id);
+                actual.count++;
+                actual.value+=(Array.isArray(o.items)?o.items:[]).reduce((sum,item)=>sum+itemAmount(item),0);
+            }
+            $("targetSalesStatus").textContent=(teamTargetError?teamTargetError+" · ":"")+days+" working day"+(days===1?"":"s")+" · Sunday excluded · "+team.length+" active member"+(team.length===1?"":"s");
+            $("targetSalesBody").innerHTML=team.map(member=>{
+                const a=actuals.get(member.prefix), dSales=member.dailySalesTarget||0,dOrders=member.dailyOrderTarget||0,tSales=dSales*days,tOrders=dOrders*days;
+                const cells=[member.name,dSales?trMoney(dSales):"—",trCount(days),tSales?trMoney(tSales):"—",trMoney(a.value),trPercent(a.value,tSales),tSales?trMoney(Math.max(0,tSales-a.value)):"—",dOrders?trCount(dOrders):"—",tOrders?trCount(tOrders):"—",trCount(a.count),trPercent(a.count,tOrders),tOrders?trCount(Math.max(0,tOrders-a.count)):"—"];
+                return "<tr>"+cells.map((x,i)=>"<td>"+(i===0?"<strong>"+esc(x)+"</strong>":esc(x))+"</td>").join("")+"</tr>";
+            }).join("")||'<tr><td colspan="12">No active salespeople found. Add sales users in Users &amp; Team.</td></tr>';
+        }
+        async function loadSalesTargets(force=false) {
+            const $=id=>document.getElementById(id), button=$("targetSalesRefresh");
+            button.disabled=true;teamTargetError="";
+            if(!force) {
+                const today=PetroTeamTargets.today();$("targetSalesFrom").value=today.slice(0,7)+"-01";$("targetSalesTo").value=today;
+            }
+            try { await PetroUsers.loadSalesmen(force); }
+            catch(e) {teamTargetError="Live team unavailable; saved or built-in team shown";console.warn(e);}
+            targetTeam=PetroUsers.salesmen();
+            const sel=$("targetSalesPerson"),current=sel.value;
+            sel.innerHTML='<option value="">All active salespeople</option>';
+            targetTeam.filter(u=>u.status==="active").forEach(u=>sel.add(new Option(u.name,u.prefix)));
+            if(Array.from(sel.options).some(o=>o.value===current))sel.value=current;
+            targetsLoaded=true;button.disabled=false;
+            populateSalesmen(true);renderSalesTargets();
         }
 
         function tableMessage(message, error = false) {
@@ -930,7 +996,10 @@
             tableMessage("Loading sales report...");
             try {
                 const snapshot=await PetroReads.allOrders(db);
-                orders=snapshot.docs.filter(d=>d.data().savedAt!=null).map(d=>({id:d.id,...d.data()})).sort((a,b)=>PetroReads.millis(b.savedAt)-PetroReads.millis(a.savedAt));
+                targetOrders=snapshot.docs.map(d=>({...d.data(),id:d.id}));
+                orderTargetsLoaded=true;
+                orders=targetOrders.filter(d=>d.savedAt!=null).sort((a,b)=>PetroReads.millis(b.savedAt)-PetroReads.millis(a.savedAt));
+                renderSalesTargets();
                 lastVisibleDoc=null;
                 populateSalesmen(false);
                 updateLoadMore(false);
@@ -938,6 +1007,8 @@
                 applyFilters();
             } catch(error) {
                 console.error("Order load error:",error);
+                orderTargetsLoaded=false;document.getElementById("targetSalesStatus").textContent="Order data unavailable. Targets are not calculated.";
+                document.getElementById("targetSalesBody").innerHTML='<tr><td colspan="12">Unable to load orders.</td></tr>';
                 tableMessage("Orders load nahi ho paaye. Firestore rules/index check karein.",true);
                 updateLoadMore(false);
             }
@@ -1305,14 +1376,22 @@
             if (!window.itemMaster) {
                 console.warn("product.js load nahi hua. Path check karein: ../product.js");
             }
+            ["targetSalesFrom","targetSalesTo","targetSalesPerson"].forEach(id=>document.getElementById(id).addEventListener("change",renderSalesTargets));
+            document.getElementById("targetSalesRefresh").addEventListener("click",()=>loadSalesTargets(true));
+            loadSalesTargets(true).catch(e=>{document.getElementById("targetSalesStatus").textContent="Unable to load targets: "+e.message;});
+            // Initial interval is month-to-date; refresh preserves the selected range.
+            const now=PetroTeamTargets.today();
+            document.getElementById("targetSalesFrom").value=now.slice(0,7)+"-01";
+            document.getElementById("targetSalesTo").value=now;
             loadInitialOrders();
         });
     </script>
 <script src="/js/dev.js"></script>
 <!-- Global OMS Subscription & Renewal Manager -->
-<script src="/js/subscription-manager.js?v=20261205.6"></script>
+<script src="/js/subscription-manager.js?v=20261212.1"></script>
 <script src="/js/petro-admin-mobile.js?v=20261205.4"></script>
 <script src="/js/petro-activity.js?v=20261205.5"></script>
-<script src="/js/petro-users.js?v=20261205.6"></script>
+<script src="/js/petro-users.js?v=20261219.1"></script>
+<script src="/js/petro-team-targets.js?v=20261219.1"></script>
     <script src="/js/petro-profile.js?v=20261117.team1"></script></body>
 </html>
