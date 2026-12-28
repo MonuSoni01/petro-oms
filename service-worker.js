@@ -3,7 +3,7 @@
    NETWORK FIRST + SAFE OFFLINE CACHE
 ========================================= */
 
-const CACHE_NAME = "petro-erp-unified-20261219-v9";
+const CACHE_NAME = "petro-erp-unified-20261228-v11";
 
 /* New service worker ko immediately activate karo */
 self.addEventListener("message", function (event) {
@@ -29,8 +29,8 @@ const STATIC_ASSETS = [
   "/js/petro-users.js",
   "/js/petro-users.js?v=20261219.1",
   "/js/petro-team-targets.js",
-  "/js/petro-team-targets.js?v=20261219.1",
-  "/visits/js/form.js?v=20261219.1",
+  "/js/petro-team-targets.js?v=20261228.2",
+  "/visits/js/form.js?v=20261228.2",
 
   "/vendor/bootstrap/css/bootstrap.min.css",
   "/css/style.css",
@@ -65,8 +65,58 @@ const STATIC_ASSETS = [
   "/visits/css/form.css",
   "/visits/css/responsive.css",
   "/visits/css/today.css",
-  "/offline.html"
+  "/offline.html",
+
+  // Order entry must open without internet
+  "/index1.html",
+  "/product.js",
+  "/js/main.js",
+  "/js/home-logic.js",
+  "/js/order-entry-v4.js",
+  "/js/petro-order-queue.js",
+  "/js/script.js",
+  "/js/jquery.appear.js",
+  "/js/dev.js",
+  "/css/petro-login.css",
+  "/js/petro-status.js",
+  "/visits/css/visit-v4.css",
+  "/firebaseconfig.js",
+  "/Asm-Distributor.json",
+  "/e-commerce/index1.html",
+  "/e-commerce/cart.html",
+  "/e-commerce/mains.js",
+  "/e-commerce/styless.css",
+
+  // Version-locked libraries
+  "https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js",
+  "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js",
+  "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
 ];
+
+/* Libraries, icons and fonts whose address contains the version: safe to reuse from the phone. */
+const LIBRARY_HOSTS = [
+  "www.gstatic.com",
+  "cdnjs.cloudflare.com",
+  "fonts.googleapis.com",
+  "fonts.gstatic.com"
+];
+
+async function fromLibraryCache(request) {
+  const saved = await caches.match(request.url);
+  if (saved) return saved;
+  let response;
+  try {
+    response = await fetch(request.url, { mode: "cors", credentials: "omit" });
+  } catch (_) {
+    return fetch(request);
+  }
+  if (response.ok) {
+    const copy = response.clone();
+    caches.open(CACHE_NAME).then(cache => cache.put(request.url, copy));
+  }
+  return response;
+}
 
 /* =========================================
    INSTALL
@@ -146,6 +196,12 @@ self.addEventListener("fetch", event => {
     External CDN requests ko service worker cache
     se control na karo.
   */
+
+  if (LIBRARY_HOSTS.includes(requestURL.hostname) &&
+      ["style", "script", "font"].includes(request.destination)) {
+    event.respondWith(fromLibraryCache(request));
+    return;
+  }
 
   if (requestURL.origin !== self.location.origin) {
     return;
@@ -254,8 +310,10 @@ self.addEventListener("fetch", event => {
 
         })
 
-        .catch(() =>
-          caches.match(request)
+        .catch(async () =>
+          (await caches.match(request)) ||
+          (await caches.match(request, { ignoreSearch: true })) ||
+          Response.error()
         )
 
     );

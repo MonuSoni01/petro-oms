@@ -531,8 +531,18 @@ body.embedded .remember-box{font-size:11px;gap:6px;white-space:nowrap}
 .petro-login-capabilities i{display:grid;place-items:center;font-size:17px;color:#058b80;background:#e6f8f3;width:42px;height:42px;border-radius:14px;margin:0 auto 7px}
 @media(max-width:350px){.petro-reset-link{font-size:11px}body.embedded .remember-box{font-size:10px}body.embedded .input-group{margin-bottom:12px}}
 
+
+/* 2026-12-28: compact admin form inside the login tabs */
+body.embedded .petro-login-capabilities{display:none!important}
+body.embedded .login-page,body.embedded .login-form-panel{overflow:visible}
+body.embedded .login-box{padding:2px 3px 8px!important}
+body.embedded .input-field{border:0;box-shadow:none;min-height:0}
+body.embedded .input-field input{height:54px;border-color:#cfd9df;border-radius:14px}
+body.embedded .remember-box{font-size:13px}
+body.embedded .form-options{flex-direction:row;align-items:center}
+body.embedded .login-btn{background:#087b75}
   </style>
-<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261219.1"></script></head>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261228.2"></script></head>
 
 <body><script>if(new URLSearchParams(location.search).has("embedded"))document.body.classList.add("embedded");</script>
 

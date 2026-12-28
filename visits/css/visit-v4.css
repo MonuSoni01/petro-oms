@@ -38,3 +38,28 @@
   .pv-suggest{width:calc(200% + 12px)}
   .visit-grid .field-customer-type,.visit-grid .field-mobile{grid-column:auto}
 }
+
+
+/* 2026-12-28: tighter form, locked Lead Manager */
+.visit-field label{min-height:0;margin-bottom:5px;align-items:center}
+.visit-field select.is-locked{appearance:none;-webkit-appearance:none;pointer-events:none;background:#e9f6f4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512' fill='%23087b75'%3E%3Cpath d='M144 144v48h160v-48a80 80 0 0 0-160 0zM80 192v-48a144 144 0 0 1 288 0v48h16a64 64 0 0 1 64 64v192a64 64 0 0 1-64 64H64a64 64 0 0 1-64-64V256a64 64 0 0 1 64-64z'/%3E%3C/svg%3E") no-repeat right 12px center/13px;border-color:#a9d6d0;color:#07564f;font-weight:700}
+@media(max-width:640px){
+  .visit-section{padding:8px 0 20px}
+  .form-card{padding:12px 11px 14px}
+  .visit-grid{gap:11px 10px}
+  .visit-field label{min-height:0;margin-bottom:4px;font-size:13px}
+  .visit-field label>i{margin-top:0}
+  .visit-field input,.visit-field select,.selfie-box,.upload-box{min-height:46px;height:46px;border-radius:11px;font-size:16px}
+  .selfie-box,.upload-box{font-size:14px}
+  .visit-field textarea{min-height:76px;padding:10px 12px;font-size:16px}
+  .lookup-row{margin-top:-4px}
+  .visit-footer{margin-top:12px;gap:8px}
+  .visit-submit{min-height:50px;font-size:15px}
+}
+
+/* today's order linked to this visit */
+.visit-field.linked-order{flex-direction:row;align-items:center;gap:11px;padding:11px 12px;border:1px solid #a9e0c0;border-radius:12px;background:#effaf4;color:#0f3b27}
+.linked-order>i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#15945a;color:#fff;font-size:14px}
+.linked-order>div{flex:1;min-width:0}.linked-order b{display:block;font-size:13.5px}.linked-order span{display:block;font-size:13px;font-weight:600}.linked-order small{display:block;margin-top:1px;font-size:12px;line-height:1.4;color:#3c5f4d}
+.linked-order select{min-height:38px!important;height:38px!important;margin:4px 0}
+.linked-order button{flex:none;min-height:38px;border:1px solid #b9d9c7;border-radius:10px;background:#fff;color:#0f3b27;padding:0 11px;font:600 12.5px inherit;font-family:inherit}

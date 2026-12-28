@@ -77,6 +77,7 @@ let allOrdersMaster = [];
 
 
 let filteredOrders = [];
+let kpiOrders = [];
 
 let currentRenderedOrders = [];
 let currentViewedOrderId = null;
@@ -669,65 +670,7 @@ function hideElement(el) {
 
 
 function statusClass(status) {
-
-  const cleanStatus = normalizeText(status);
-
-
-
-  switch (cleanStatus) {
-
-    case "pending":
-
-      return "status-pending";
-
-
-
-    case "quotation sent":
-
-      return "status-info";
-
-
-
-    case "payment received":
-
-      return "status-payment";
-
-
-
-    case "partial delivered":
-
-    case "partial delivery":
-
-      return "status-partial";
-
-
-
-    case "delivered":
-
-      return "status-delivered";
-
-
-
-    case "hold":
-
-      return "status-hold";
-
-
-
-    case "cancelled":
-
-    case "canceled":
-
-      return "status-cancelled";
-
-
-
-    default:
-
-      return "status-pending";
-
-  }
-
+  return PetroStatus.cls(status); // shared colours + icons: /js/petro-status.js
 }
 
 
@@ -1057,7 +1000,8 @@ window.applyFiltersAndRender = function () {
 
 
 
-  filteredOrders = allOrdersMaster.filter((order) => {
+  // Status is applied last, so the summary cards can show every status count.
+  kpiOrders = allOrdersMaster.filter((order) => {
 
     const orderNo = normalizeText(order?.orderNo);
 
@@ -1132,11 +1076,6 @@ window.applyFiltersAndRender = function () {
 
 
 
-    if (selectedStatus && status !== selectedStatus) {
-
-      return false;
-
-    }
 
 
 
@@ -1161,6 +1100,10 @@ window.applyFiltersAndRender = function () {
   });
 
 
+
+  filteredOrders = selectedStatus
+    ? kpiOrders.filter((order) => normalizeText(getOrderStatus(order)) === selectedStatus)
+    : kpiOrders;
 
   currentPage = 1;
   /* Update KPI according to current filters */
@@ -2840,6 +2783,7 @@ function viewOrder(id) {
     o.ssDiscount ??
     o.ssDiscountPercent ??
     o.categoryDiscounts?.ss ??
+    o.categoryDiscounts?.stainlesssteel ??
     o.categoryDiscounts?.stainlessSteel ??
     0
   ) || 0;
@@ -3293,7 +3237,7 @@ function viewOrder(id) {
                 </h2>
 
 
-                <span class="order-status-badge">
+                <span class="order-status-badge ${statusClass(status)}">
                     ${escapeHTML(status)}
                 </span>
 
@@ -3569,7 +3513,7 @@ function viewOrder(id) {
 
                         <strong>
 
-                            <span class="order-status-badge">
+                            <span class="order-status-badge ${statusClass(status)}">
                                 ${escapeHTML(status)}
                             </span>
 
@@ -6108,8 +6052,8 @@ function getOrdersForKpi() {
 
 function updateOrderKpis() {
 
-  const data = Array.isArray(filteredOrders)
-    ? filteredOrders
+  const data = Array.isArray(kpiOrders)
+    ? kpiOrders
     : [];
 
   const total = data.length;
@@ -6311,29 +6255,7 @@ function filterByKpiStatus(status) {
    * Run your existing filter function
    */
 
-  if (
-    typeof applyFilters === "function"
-  ) {
-
-    applyFilters();
-
-  }
-
-  else if (
-    typeof filterOrders === "function"
-  ) {
-
-    filterOrders();
-
-  }
-
-  else {
-
-    console.warn(
-      "PETRO OMS: Filter function not found."
-    );
-
-  }
+  window.applyFiltersAndRender();
 
 
   updateActiveKpiCard();

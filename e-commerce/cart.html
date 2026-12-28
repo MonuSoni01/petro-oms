@@ -989,7 +989,7 @@
 
         }
     </style>
-<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261219.1"></script></head>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261228.2"></script></head>
 
 <body class="main-page">
 
@@ -1341,26 +1341,13 @@
     <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="/js/jquery.appear.js"></script>
     <script src="/js/script.js"></script>
-    <script type="module" src="/js/main.js?v=20261205.merge1"></script>
+    <script type="module" src="/js/main.js?v=20261228.1"></script>
     <script type="module" src="/js/home-logic.js"></script>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
-        import { getFirestore, doc, addDoc, collection, getDoc } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyCdfQu5GCsBCyMHM7HX8GRzY-VTZaEMU5M",
-            authDomain: "petro-oms.firebaseapp.com",
-            projectId: "petro-oms",
-            storageBucket: "petro-oms.firebasestorage.app",
-            messagingSenderId: "562472760628",
-            appId: "1:562472760628:web:384f4eda2c862b6e3ce161"
-        };
-
-
-        // Initialize Firebase
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+        /* Compat SDK (loaded below) is shared with the rest of the app; no separate network import,
+           so this page also opens without internet. */
+        const db = () => window.firebase.firestore();
 
         function addToCart(product) {
             let cartItems = JSON.parse(localStorage.getItem("cart")) || [];
@@ -1382,6 +1369,16 @@
 
 
 
+        // A restored draft can carry an old day's date and an already used order number.
+        function refreshOrderIdentity() {
+            const d = new Date(), two = n => String(n).padStart(2, "0");
+            const date = document.getElementById("orderDate"), no = document.getElementById("orderNo");
+            const today = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+            const stale = date.value !== today || !no.value || (localStorage.getItem("petro_last_order_no") || "").split(",").includes(no.value);
+            date.value = today;
+            if (stale) no.value = window.petroFreshOrderNo?.() || no.value;
+        }
+
         async function submitCartOrderData() {
             const btn = document.getElementById("submitBtn");
             btn.disabled = true;
@@ -1389,6 +1386,8 @@
 
             try {
                 const cartItems = JSON.parse(localStorage.getItem("cart")) || [];
+                refreshOrderIdentity();
+                renderCart(); // totals below are read from the screen; make sure they are current
 
                 const partyDetails = {
                     partyName: document.getElementById("partyName")?.value.trim() || "",
@@ -1568,35 +1567,31 @@
                     createdAt: new Date()
                 };
 
-                const docRef = await addDoc(collection(db, "products"), orderData);
-                void window.PetroReads?.invalidate();
-                console.log("Order submitted successfully:", docRef.id);
-
-                // ACTIVITY LOG – order created (never blocks the order)
-                try {
-                    if (window.PetroActivity) {
-                        await window.PetroActivity.log({
-                            orderId: docRef.id,
-                            orderNo: orderData.partyDetails?.orderNo || orderData.orderNo || "",
-                            source: "products",
-                            action: "created",
-                            message: `${window.PetroActivity.currentUser()} created order ${orderData.partyDetails?.orderNo || ""} (with images) for ${orderData.partyDetails?.name || "-"}`,
-                            details: {
-                                party: orderData.partyDetails?.name || "",
-                                items: `${(orderData.cartItems || orderData.items || []).length} product(s)`,
-                                grandTotal: orderData.grandTotal,
-                                to: "Pending",
-                                via: "Order with images"
-                            }
-                        });
+                const saved = await window.PetroOrderQueue.submit({
+                    collection: "products",
+                    data: orderData,
+                    label: `${partyDetails.orderNo} · ${partyDetails.partyName}`,
+                    activity: {
+                        orderNo: partyDetails.orderNo,
+                        source: "products",
+                        action: "created",
+                        message: `${partyDetails.salesman} created order ${partyDetails.orderNo} (with images) for ${partyDetails.partyName || "-"}`,
+                        details: {
+                            party: partyDetails.partyName,
+                            items: `${cartItems.length} product(s)`,
+                            grandTotal: orderData.grandTotal,
+                            to: "Pending",
+                            via: "Order with images"
+                        }
                     }
-                } catch (logError) {
-                    console.warn("Activity log failed:", logError);
-                }
+                });
+                window.petroMarkOrderNo?.(partyDetails.orderNo);
 
                 localStorage.removeItem("cart");
 
-                alert("✅ Order submitted successfully!");
+                alert(saved.synced
+                    ? "✅ Order submitted successfully!"
+                    : "📱 Order phone me save ho gaya. Internet aate hi apne aap server par chala jayega. Dobara submit na karein.");
                 window.location.replace(
                     window.location.pathname + "?t=" + new Date().getTime()
                 );
@@ -1906,10 +1901,9 @@
 
         // Function to get customer data by customerId
         async function getCustomerData(customerId) {
-            const customerDocRef = doc(db, "customers", customerId);  // Reference to the customer document
-            const customerDoc = await getDoc(customerDocRef);  // Get the customer document
+            const customerDoc = await db().collection("customers").doc(customerId).get();
 
-            if (customerDoc.exists()) {
+            if (customerDoc.exists) {
                 return customerDoc.data();  // Return the customer data (party and categories)
             } else {
                 return null;
@@ -1972,6 +1966,7 @@
             document.getElementById("paymentType").value = formData.paymentType || 'Advance';
             document.getElementById("dispatchDate").value = formData.dispatchDate || '';
             document.getElementById("orderNotes").value = formData.orderNotes || '';
+            refreshOrderIdentity();
 
             // Load cart items into the table
             const cartItems = draft.cart || [];
@@ -2319,6 +2314,7 @@
         window.addEventListener("load", () => {
             renderCart();
             loadCartAndFormDraft();  // Load saved draft data
+            renderCart();            // draft discounts/freight are in the form now
             [
                 "hardwareDisc",
 
@@ -2406,7 +2402,7 @@
         async function addProductToFirestore(product) {
 
             try {
-                const docRef = await addDoc(collection(db, "products"), {
+                const docRef = await db().collection("products").add({
                     name: product.name,
                     code: product.code,
                     unit: product.unit,
@@ -2436,7 +2432,8 @@
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
     <script src="/js/petro-users.js?v=20261219.1"></script>
-    <script src="/js/petro-activity.js?v=20261205.5"></script>
+    <script src="/js/petro-order-queue.js?v=20261228.1"></script>
+    <script src="/js/petro-activity.js?v=20261228.2"></script>
     <script src="/js/petro-profile.js?v=20261117.team1"></script>
     <!-- Global OMS Subscription & Renewal Manager -->
     <script src="/js/subscription-manager.js?v=20261212.1"></script>

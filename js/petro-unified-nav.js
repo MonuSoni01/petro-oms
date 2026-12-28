@@ -18,10 +18,14 @@ const adminOnly=['/admin-dashboard.html','/orders/orders.html','/users/users.htm
 if(adminOnly.includes(location.pathname)&&!admin()){
   document.documentElement.style.display='none';location.replace('/index.html');
 }
+/* Editing an order needs a signed-in admin or salesman. */
+if(location.pathname==='/orders/edit-order.html'&&!admin()&&!sales()){
+  document.documentElement.style.display='none';location.replace('/index.html');
+}
 /* v5: one admin shell (sidebar + top bar + profile menu) on every admin page */
 const shellPages=adminOnly.concat(['/visits/all-visit.html','/visits/dashboard.html']);
 if(admin()&&shellPages.includes(location.pathname)){
-  const l=document.createElement('link');l.rel='stylesheet';l.href='/css/petro-admin-shell.css?v=20261205.7';(document.head||document.documentElement).appendChild(l);
+  const l=document.createElement('link');l.rel='stylesheet';l.href='/css/petro-admin-shell.css?v=20261228.2';(document.head||document.documentElement).appendChild(l);
   const f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap';(document.head||document.documentElement).appendChild(f);
   const s=document.createElement('script');s.src='/js/petro-admin-shell.js?v=20261205.7';(document.head||document.documentElement).appendChild(s);
 }

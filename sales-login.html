@@ -76,8 +76,30 @@
     body.embedded .field label{font-size:13px;font-weight:800}
     body.embedded .login-btn{background:linear-gradient(100deg,#05ab9d,#00675d);box-shadow:0 10px 22px #08796b25}
     @media(max-width:350px){.petro-login-capabilities i{width:36px;height:36px}.petro-login-capabilities>div{font-size:9px}}
+
+    /* 2026-12-28: salesman accent, avatar picker, nothing clipped */
+    :root{--teal:#c25700;--teal-dark:#a84900}
+    body.embedded .petro-login-capabilities{display:none}
+    body.embedded .login-shell{padding:2px 3px 6px}
+    body.embedded select,body.embedded input{border-color:#cfd9df;border-radius:14px;height:54px}
+    select:focus,input:focus{border-color:#c25700;box-shadow:0 0 0 3px #c2570026}
+    .login-btn,body.embedded .login-btn{background:#c25700;box-shadow:0 10px 22px #c2570030;margin-top:18px}
+    .login-btn:disabled{opacity:.7}
+    .petro-ava{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#fff;font-size:12.5px;font-weight:700}
+    .petro-sales-trigger{display:flex;align-items:center;gap:11px;width:100%;padding:0 46px 0 10px;background:#fff!important;border:1px solid #cfd9df!important;text-align:left;font:600 15.5px Poppins,Arial;color:#0c2440}
+    .petro-sales-trigger.is-empty{color:#5b6b7e;font-weight:500}
+    .petro-sales-trigger.is-empty .petro-ava{background:#eef2f4!important;color:#5b6b7e}
+    .petro-sales-trigger[aria-expanded=true],.petro-sales-trigger:focus-visible{border-color:#c25700!important;box-shadow:0 0 0 3px #c2570026;outline:0}
+    .input-wrap .chev{z-index:5;pointer-events:none;transition:transform .18s}
+    .petro-sales-trigger[aria-expanded=true]~.chev{transform:translateY(-50%) rotate(180deg)}
+    .petro-sales-dropdown{border-color:#e4e9ec;padding:8px;box-shadow:0 10px 26px #0c244014}
+    .petro-sales-options{max-height:300px}
+    .petro-sales-options button{display:flex;align-items:center;gap:11px;min-height:52px;font-size:14.5px;font-family:Poppins,Arial}
+    .petro-sales-options button:hover,.petro-sales-options button[aria-selected="true"]{background:#fff3e2;color:#8f3f00}
+    .petro-sales-options button[aria-selected="true"]::after{content:"\2713";margin-left:auto;font-weight:800}
+    .field.is-waiting{opacity:.78}
     </style>
-<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261219.1"></script></head>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261228.2"></script></head>
 <body>
 <script>if(new URLSearchParams(location.search).has('embedded'))document.body.classList.add('embedded');</script>
 <div class="standalone-logo"><a href="/index.html" aria-label="Go to Home" title="Home"><img src="images/logo.webp" alt="PETRO"></a></div>
@@ -93,7 +115,6 @@
     <div class="field">
         <label for="salesman">Select Salesperson <span class="req">*</span></label>
         <div class="input-wrap">
-            <i class="fa-regular fa-user"></i>
             <select id="salesman" autocomplete="off" aria-label="Selected salesperson">
                 <option value="">-- Select Salesman --</option>
                 <option>Rup Ranjan Bora</option>
@@ -132,10 +153,19 @@
 (function(){
 const select=document.getElementById('salesman'),panel=document.getElementById('petroSalesDropdown'),results=document.getElementById('petroSalesOptions'),search=document.getElementById('petroSalesSearch');
 if(!select||!panel||!results)return;
-const wrap=select.closest('.input-wrap'),trigger=document.createElement('button');trigger.type='button';trigger.className='petro-sales-trigger';trigger.setAttribute('aria-label','Select salesperson');trigger.setAttribute('aria-expanded','false');wrap.appendChild(trigger);select.classList.add('petro-select-proxy');
+const wrap=select.closest('.input-wrap'),trigger=document.createElement('button');trigger.type='button';trigger.className='petro-sales-trigger';trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-haspopup','listbox');wrap.insertBefore(trigger,select);select.classList.add('petro-select-proxy');select.tabIndex=-1;
+const pass=document.getElementById('passwordField'),passBox=pass.closest('.field');
+const COLORS=['#087b75','#276ddd','#7833e9','#b4236a','#2f7d32','#a14a00','#475569'];
+function avatar(n){const a=document.createElement('span');a.className='petro-ava';a.setAttribute('aria-hidden','true');a.textContent=n?n.split(/\s+/).slice(0,2).map(p=>p[0]).join('').toUpperCase():'?';a.style.background=COLORS[[...n].reduce((h,c)=>h+c.charCodeAt(0),0)%COLORS.length];return a;}
+function paint(){const n=select.value;trigger.replaceChildren(avatar(n),document.createTextNode(n||'Apna naam chunein'));trigger.classList.toggle('is-empty',!n);trigger.setAttribute('aria-label',n?'Salesman: '+n+'. Badalne ke liye dabayein':'Select salesperson');passBox.classList.toggle('is-waiting',!n);}
 const getOptions=()=>[...select.options].filter(o=>o.value).map(o=>o.value);
-function render(){const q=search.value.trim().toLowerCase();results.replaceChildren();const found=getOptions().filter(n=>n.toLowerCase().includes(q));for(const n of found){const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('role','option');b.setAttribute('aria-selected',String(select.value===n));b.onclick=()=>{select.value=n;select.dispatchEvent(new Event('change',{bubbles:true}));close();};results.appendChild(b);}if(!found.length){const d=document.createElement('div');d.className='petro-no-match';d.textContent='No matching salesperson';results.appendChild(d);}}
-function close(){panel.hidden=true;trigger.setAttribute('aria-expanded','false');search.value='';}function open(){panel.hidden=false;trigger.setAttribute('aria-expanded','true');render();search.focus();}
+function render(){const q=search.value.trim().toLowerCase();results.replaceChildren();const found=getOptions().filter(n=>n.toLowerCase().includes(q));for(const n of found){const b=document.createElement('button');b.type='button';b.append(avatar(n),n);b.setAttribute('role','option');b.setAttribute('aria-selected',String(select.value===n));b.onclick=()=>{select.value=n;select.dispatchEvent(new Event('change',{bubbles:true}));close();pass.focus();};results.appendChild(b);}if(!found.length){const d=document.createElement('div');d.className='petro-no-match';d.textContent='Is naam ka salesman nahi mila';results.appendChild(d);}}
+function close(){panel.hidden=true;trigger.setAttribute('aria-expanded','false');search.value='';}
+/* No auto-focus: the keyboard used to cover the list on phones. */
+function open(){panel.hidden=false;trigger.setAttribute('aria-expanded','true');render();}
+select.addEventListener('change',()=>{document.getElementById('errorMsg').style.display='none';paint();});
+new MutationObserver(()=>{paint();if(!panel.hidden)render();}).observe(select,{childList:true});paint();
+pass.addEventListener('keydown',e=>{if(e.key==='Enter')verifyPassword();});
 trigger.addEventListener('click',()=>panel.hidden?open():close());search.addEventListener('input',render);
 document.addEventListener('click',e=>{if(!panel.contains(e.target)&&!wrap.contains(e.target))close();});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 })();

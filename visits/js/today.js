@@ -673,6 +673,12 @@ async function syncAttachmentsFromTodayPage(manual) {
         for (const item of items) {
             if (!manual && Number(item.nextRetryAt || 0) > Date.now()) continue;
 
+            // Order PDF not made yet: the visit form / home page creates and sends it.
+            if (item.pdfOrder && !item.blob) continue;
+
+            // The sheet row must exist first: a file waits until its own visit has been sent.
+            if ((await storeGetAll(db, QUEUE_STORE)).some(v => v.id === item.clientSubmissionId)) continue;
+
             try {
                 let base64 = String(item.base64 || "");
                 const name = String(item.name || "upload");

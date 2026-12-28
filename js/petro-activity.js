@@ -29,7 +29,7 @@
     updated:        { icon: "fa-pen-to-square",      color: "#276ddd", bg: "#e5f0ff", title: "Order edited" },
     edit_order:     { icon: "fa-pen",                color: "#64748b", bg: "#f1f5f9", title: "Opened for editing" },
     status_changed: { icon: "fa-arrows-rotate",      color: "#d68205", bg: "#fff0d9", title: "Status changed" },
-    delivered:      { icon: "fa-truck-fast",         color: "#078f81", bg: "#ddf7f3", title: "Bill uploaded & delivered" },
+    delivered:      { icon: "fa-circle-check",       color: "#0d6f3c", bg: "#dbf6e6", title: "Bill uploaded & delivered" },
     bill_uploaded:  { icon: "fa-file-invoice",       color: "#078f81", bg: "#ddf7f3", title: "Bill uploaded" },
     pdf_shared:     { icon: "fa-share-nodes",        color: "#1a9e52", bg: "#e6f8ec", title: "PDF shared" },
     pdf_downloaded: { icon: "fa-file-arrow-down",    color: "#334155", bg: "#eef2f6", title: "PDF downloaded" },
@@ -58,8 +58,8 @@
     if (a.action === "status_changed") {
       var to = String((a.details && a.details.to) || "").toLowerCase();
       if (/cancel/.test(to)) m = { icon: "fa-circle-xmark", color: "#c0392b", bg: "#fde8e8", title: "Order cancelled" };
-      else if (/hold/.test(to)) m = { icon: "fa-circle-pause", color: "#b45309", bg: "#fff3d6", title: "Order on hold" };
-      else if (/deliver/.test(to)) m = { icon: "fa-truck-fast", color: "#078f81", bg: "#ddf7f3", title: "Marked delivered" };
+      else if (/hold/.test(to)) m = { icon: "fa-circle-pause", color: "#45556a", bg: "#e7ecf2", title: "Order on hold" };
+      else if (/deliver/.test(to)) m = { icon: "fa-circle-check", color: "#0d6f3c", bg: "#dbf6e6", title: "Marked delivered" };
       else if (/dispatch/.test(to)) m = { icon: "fa-truck", color: "#2563eb", bg: "#e5f0ff", title: "Dispatched" };
     }
     return m;
@@ -246,7 +246,7 @@
   /* "Who did what" sentence                                             */
   /* ------------------------------------------------------------------ */
   function sentenceHTML(a) {
-    var u = "<b class=\"pa-who\">" + esc(a.user || "Someone") + "</b>";
+    var u = "<b class=\"pal-who\">" + esc(a.user || "Someone") + "</b>";
     var no = a.orderNo ? "<b class=\"pa-no\">" + esc(a.orderNo) + "</b>" : "an order";
     var d = a.details || {};
     var hasDetails = Object.keys(d).length > 0;
@@ -269,7 +269,7 @@
       case "deleted": return u + " deleted order " + no;
       case "login": return u + " logged in";
       case "logout": return u + " logged out";
-      case "profile_updated": return "<b class=\"pa-who\">" + esc(d.from || "") + "</b> changed display name to <b>" + esc(d.to || a.user || "") + "</b>";
+      case "profile_updated": return "<b class=\"pal-who\">" + esc(d.from || "") + "</b> changed display name to <b>" + esc(d.to || a.user || "") + "</b>";
       case "user_added": return u + " added " + esc(d.role || "user") + " <b>" + esc(d.name || "") + "</b>" + (d.prefix ? " (" + esc(d.prefix) + ")" : "");
       case "user_updated": return u + " updated <b>" + esc(d.name || "") + "</b>" + (Array.isArray(d.changes) && d.changes.length ? " (" + d.changes.length + " change" + (d.changes.length > 1 ? "s" : "") + ")" : "");
       case "user_disabled": return u + " disabled <b>" + esc(d.name || "") + "</b>";
@@ -385,7 +385,7 @@
       }).join("") + "</ul>");
     }
     if (d.billUrl && /^https?:\/\//i.test(d.billUrl)) {
-      rows.push('<a class="pa-link" href="' + esc(d.billUrl) + '" target="_blank" rel="noopener"><i class="fa-solid fa-file-invoice"></i> View bill</a>');
+      rows.push('<a class="pal-link" href="' + esc(d.billUrl) + '" target="_blank" rel="noopener"><i class="fa-solid fa-file-invoice"></i> View bill</a>');
     }
     return rows.join("");
   }
@@ -418,7 +418,7 @@
         "</div>" +
         body +
         '<div class="pa-foot">' +
-          (roleLabel ? '<em class="pa-role">' + esc(roleLabel) + "</em>" : "") +
+          (roleLabel ? '<em class="pal-role">' + esc(roleLabel) + "</em>" : "") +
           '<span><i class="fa-regular fa-clock"></i> ' + esc(fmtDateTime(t)) + (ago ? " · " + esc(ago) : "") + "</span>" +
           (a.device ? '<span><i class="fa-solid fa-mobile-screen"></i> ' + esc(a.device) + "</span>" : "") +
           (d.email && a.action === "login" ? '<span><i class="fa-regular fa-envelope"></i> ' + esc(d.email) + "</span>" : "") +
@@ -546,14 +546,14 @@
       ".pa-old{background:#eef2f6;color:#64748b;text-decoration:line-through}.pa-new{background:#e3f8ee;color:#0f7a4c}" +
       ".pa-kv{display:flex;gap:8px;font-size:12px;margin-top:5px;line-height:1.45}.pa-kv b{min-width:84px;color:#6b7a8c;font-weight:600}.pa-kv span{color:#0b223d;font-weight:600;overflow-wrap:anywhere}" +
       ".pa-changes{margin:6px 0 0;padding-left:18px;font-size:12px;color:#34465b;line-height:1.6}.pa-changes i{font-size:10px;color:#94a3b8}" +
-      ".pa-link{display:inline-flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;font-weight:700;color:#078f81;text-decoration:none}" +
+      ".pal-link{display:inline-flex;align-items:center;gap:6px;margin-top:7px;font-size:12px;font-weight:700;color:#078f81;text-decoration:none}" +
       ".pa-foot{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:10.5px;color:#6b7a8c}" +
-      ".pa-foot i{margin-right:3px}.pa-role{font-style:normal;background:#e9f6f4;color:#07605c;border-radius:10px;padding:1px 6px;font-weight:700;margin-left:3px}" +
+      ".pa-foot i{margin-right:3px}.pal-role{font-style:normal;background:#e9f6f4;color:#07605c;border-radius:10px;padding:1px 6px;font-weight:700;margin-left:3px}" +
       ".pa-sync{color:#b45309}" +
       ".pa-tag{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:20px;letter-spacing:.2px}" +
       ".pa-time{font-size:11px;color:#6b7a8c;font-weight:600}" +
       ".pa-line{font-size:13px;color:#1f2f44;margin-top:7px;line-height:1.5;overflow-wrap:anywhere}" +
-      ".pa-line b{color:#0b223d}.pa-who{color:#07605c!important}.pa-no{background:#eef6f5;padding:1px 6px;border-radius:6px;font-weight:700}" +
+      ".pa-line b{color:#0b223d}.pal-who{color:#07605c!important}.pa-no{background:#eef6f5;padding:1px 6px;border-radius:6px;font-weight:700}" +
       ".pa-details{margin-top:4px}.pa-derived .pa-card{background:#fbfcfd}" +
       ".pa-empty,.pa-loading{text-align:center;color:#8894a7;font-size:12px;padding:18px 8px}.pa-err{color:#a43b42}";
     var st = document.createElement("style");

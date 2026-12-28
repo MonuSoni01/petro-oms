@@ -49,8 +49,8 @@
       name=clean(name); if (!name) return;
       const k=key(name); map.set(k,normalize({...map.get(k), name, ...fields}));
     };
-    (json.leadOwners||[]).forEach(r=>add(typeof r==="string"?r:r.name,{owner:true,assignedManager:typeof r==="string"?"":r.manager}));
-    (json.leadManagers||[]).forEach(r=>add(typeof r==="string"?r:r.name,{manager:true,dailyTarget:r.dailyTarget||0,aliases:r.aliases||[]}));
+    (json.leadOwners||[]).forEach(r=>add(typeof r==="string"?r:r.name,{owner:true,...(r.status?{status:r.status}:{}),assignedManager:typeof r==="string"?"":r.manager}));
+    (json.leadManagers||[]).forEach(r=>add(typeof r==="string"?r:r.name,{manager:true,...(r.status?{status:r.status}:{}),dailyTarget:r.dailyTarget||0,aliases:r.aliases||[]}));
     return [...map.values()];
   }
   function merge(base, overrides) {

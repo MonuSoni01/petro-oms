@@ -114,7 +114,12 @@
           "-"
       },
       items,
-      categoryDiscounts: {
+      // "With image" orders store rupees here and the percent as "10% Off".
+      categoryDiscounts: order.categoryDiscountPercents ? {
+        hardware: parseFloat(order.categoryDiscountPercents.hardware) || 0,
+        bathroom: parseFloat(order.categoryDiscountPercents.bathroom) || 0,
+        stainlesssteel: parseFloat(order.categoryDiscountPercents.stainlesssteel) || 0
+      } : {
         hardware: n(order.categoryDiscounts?.hardware),
         bathroom: n(order.categoryDiscounts?.bathroom),
         stainlesssteel: n(
@@ -125,7 +130,7 @@
       freight: n(order.freight),
       specialDiscount: n(order.specialDiscount),
       gstAmount: n(order.gstAmount),
-      subTotal: n(order.subTotal ?? order.subtotal),
+      subTotal: n(order.subTotal ?? order.subtotal ?? (n(order.grandTotal) - n(order.gstAmount))),
       grandTotal: n(order.grandTotal)
     };
   }

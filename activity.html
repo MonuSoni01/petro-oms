@@ -60,7 +60,7 @@
         .tb-btn:hover { background: #ffffff30; }
         .tb-btn.solid { background: #fff; color: var(--teal-dark); border-color: #fff; }
 
-        .wrap { max-width: 1320px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 32px) 60px; }
+        .wrap { margin: 0; padding: 14px clamp(12px, 3vw, 30px) 60px; }
 
         /* ---------- KPI ---------- */
         .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
@@ -136,6 +136,12 @@
 
         .state { text-align: center; color: var(--sub); padding: 40px 12px; font-size: 13px; }
         .state i { font-size: 28px; display: block; margin-bottom: 10px; color: #a7b5c2; }
+        .pager { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 12px 16px 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--sub); }
+        .pager[hidden] { display: none; }
+        .pager div { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+        .pager button, .pager select { min-width: 38px; height: 38px; border: 1px solid #d7e3e7; background: #fff; border-radius: 10px; padding: 0 10px; font-size: 13px; font-weight: 600; color: var(--ink); }
+        .pager button[aria-current] { background: var(--teal); border-color: var(--teal); color: #fff; }
+        .pager button:disabled { opacity: .45; cursor: default; }
         .more { display: flex; justify-content: center; padding: 0 0 18px; }
         .more button { border: 1px solid #cfe2e1; background: #f2fbf9; color: #07605c; border-radius: 30px; padding: 10px 22px; font-weight: 800; font-size: 13px; }
 
@@ -159,7 +165,7 @@
             #activityContainer .pa-day { top: 70px; }
         }
     </style>
-<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261219.1"></script></head>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261228.2"></script></head>
 
 <body>
 
@@ -184,7 +190,7 @@
         <section class="kpis" id="kpis">
             <div class="kpi"><i style="background:#e5f0ff;color:#276ddd" class="fa-solid fa-list-check"></i><div><b id="kTotal">—</b><span>Activities</span></div></div>
             <div class="kpi"><i style="background:#e3f8ee;color:#0f9a5d" class="fa-solid fa-circle-plus"></i><div><b id="kCreated">—</b><span>Orders created</span></div></div>
-            <div class="kpi"><i style="background:#ddf7f3;color:#078f81" class="fa-solid fa-truck-fast"></i><div><b id="kBills">—</b><span>Bills uploaded</span></div></div>
+            <div class="kpi"><i style="background:#dbf6e6;color:#0d6f3c" class="fa-solid fa-circle-check"></i><div><b id="kBills">—</b><span>Bills uploaded</span></div></div>
             <div class="kpi"><i style="background:#fff0d9;color:#d68205" class="fa-solid fa-arrows-rotate"></i><div><b id="kStatus">—</b><span>Status changes</span></div></div>
             <div class="kpi"><i style="background:#eee5ff;color:#7833e9" class="fa-solid fa-users"></i><div><b id="kUsers">—</b><span>Active users</span></div></div>
         </section>
@@ -237,7 +243,7 @@
                     <small id="resultCount"></small>
                 </div>
                 <div id="activityContainer"><div class="state"><i class="fa-solid fa-spinner fa-spin"></i>Loading activities…</div></div>
-                <div class="more" id="moreBox" style="display:none"><button type="button" id="loadMoreBtn"><i class="fa-solid fa-angles-down"></i> Load more</button></div>
+                <nav class="pager" id="pager" aria-label="Timeline pages" hidden></nav>
             </section>
 
             <aside class="panel team">
@@ -250,7 +256,7 @@
         </div>
     </main>
 
-    <script src="/js/petro-activity.js?v=20261205.5"></script>
+    <script src="/js/petro-activity.js?v=20261228.2"></script>
     <script src="/js/petro-users.js?v=20261219.1"></script>
     <script src="/js/petro-profile.js?v=20261117.team1"></script>
     <script>
@@ -387,13 +393,39 @@
         }
 
         /* ---------------- rendering ---------------- */
+        let page = 1, pageSize = 20, listKey = "", turning = false;
+        /* Pages over the loaded entries; past the last one the next 300 are fetched from the server. */
+        function drawPager(total) {
+            const pages = Math.max(1, Math.ceil(total / pageSize)), more = hasMore && !orderMode, el = $("pager");
+            el.hidden = !total && !more;
+            const nums = Array.from(new Set([1, page - 1, page, page + 1, pages])).filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+            const from = total ? (page - 1) * pageSize + 1 : 0;
+            el.innerHTML = "<div>Showing " + from + "–" + Math.min(total, page * pageSize) + " of " + total + (more ? "+" : "") +
+                ' <label>· Per page <select id="pageSize">' + [20, 50, 100].map((n) => "<option" + (n === pageSize ? " selected" : "") + ">" + n + "</option>").join("") + "</select></label></div><div>" +
+                '<button type="button" data-pg="' + (page - 1) + '"' + (page <= 1 || turning ? " disabled" : "") + ">Previous</button>" +
+                nums.map((n, i) => (i && n > nums[i - 1] + 1 ? "<span>…</span>" : "") + '<button type="button" data-pg="' + n + '"' + (n === page ? ' aria-current="page"' : "") + ">" + n + "</button>").join("") + (more ? "<span>…</span>" : "") +
+                '<button type="button" data-pg="' + (page + 1) + '"' + ((page >= pages && !more) || turning ? " disabled" : "") + ">" + (turning ? "Loading…" : "Next") + "</button></div>";
+        }
+        async function goPage(n) {
+            if (turning) return;
+            const total = () => applyFilters(baseList(), false).length;
+            if (n > Math.ceil(total() / pageSize) && hasMore && !orderMode) {
+                turning = true; drawPager(total());
+                // A filter can skip a whole batch, so keep going until something new matches.
+                for (let i = 0; i < 5 && hasMore && total() <= (n - 1) * pageSize; i++) { const had = all.length; await load(false); if (all.length === had) break; }
+                turning = false;
+            }
+            page = n; render();
+            document.querySelector(".grid").scrollIntoView({ block: "start" });
+        }
+
         let render = function () {
             const base = baseList();
             const scoped = applyFilters(base, true);       // before action filter (for chip counts)
             const list = applyFilters(base, false);
 
             // KPIs
-            $("kTotal").textContent = scoped.length.toLocaleString("en-IN");
+            $("kTotal").textContent = scoped.length.toLocaleString("en-IN") + (hasMore && !orderMode ? "+" : "");
             $("kCreated").textContent = scoped.filter((a) => a.action === "created").length.toLocaleString("en-IN");
             $("kBills").textContent = scoped.filter((a) => a.action === "delivered" || a.action === "bill_uploaded").length.toLocaleString("en-IN");
             $("kStatus").textContent = scoped.filter((a) => a.action === "status_changed").length.toLocaleString("en-IN");
@@ -413,11 +445,15 @@
             if (cur && !users.includes(cur)) { sel.innerHTML += '<option selected>' + esc(cur) + "</option>"; }
 
             // timeline
-            $("resultCount").textContent = list.length + (orderMode ? " entries" : " of " + base.length + " · " + periodLabel());
+            const key = [$("searchBox").value, $("userFilter").value, $("roleFilter").value, $("rangeFilter").value, actionKey, orderMode ? orderMode.orderNo : ""].join("|");
+            if (key !== listKey) { listKey = key; page = 1; }
+            page = Math.min(Math.max(1, page), Math.max(1, Math.ceil(list.length / pageSize)));
+            const pageList = list.slice().sort((a, b) => A.entryTime(b) - A.entryTime(a)).slice((page - 1) * pageSize, page * pageSize);
+            $("resultCount").textContent = list.length + (orderMode ? " entries" : " of " + base.length + (hasMore ? "+" : "") + " · " + periodLabel());
             $("activityContainer").innerHTML = list.length
-                ? '<div class="pa-wrap">' + A.renderList(list, { showOrder: true }) + "</div>"
+                ? '<div class="pa-wrap">' + A.renderList(pageList, { showOrder: true }) + "</div>"
                 : '<div class="state"><i class="fa-regular fa-folder-open"></i>No activities found for these filters.</div>';
-            $("moreBox").style.display = !orderMode && hasMore ? "flex" : "none";
+            drawPager(list.length);
 
             renderTeam(scoped);
         }
@@ -527,7 +563,8 @@
             loadOrder(v.toUpperCase());
             window.scrollTo({ top: 0, behavior: "smooth" });
         });
-        $("loadMoreBtn").addEventListener("click", () => load(false));
+        $("pager").addEventListener("click", (e) => { const b = e.target.closest("[data-pg]"); if (b && !b.disabled && !b.hasAttribute("aria-current")) goPage(Number(b.dataset.pg)); });
+        $("pager").addEventListener("change", (e) => { if (e.target.id === "pageSize") { pageSize = Number(e.target.value); page = 1; render(); } });
         $("refreshBtn").addEventListener("click", () => { window.__activityForce = true; return orderMode ? loadOrder(orderMode.orderNo) : load(true); });
         $("exportBtn").addEventListener("click", exportCsv);
 

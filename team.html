@@ -78,6 +78,13 @@
         .c-info { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: #4a5a6c; }
         .c-info span { display: inline-flex; gap: 6px; align-items: center; }
         .c-info i { color: #8a99aa; }
+        .sw-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .sw { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; border: 1px solid #e0e9ed; background: #fff; border-radius: 12px; padding: 9px 11px; cursor: pointer; font: inherit; color: inherit; }
+        .sw b { display: block; font-size: 12.5px; } .sw small { display: block; font-size: 11px; line-height: 1.35; color: #5b6b7e; }
+        .sw i { flex: none; position: relative; width: 38px; height: 22px; border-radius: 99px; background: #b8c4cd; transition: background .15s; }
+        .sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
+        .sw[aria-checked="true"] i { background: #0b7a75; } .sw[aria-checked="true"] i::after { left: 19px; }
+        .sw:disabled { opacity: .55; cursor: default; } .sw:focus-visible { outline: 2px solid #0b7a75; outline-offset: 2px; }
         .c-actions { display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid #eef3f5; padding-top: 10px; }
         .a { border: 1px solid #dbe6ea; background: #f7fafb; color: #34465b; border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
         .a:hover { background: #eef5f6; }
@@ -126,7 +133,7 @@
             .kpi b { font-size: 18px; }
         }
     </style>
-<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261219.1"></script></head>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261228.2"></script></head>
 
 <body>
     <header class="topbar">
@@ -148,9 +155,9 @@
         <div class="state"><i class="fa-solid fa-spinner fa-spin"></i>Loading team…</div>
     </main>
 
-    <script src="/js/petro-activity.js?v=20261205.5"></script>
+    <script src="/js/petro-activity.js?v=20261228.2"></script>
     <script src="/js/petro-users.js?v=20261219.1"></script>
-    <script src="/js/petro-team-targets.js?v=20261219.1"></script>
+    <script src="/js/petro-team-targets.js?v=20261228.2"></script>
     <script src="/js/petro-profile.js?v=20261117.team1"></script>
     <script>
     (function () {
@@ -286,6 +293,12 @@
             return '<div class="kpi"><i class="fa-solid ' + icon + '" style="background:' + bg + ";color:" + fg + '"></i><div><b>' + n + "</b><span>" + label + "</span></div></div>";
         }
 
+        const visitRecord = (s) => visitRoster.find((v) => [v.name, ...v.aliases].some((n) => T.key(n) === T.key(s.name)));
+        const visitOn = (s) => (visitRecord(s) || { status: "active" }).status === "active";
+        function sw(label, on, act, id, help, locked) {
+            return '<button type="button" class="sw" role="switch" aria-checked="' + on + '" data-act="' + act + '" data-id="' + id + '"' + (locked ? " disabled" : "") + '><span><b>' + label + "</b><small>" + help + '</small></span><i></i></button>';
+        }
+
         function salesCard(s) {
             const on = s.status === "active";
             return '<article class="card' + (on ? "" : " off") + '">' +
@@ -301,11 +314,12 @@
                 '<span><i class="fa-solid fa-bullseye"></i>Daily sales: ' + (s.dailySalesTarget ? "₹" + s.dailySalesTarget.toLocaleString("en-IN") : "Not set") + '</span>' +
                 '<span><i class="fa-solid fa-cart-shopping"></i>Daily orders: ' + (s.dailyOrderTarget || "Not set") + '</span>' +
                 "</div>" +
+                '<div class="sw-row">' + sw("App login", on, "toggle-s", s.id, "Can sign in and create orders") +
+                sw("Visit form", on && visitOn(s), "toggle-sv", s.id, on ? "Name shows in the visit form" : "Off, because login is off", !on || visitState?.stale) + "</div>" +
                 '<div class="c-actions">' +
                 '<button class="a" data-act="edit-s" data-id="' + s.id + '" type="button"><i class="fa-solid fa-pen"></i> Edit</button>' +
                 '<button class="a" data-act="pw-s" data-id="' + s.id + '" type="button"><i class="fa-solid fa-key"></i> Reset password</button>' +
-                (on ? '<button class="a danger" data-act="toggle-s" data-id="' + s.id + '" type="button"><i class="fa-solid fa-user-slash"></i> Disable</button>'
-                    : '<button class="a good" data-act="toggle-s" data-id="' + s.id + '" type="button"><i class="fa-solid fa-user-check"></i> Enable</button>') +
+                '' +
                 '<button class="a" data-act="logs" data-name="' + esc(s.name) + '" type="button"><i class="fa-solid fa-clock-rotate-left"></i> Logs</button>' +
                 (U.canManageAdmins() && sales.filter(x => x.prefix).length > 1 ? '<button class="a danger" data-act="del-s" data-id="' + s.id + '" type="button" title="Delete"><i class="fa-solid fa-trash-can"></i></button>' : "") +
                 "</div></article>";
@@ -599,6 +613,16 @@
                 log(status === "disabled" ? "user_disabled" : "user_enabled", status + " visit user " + v.name, {name:v.name,role:"Visit Team"});
                 render(); toast("Visit user " + status); return;
             }
+            if (act === "toggle-sv") {
+                const v = visitRecord(s), off = visitOn(s);
+                if (visitState?.stale) return toast("Refresh the live visit team first.");
+                if (off && !confirm("Remove " + s.name + " from the visit form?\nOld visits and all reports stay as they are.")) return;
+                const assignedManager = v && visitRoster.some(x => x.status === "active" && x.manager && x.name === v.assignedManager) ? v.assignedManager : "";
+                visitState = await T.save({ ...(v || { name: s.name, owner: true, manager: true, dailyTarget: 0, aliases: [] }), assignedManager, status: off ? "disabled" : "active" }, v?.name);
+                visitRoster = visitState.records;
+                log(off ? "user_disabled" : "user_enabled", (off ? "removed " : "added ") + s.name + (off ? " from" : " to") + " the visit form", { name: s.name + " (visit form)", role: "Visit Team" });
+                render(); toast(s.name + (off ? " removed from visit form" : " added to visit form")); return;
+            }
             if (act === "edit-s") return salesForm(s);
             if (act === "edit-a") return adminForm(a);
 
@@ -627,7 +651,7 @@
             if (act === "toggle-s" || act === "toggle-a") {
                 const u = s || a;
                 const on = u.status === "active";
-                if (!confirm((on ? "Disable " : "Enable ") + u.name + "?" + (on ? "\nThey will be signed out and cannot log in until enabled again." : ""))) return;
+                if (!confirm((on ? "Disable " : "Enable ") + u.name + "?" + (on ? "\nThey will be signed out, cannot log in, and will not show in the visit form.\nOld orders, visits and reports stay as they are." : ""))) return;
                 const upd = { status: on ? "disabled" : "active", updatedAt: serverTs(), updatedBy: me.name };
                 if (s) upd.active = !on;
                 if (a) upd.status = on ? "inactive" : "active";

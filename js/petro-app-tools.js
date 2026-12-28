@@ -16,10 +16,10 @@
     "adminStatus", "adminDocId", "loggedAdmin", "firebaseAuthLogin", "erp_role",
     "admin",
     "petro_order_draft", "petro_order_auto_draft", "petro_order_data", "cart",
-    "petro_activity_queue", "petro_login_logged", "petro_visit_form_draft_v8"
+    "petro_activity_queue", "petro_last_order_no", "petro_login_logged", "petro_visit_form_draft_v8"
   ];
   /* IndexedDB databases that hold the Firebase login – never delete */
-  var KEEP_DB = ["firebaseLocalStorageDb", "petro_sales_eod_db"];
+  var KEEP_DB = ["firebaseLocalStorageDb", "petro_sales_eod_db", "petro_order_queue_v1"];
 
   /* ------------------------------------------------------------------ */
   /* Small UI helpers                                                    */

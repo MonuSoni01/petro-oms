@@ -84,3 +84,18 @@ Release: 2026-12-05
 
 ## Team & daily targets update (2026-12-19)
 See TEAM_TARGETS_README.md for configuration, calculations, staging checklist and test instructions.
+
+## Update 2026-12-28
+- Login: Salesman | Admin tabs (Salesman opens first), avatar name picker. Styles in `/css/petro-login.css`.
+- Orders and order edits are saved on the phone first and sent automatically (`/js/petro-order-queue.js`, IndexedDB `petro_order_queue_v1`). Saved visits are also sent from the home page.
+- Salesman edit window is 1 hour (`EDIT_WINDOW_MS` in `js/oms-home.js`, `sales-dashboard.js`, `orders/edit-order.js`).
+- Visit form: Lead Manager is locked to the signed-in salesman.
+- Edit page: rates of normal orders include GST; "with image" orders add GST on top, same as their create pages.
+
+## Update 2026-12-28 (2)
+
+- **Status colours/icons**: one source, `js/petro-status.js`. Change a colour or icon there and every page follows.
+- **Product Sales**: `dashboard/sales.html` + `js/petro-sales-report.js` + `css/petro-sales-report.css`. Cancelled orders are not counted in sale value. State comes from the party city (`visits/data/city-state.json`). "With Image" orders (`products` collection) are not included, as before.
+- **Users & Team**: each salesman has two switches, "App login" and "Visit form". Neither removes old orders, visits or reports.
+- **Visit form**: an order with the same mobile and date fills the amount and sends the order PDF. A file chosen by hand is used instead of the PDF. Files are sent only after their visit has been saved on the server.
+- **Activity Logs**: 20/50/100 per page; older logs load in batches of 300.

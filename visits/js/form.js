@@ -46,9 +46,46 @@ let cityStateMap = new Map();
 ========================= */
 document.addEventListener("DOMContentLoaded", init);
 
+/* Other sales pages load this file only to send visits that were saved offline. */
+function startBackgroundSync() {
+    if (!window.PetroSession?.sales() || !WEB_APP_URL) return;
+    const run = () => { processQueue({}); processAttachmentQueue({}); };
+    run();
+    window.addEventListener("online", run);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") run(); });
+    window.setInterval(run, 15000);
+}
+
+/* Salesman login: Lead Manager is always the signed-in person. Lead Owner stays editable. */
+function lockLeadManager(els) {
+    if (!window.PetroSession?.sales() || window.PetroSession.admin() || !els.leadManager) return false;
+    const me = loggedVisitName();
+    if (!me) return false;
+    const select = els.leadManager;
+    if (select.options.length !== 1 || select.value !== me) {
+        select.replaceChildren(new Option(me, me, true, true)); // also survives form.reset()
+    }
+    select.classList.add("is-locked");
+    select.title = "Login wale salesman ka naam. Ise badla nahi ja sakta.";
+    removeError(select);
+    return true;
+}
+
+function loggedVisitName() {
+    const me = String(window.PetroSession?.name() || "").trim();
+    return me && window.PetroTeamTargets && salesTeamConfig.records
+        ? PetroTeamTargets.canonical(salesTeamConfig.records, me) : me;
+}
+
+/* Admin disabled this person in Users & Team > Visit Team */
+function visitUserDisabled(name) {
+    return (salesTeamConfig.records || []).some(r =>
+        normalizePersonName(r.name) === normalizePersonName(name) && r.status !== "active");
+}
+
 async function init() {
     const form = document.getElementById("visitForm");
-    if (!form) return;
+    if (!form) return startBackgroundSync();
 
     const els = {
         form,
@@ -96,6 +133,7 @@ async function init() {
     bindSubmit(els);
 
     startSilentLocationTracking(els);
+    checkTodayOrder(els);
 
     window.addEventListener("online", () => { processQueue(els); processAttachmentQueue(els); });
     document.addEventListener("visibilitychange", () => {
@@ -163,7 +201,6 @@ async function loadPeopleDropdowns(els) {
             { name: "Vivek Srivastava", manager: "Vivek Srivastava" },
             { name: "Rup Ranjan Bora", manager: "Rup Ranjan Bora" },
             { name: "Sariya Murtuza", manager: "Sariya Murtuza" },
-            { name: "Prince Gupta", manager: "Prince Gupta" },
             { name: "Shubham Singh", manager: "Shubham Singh" },
             { name: "Sumanta Kumar", manager: "Sumanta Kumar" },
             { name: "Parmeshwar Kumar", manager: "Parmeshwar Kumar" }
@@ -200,12 +237,6 @@ async function loadPeopleDropdowns(els) {
         aliases: ["sariya murtuza", "sariya"] 
     },
 
-    { 
-        name: "Prince Gupta", 
-        dailyTarget: 20, 
-        aliases: ["prince gupta", "princegupta", "prince guptha"] 
-    },
-
     { name: "Parmeshwar Kumar", dailyTarget: 20, aliases: ["parmeshwar kumar", "parmeshwar", "parmeshworkumar"] },
 
     { 
@@ -228,6 +259,17 @@ async function loadPeopleDropdowns(els) {
     fillPeopleSelect(managerSelect, managers, "Select Lead Manager");
 }
 
+/* A salesman whose login is disabled in Users & Team is also off the visit form.
+   Old visits and all reports keep the name; only the form lists change. */
+async function withoutDisabledLogins(records) {
+    if (!window.PetroUsers) return records;
+    try {
+        await withTimeout(PetroUsers.loadSalesmen(), 5000, "team timeout");
+    } catch (_) { /* offline: use the list saved on this phone */ }
+    const off = new Set(PetroUsers.salesmen().filter(u => u.status !== "active").map(u => normalizePersonName(u.name)));
+    return records.map(r => off.has(normalizePersonName(r.name)) ? { ...r, status: "disabled" } : r);
+}
+
 async function fetchSalesTeamConfig(fallback) {
     if (window.PetroTeamTargets) {
         try {
@@ -235,7 +277,7 @@ async function fetchSalesTeamConfig(fallback) {
             const notice=document.getElementById("visitTeamNotice");
             if (notice) { notice.style.display=state.stale?"block":"none";notice.textContent=state.stale?"Using saved/default visit team; refresh when online.":""; }
             if (state.stale) console.warn("Using saved/default visit team while Firestore is unavailable.");
-            return PetroTeamTargets.toConfig(state.records);
+            return PetroTeamTargets.toConfig(await withoutDisabledLogins(state.records));
         } catch (err) { console.warn("Visit roster unavailable; falling back to bundled team",err); }
     }
     const url = window.PETRO_CONFIG?.SALES_TEAM_JSON || "data/sales-team.json";
@@ -246,12 +288,12 @@ async function fetchSalesTeamConfig(fallback) {
         const json = await response.json();
         if (!Array.isArray(json?.leadOwners) || !Array.isArray(json?.leadManagers)) throw new Error("Invalid team master");
 
-        const leadOwners = json.leadOwners.map(item => {
+        const leadOwners = json.leadOwners.filter(item => item?.status !== "disabled").map(item => {
             if (typeof item === "string") return { name: item.trim(), manager: "" };
             return { name: String(item?.name || "").trim(), manager: String(item?.manager || "").trim() };
         }).filter(item => item.name);
 
-        const leadManagers = json.leadManagers.map(item => ({
+        const leadManagers = json.leadManagers.filter(item => item?.status !== "disabled").map(item => ({
             name: String(typeof item === "string" ? item : item?.name || "").trim(),
             dailyTarget: Number(typeof item === "object" ? item?.dailyTarget || 0 : 0),
             districts: Array.isArray(item?.districts) ? item.districts.map(String) : [],
@@ -323,6 +365,7 @@ function bindCustomerLookup(els){
   hide();
   say('<i class="fa-solid fa-circle-check"></i> Existing customer: <b>'+esc(c.name)+'</b>'+(summary(c)?' · '+esc(summary(c)):'')+'. Details filled.','ok');
   scheduleDraftSave(els.form);
+    checkTodayOrder(els);
  }
  function render(ul,list){
   if(!list.length){ul.hidden=true;return}
@@ -381,16 +424,19 @@ function bindCustomerLookup(els){
  if(mobile.value.replace(/\D/g,'').length===10)onMobile();
 }
 function prefillLoggedVisitUser(els) {
-    if(!window.PetroSession?.sales()) return;
-    const me=PetroSession.name();
-    if(!me||!els.leadOwner)return;
-    const canonical = window.PetroTeamTargets && salesTeamConfig.records ? PetroTeamTargets.canonical(salesTeamConfig.records, me) : me;
-    const listed = Array.from(els.leadOwner.options).some(o=>o.value===canonical);
-    // Managed roster is authoritative; never re-add disabled users from the login session.
-    if (!listed && !salesTeamConfig.records) els.leadOwner.add(new Option(me,me));
-    if(!els.leadOwner.value && (listed || !salesTeamConfig.records)) els.leadOwner.value=listed?canonical:me;
+  if(!window.PetroSession?.sales()) return;
+  lockLeadManager(els);
+  const me=loggedVisitName();
+  if(!me||!els.leadOwner)return;
+  const options=Array.from(els.leadOwner.options);
+  const known=(salesTeamConfig.records||[]).some(r=>normalizePersonName(r.name)===normalizePersonName(me));
+  // New salesman not yet in the visit roster: still selectable. Roster people keep their roster role.
+  if(!options.some(o=>o.value===me)&&!known) els.leadOwner.add(new Option(me,me));
+  if(!els.leadOwner.value&&Array.from(els.leadOwner.options).some(o=>o.value===me)) els.leadOwner.value=me;
 }
+
 function applyOwnerManagerAutomation(els) {
+    if (lockLeadManager(els)) return;
     if (!els.leadOwner || !els.leadManager) return;
     const ownerName = String(els.leadOwner.value || "").trim();
     if (!ownerName) return;
@@ -493,6 +539,10 @@ function bindFieldEvents(els) {
         els.city.addEventListener("blur", () => applyCityStateAutomation(els));
     }
 
+    els.mobile?.addEventListener("input", () => checkTodayOrder(els));
+    els.date?.addEventListener("change", () => checkTodayOrder(els));
+    els.orderPhotoInput?.addEventListener("change", () => drawLinkedOrder(els));
+
     if (els.mobile) {
         els.mobile.addEventListener("input", function () {
             this.value = String(this.value || "").replace(/\D/g, "").slice(0, 10);
@@ -503,7 +553,9 @@ function bindFieldEvents(els) {
 
     if (els.orderSelect) {
         els.orderSelect.addEventListener("change", () => {
+            if (els.orderSelect.value === "NO" && linkedOrder) unlinkOrder(els);
             toggleOrderFields(els);
+            if (els.orderSelect.value === "YES" && !linkedOrder) { unlinkedKey = ""; checkTodayOrder(els); }
             scheduleDraftSave(els.form);
         });
     }
@@ -615,6 +667,96 @@ function bindActionButtons(els) {
 }
 
 /* =========================================================
+   TODAY'S ORDER -> VISIT
+   Same mobile number + same date as one of this salesman's orders:
+   Order Received, amount and the quotation PDF are filled in by themselves.
+   Orders come from the shared cache (plus orders still waiting on this phone).
+========================================================= */
+let linkedOrder = null;      // { no, amount, order, all }
+let unlinkedKey = "";        // customer the user chose not to link
+let linkRun = 0;
+
+async function ordersForLink() {
+    const prefix = String(localStorage.getItem("salesmanPrefix") || "").toUpperCase();
+    if (!prefix || !window.PetroSession?.sales()) return [];
+    const found = new Map();
+    const add = (id, d) => { if (d) found.set(id, d); };
+    try {
+        const db = window.PetroUsers.getDb();
+        const read = (col, field) => window.PetroReads.get(
+            db.collection(col).where(field, ">=", prefix + "-").where(field, "<=", prefix + "-\uf8ff").orderBy(field).limit(1000),
+            window.PetroReads.salesKey(prefix, col, field));
+        for (const result of await Promise.allSettled([read("orders", "orderNo"), read("products", "partyDetails.orderNo")])) {
+            if (result.status === "fulfilled") result.value.docs.forEach(d => add(d.id, d.data()));
+        }
+    } catch (_) { /* offline: phone queue below still works */ }
+    try { (await window.PetroOrderQueue.list()).forEach(i => { if (i.op === "create") add(i.docId, i.data); }); } catch (_) {}
+    return [...found.values()];
+}
+
+async function checkTodayOrder(els) {
+    if (!window.PetroSession?.sales()) return;
+    const run = ++linkRun;
+    const mobile = String(els.mobile?.value || "").replace(/\D/g, ""), date = els.date?.value || "", key = mobile + "|" + date;
+    if (mobile.length !== 10 || !date) { if (linkedOrder) unlinkOrder(els); return; }
+    if (linkedOrder?.key === key || unlinkedKey === key) return;
+    if (linkedOrder) unlinkOrder(els);
+    const list = (await ordersForLink()).map(o => {
+        const p = o.party || o.partyDetails || {};
+        return { key, order: o, no: o.orderNo || p.orderNo || "", amount: Math.round(Number(o.grandTotal || 0)),
+            mobile: String(p.mobile || o.mobile || "").replace(/\D/g, "").slice(-10), date: String(p.orderDate || (typeof o.orderDate === "string" ? o.orderDate : "")).slice(0, 10) };
+    }).filter(x => x.no && x.mobile === mobile && x.date === date && !/cancel/i.test(x.order.status || ""))
+      .sort((a, b) => b.no.localeCompare(a.no, undefined, { numeric: true }));
+    if (run !== linkRun || !list.length || els.orderSelect.value === "NO") return;
+    linkOrder(els, list[0], list);
+}
+
+function linkOrder(els, pick, all) {
+    linkedOrder = { ...pick, all };
+    els.orderSelect.value = "YES";
+    removeError(els.orderSelect);
+    toggleOrderFields(els);
+    if (pick.amount > 0) { els.orderAmountInput.value = String(pick.amount); removeError(els.orderAmountInput); }
+    const p = pick.order.party || pick.order.partyDetails || {}, f = els.form.elements;
+    if (!f.companyName.value) f.companyName.value = p.name || p.partyName || "";
+    if (!f.city.value && p.city) { f.city.value = p.city; applyCityStateAutomation(els); }
+    const type = p.type || p.partyType;
+    if (!f.customerSalesType.value && ["Primary", "Secondary"].includes(type)) f.customerSalesType.value = type;
+    drawLinkedOrder(els);
+    scheduleDraftSave(els.form);
+}
+
+function unlinkOrder(els) {
+    const amount = String(linkedOrder?.amount || "");
+    linkedOrder = null;
+    if (els.orderAmountInput && els.orderAmountInput.value === amount) els.orderAmountInput.value = "";
+    drawLinkedOrder(els);
+}
+
+function drawLinkedOrder(els) {
+    let box = document.getElementById("linkedOrderCard");
+    if (!linkedOrder) { box?.remove(); return; }
+    if (!box) {
+        box = document.createElement("div");
+        box.id = "linkedOrderCard"; box.className = "visit-field full linked-order";
+        els.orderAmountField.before(box);
+        box.addEventListener("click", e => {
+            if (!e.target.closest("[data-unlink]")) return;
+            unlinkedKey = linkedOrder.key; unlinkOrder(els);
+        });
+        box.addEventListener("change", e => {
+            const next = linkedOrder.all.find(x => x.no === e.target.value);
+            if (next) linkOrder(els, next, linkedOrder.all);
+        });
+    }
+    const o = linkedOrder, own = els.orderPhotoInput?.files?.length;
+    box.innerHTML = '<i class="fa-solid fa-link"></i><div><b>Aaj ka order jud gaya</b>' +
+        (o.all.length > 1 ? '<select aria-label="Order chunein">' + o.all.map(x => '<option value="' + escapeHtml(x.no) + '"' + (x.no === o.no ? " selected" : "") + ">" + escapeHtml(x.no) + " · ₹" + x.amount.toLocaleString("en-IN") + "</option>").join("") + "</select>"
+            : "<span>" + escapeHtml(o.no) + " · ₹" + o.amount.toLocaleString("en-IN") + "</span>") +
+        "<small>" + (own ? "Aapki chuni hui file jayegi, order PDF nahi." : "Submit karne par order ki PDF apne aap lag jayegi.") + '</small></div><button type="button" data-unlink>Hatayein</button>';
+}
+
+/* =========================================================
    SUBMIT: VALIDATE -> QUEUE -> UI READY -> BACKGROUND SYNC
 ========================================================= */
 function bindSubmit(els) {
@@ -646,7 +788,7 @@ function bindSubmit(els) {
             await queueAdd(record);
             try { await historyPutFromQueue(record, "pending"); } catch (_) {}
 
-            const attachmentResult = await persistSelectedAttachments(els, record.id, record.createdAt);
+            const attachmentResult = await persistSelectedAttachments(els, record.id, record.createdAt, record.data.linkedOrderNo ? linkedOrder : null);
             const payload = buildCoreServerPayload(record);
             try {
                 if (window.PetroActivity) {
@@ -724,6 +866,8 @@ function bindSubmit(els) {
 }
 
 function buildQueueRecord(els) {
+    const orderNo = linkedOrder && valueOf(els.form, "orderReceived") === "YES" ? linkedOrder.no : "";
+    const note = valueOf(els.form, "remark").trim();
     return {
         id: createSubmissionId(),
         createdAt: new Date().toISOString(),
@@ -747,7 +891,9 @@ function buildQueueRecord(els) {
             orderAmount: valueOf(els.form, "orderReceived") === "YES"
                 ? valueOf(els.form, "orderAmount").trim()
                 : "",
-            remark: valueOf(els.form, "remark").trim()
+            // Order number also goes in the remark, so it shows in the existing Google Sheet.
+            linkedOrderNo: orderNo,
+            remark: orderNo && !note.includes(orderNo) ? `Order ${orderNo}${note ? " | " + note : ""}` : note
         }
     };
 }
@@ -778,10 +924,16 @@ function validateForm(els) {
         }
     }
 
-    if (salesTeamConfig.records) {
-        const owner = salesTeamConfig.leadOwners.some(x=>x.name===els.leadOwner.value);
-        const manager = salesTeamConfig.leadManagers.some(x=>x.name===els.leadManager.value);
-        if (!owner || !manager) {
+    const lockedManager = lockLeadManager(els);
+  if (lockedManager && visitUserDisabled(els.leadManager.value)) {
+    showError(els.leadManager, "Aapka visit account band hai. Admin se chalu karwayein.");
+    return {ok:false};
+  }
+  if (salesTeamConfig.records) {
+    const me = lockedManager ? els.leadManager.value : "";
+    const owner = salesTeamConfig.leadOwners.some(x=>x.name===els.leadOwner.value) || (me && els.leadOwner.value===me);
+    const manager = lockedManager || salesTeamConfig.leadManagers.some(x=>x.name===els.leadManager.value);
+    if (!owner || !manager) {
             showError(!owner?els.leadOwner:els.leadManager, "Select an active visit team member.");
             return {ok:false};
         }
@@ -985,7 +1137,7 @@ async function attachmentGetAll() {
     return Array.isArray(rows) ? rows.sort((a,b) => String(a.createdAt).localeCompare(String(b.createdAt))) : [];
 }
 
-async function persistSelectedAttachments(els, clientSubmissionId, createdAt) {
+async function persistSelectedAttachments(els, clientSubmissionId, createdAt, link = null) {
     const selected = [
         { type: "selfie", input: els.selfieInput },
         { type: "orderPhoto", input: els.orderPhotoInput }
@@ -1018,6 +1170,28 @@ async function persistSelectedAttachments(els, clientSubmissionId, createdAt) {
             console.warn("Optional attachment could not be queued:", error);
             failed++;
         }
+    }
+
+    // No file chosen by hand: queue the order itself, its PDF is made just before upload.
+    if (link && !(els.orderPhotoInput?.files?.length)) {
+        try {
+            await attachmentPut({
+                id: `${clientSubmissionId}__orderPhoto`,
+                clientSubmissionId,
+                attachmentType: "orderPhoto",
+                createdAt,
+                name: `${link.no.replace(/[^A-Za-z0-9_-]/g, "_")}-PETRO-OMS.pdf`,
+                type: "application/pdf",
+                size: 0,
+                blob: null,
+                pdfOrder: JSON.parse(JSON.stringify(link.order)),
+                attempts: 0,
+                nextRetryAt: 0,
+                status: "pending",
+                lastError: ""
+            });
+            count++;
+        } catch (_) { failed++; }
     }
 
     return { count, failed };
@@ -1329,12 +1503,21 @@ async function processAttachmentQueue(els) {
     try {
         const items = await attachmentGetAll();
         for (const item of items) {
+            // The sheet row must exist first: a file waits until its own visit has been sent.
+            if ((await queueGetAll()).some(v => v.id === item.clientSubmissionId)) continue;
             if (Number(item.nextRetryAt || 0) > Date.now()) continue;
 
             try {
                 let encoded = String(item.base64 || "");
                 let name = String(item.name || "upload");
                 let mimeType = String(item.type || "");
+
+                if (!encoded && !item.blob && item.pdfOrder) {
+                    if (!window.PetroPDF || !window.html2pdf) throw new Error("PDF tool not loaded");
+                    item.blob = await PetroPDF.createBlob(item.pdfOrder, { logoUrl: location.origin + "/images/logo.webp" });
+                    item.size = item.blob.size;
+                    await attachmentPut(item);
+                }
 
                 if (!encoded) {
                     const stored = {
@@ -1683,6 +1866,7 @@ function saveDraft(form) {
         ].forEach((name) => {
             draft[name] = valueOf(form, name);
         });
+        draft._user = window.PetroSession?.name() || "";
         localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
     } catch (_) {}
 }
@@ -1692,10 +1876,12 @@ function loadDraft(form) {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const draft = JSON.parse(raw);
+        // Draft left by another login on this phone: keep the visit, not that person's name.
+        if (draft && draft._user !== (window.PetroSession?.name() || "")) delete draft.leadOwner;
 
         Object.entries(draft || {}).forEach(([name, value]) => {
             const field = form.elements[name];
-            if (field && field.type !== "file") field.value = value || "";
+            if (field && name !== "leadManager" && field.type !== "file") field.value = value || "";
         });
     } catch (_) {
         clearDraft();
@@ -1710,6 +1896,7 @@ function clearDraft() {
    FORM RESET
 ========================================================= */
 function resetCurrentForm(els, options = {}) {
+    linkedOrder = null; unlinkedKey = ""; drawLinkedOrder(els);
     autoCustomerValues.clear();
     const lookupStatus=document.getElementById("customerLookupStatus");if(lookupStatus)lookupStatus.textContent="";
     els.form.reset();

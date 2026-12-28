@@ -35,7 +35,7 @@
     ORDERS_FETCH_LIMIT: 1000,
     PRODUCTS_FETCH_LIMIT: 1000,
     DEFAULT_ROWS_PER_PAGE: 10,
-    EDIT_WINDOW_MS: 15 * 60 * 1000,
+    EDIT_WINDOW_MS: 60 * 60 * 1000,
 
     ALLOWED_BILL_TYPES: Object.freeze([
       "image/jpeg",
@@ -1242,7 +1242,7 @@
 
   function isEditAllowed(order) {
     const timestamp = getMillis(order.savedAt || order.createdAt);
-    if (!timestamp) return true;
+    if (!timestamp) return false;
     return Date.now() - timestamp <= CONFIG.EDIT_WINDOW_MS;
   }
 
@@ -1251,9 +1251,7 @@
 
     if (status === "Delivered") {
       return `
-        <span class="status-badge status-approved">
-          <i class="fa fa-circle-check"></i> Delivered
-        </span>
+        ${PetroStatus.pill("Delivered")}
       `;
     }
 
@@ -1275,7 +1273,7 @@
       .join("");
 
     return `
-      <select class="status-dropdown"
+      <select class="status-dropdown ${PetroStatus.cls(status)}"
         data-action="status-change"
         data-order-id="${escapeAttr(order.id)}"
         data-current-status="${escapeAttr(status)}">
@@ -1341,7 +1339,7 @@
                   <i class="fa fa-calendar"></i>
                   ${escapeHTML(order.orderDate || "-")}
                 </div>
-                <div class="erp-status-chip">${escapeHTML(status)}</div>
+                <div class="erp-status-chip"><span class="${PetroStatus.cls(status)}">${escapeHTML(status)}</span></div>
               </div>
             </td>
 

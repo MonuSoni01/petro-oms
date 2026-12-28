@@ -1,37 +1,13 @@
-import {
-    initializeApp
-} from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
-
-import {
-    getFirestore,
-    doc,
-    getDoc,
-    updateDoc,
-    collection,
-    addDoc,
-    serverTimestamp,
-    query,
-    where,
-    getDocs
-} from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
-
-
 /* =========================================================
-   FIREBASE
+   DATABASE (shared compat SDK; saving goes through PetroOrderQueue)
 ========================================================= */
+const db = window.firebase?.apps?.length
+    ? window.firebase.firestore()
+    : window.PetroUsers.getDb();
 
-const firebaseConfig = {
-    apiKey: "AIzaSyCdfQu5GCsBCyMHM7HX8GRzY-VTZaEMU5M",
-    authDomain: "petro-oms.firebaseapp.com",
-    projectId: "petro-oms",
-    storageBucket: "petro-oms.firebasestorage.app",
-    messagingSenderId: "562472760628",
-    appId: "1:562472760628:web:3b4f4eda2c862b6e3ce161"
-};
-
-const app = initializeApp(firebaseConfig);
-
-const db = getFirestore(app);
+/* Salesmen may edit their own order for 1 hour after creating it. */
+const EDIT_WINDOW_MS = 60 * 60 * 1000;
+const SAVE_GRACE_MS = 10 * 60 * 1000; // opened in time, still typing
 
 
 /* =========================================================
@@ -302,42 +278,58 @@ function showLoader(show) {
 
 window.goBackToOrders = function () {
 
-    /*
-     * Agar page orders page se open hua hai
-     * to wahi previous page par return karega.
-     */
-
-    if (
-        window.history.length > 1 &&
-        document.referrer
-    ) {
-
-        window.history.back();
-
+    // Always open a fresh list, so the new total is visible.
+    if (role() === "sales") {
+        window.location.href = document.referrer.includes("sales-dashboard")
+            ? "/sales-dashboard.html"
+            : "/index.html?view=orders";
         return;
     }
 
-
-    const currentRole = role();
-
-
-    if (currentRole === "sales") {
-
-        window.location.href =
-            "/sales-dashboard.html";
-
-        return;
-    }
-
-
-    window.location.href =
-        "/orders/orders.html";
+    window.location.href = "/orders/orders.html";
 };
 
 
 /* =========================================================
    FIND ORDER
 ========================================================= */
+
+/* Why this salesman may not edit the order ("" = allowed). Admins are never limited. */
+function editBlockReason(order, graceMs = 0) {
+
+    if (MODE === "view" || role() !== "sales") return "";
+
+    const prefix = String(localStorage.getItem("salesmanPrefix") || localStorage.getItem("prefix") || "").toUpperCase();
+    const number = String(order.orderNo || order.partyDetails?.orderNo || "").toUpperCase();
+
+    if (!prefix || !number.startsWith(prefix + "-")) {
+        return "Ye order aapka nahi hai, isliye aap ise edit nahi kar sakte.";
+    }
+
+    const value = order.savedAt || order.createdAt;
+    const created = value?.toMillis ? value.toMillis() : value?.seconds ? value.seconds * 1000 : Date.parse(value) || 0;
+
+    if (!created || Date.now() - created > EDIT_WINDOW_MS + graceMs) {
+        return "Order banne ke 1 ghante baad edit band ho jata hai. Badlav ke liye admin se baat karein.";
+    }
+
+    return "";
+}
+
+
+/* "With image" orders are priced before GST; normal orders use GST-inclusive rates. */
+function gstIsExtra() {
+    return currentCollectionName === "products";
+}
+
+
+/* "With image" orders store discounts as rupees plus "5% Off" text; the form needs the percent. */
+function discountPercent(order, key) {
+    const text = order.categoryDiscountPercents?.[key];
+    if (text !== undefined && text !== null) return parseFloat(text) || 0;
+    return Number(order.categoryDiscounts?.[key] || (key === "stainlesssteel" && order.categoryDiscounts?.ss) || 0);
+}
+
 
 async function resolveOrderRef() {
 
@@ -376,19 +368,10 @@ async function resolveOrderRef() {
 
         try {
 
-            const ref =
-                doc(
-                    db,
-                    collectionName,
-                    orderId
-                );
+            const ref = db.collection(collectionName).doc(orderId);
+            const snap = await ref.get();
 
-
-            const snap =
-                await getDoc(ref);
-
-
-            if (snap.exists()) {
+            if (snap.exists) {
 
                 return {
 
@@ -429,23 +412,10 @@ async function resolveOrderRef() {
 
             try {
 
-                const q = query(
-
-                    collection(
-                        db,
-                        collectionName
-                    ),
-
-                    where(
-                        field,
-                        "==",
-                        orderId
-                    )
-                );
-
-
-                const snapshot =
-                    await getDocs(q);
+                const snapshot = await db.collection(collectionName)
+                    .where(field, "==", orderId)
+                    .limit(1)
+                    .get();
 
 
                 if (!snapshot.empty) {
@@ -500,9 +470,11 @@ async function loadOrder() {
 
             showLoader(false);
 
-            alert(
-                "Order not found."
-            );
+            alert(navigator.onLine === false
+                ? "Internet nahi hai. Order edit karne ke liye internet on karke dobara kholein."
+                : "Order not found.");
+
+            window.goBackToOrders();
 
             return;
         }
@@ -518,6 +490,15 @@ async function loadOrder() {
 
         loadedOrderData =
             result.data;
+
+
+        const blocked = editBlockReason(result.data || {});
+
+        if (blocked) {
+            alert(blocked);
+            window.goBackToOrders();
+            return;
+        }
 
 
         const o =
@@ -572,11 +553,19 @@ async function loadOrder() {
            SALESMAN
         -------------------------------------------------- */
 
+        // The page's own list only has the older names; never lose the order's salesman.
+        const bookedBy = o.salesman || o.salesmanName || party.salesman || "";
+
+        if (els.salesman?.options && bookedBy && ![...els.salesman.options].some(x => x.value === bookedBy)) {
+            els.salesman.add(new Option(bookedBy, bookedBy));
+        }
+
         if (els.salesman) {
 
             els.salesman.value =
                 o.salesman ||
                 o.salesmanName ||
+                party.salesman ||
                 "";
         }
 
@@ -682,6 +671,7 @@ async function loadOrder() {
                 o.notes ||
                 o.remarks ||
                 o.remark ||
+                party.notes ||
                 "";
         }
 
@@ -739,32 +729,19 @@ async function loadOrder() {
 
         if (hardwareDisc) {
 
-            hardwareDisc.value =
-                Number(
-                    o.categoryDiscounts?.hardware ||
-                    0
-                );
+            hardwareDisc.value = discountPercent(o, "hardware");
         }
 
 
         if (bathroomDisc) {
 
-            bathroomDisc.value =
-                Number(
-                    o.categoryDiscounts?.bathroom ||
-                    0
-                );
+            bathroomDisc.value = discountPercent(o, "bathroom");
         }
 
 
         if (stainlesssteelDisc) {
 
-            stainlesssteelDisc.value =
-                Number(
-                    o.categoryDiscounts?.stainlesssteel ||
-                    o.categoryDiscounts?.ss ||
-                    0
-                );
+            stainlesssteelDisc.value = discountPercent(o, "stainlesssteel");
         }
 
 
@@ -881,7 +858,7 @@ window.addItemRow = function (
 
     tr.innerHTML = `
 
-        <td>
+        <td data-label="Code">
 
             <input
                 class="code"
@@ -897,7 +874,7 @@ window.addItemRow = function (
         </td>
 
 
-        <td>
+        <td data-label="Item">
 
             <input
                 class="name"
@@ -913,7 +890,7 @@ window.addItemRow = function (
         </td>
 
 
-        <td>
+        <td data-label="Qty">
 
             <input
                 class="qty"
@@ -925,14 +902,14 @@ window.addItemRow = function (
         </td>
 
 
-        <td>
+        <td data-label="Unit">
 
             <select class="unit"></select>
 
         </td>
 
 
-        <td>
+        <td data-label="Rate">
 
             <input
                 class="rate"
@@ -944,7 +921,7 @@ window.addItemRow = function (
         </td>
 
 
-        <td>
+        <td data-label="Amount">
 
             <input
                 class="total"
@@ -1084,6 +1061,20 @@ window.addItemRow = function (
             item.selectedUnit ||
             ""
         );
+
+        // The order keeps the rate it was booked at. Today's rate applies only when
+        // the product or its unit is changed.
+        const savedUnit = item.unit || item.selectedUnit || "";
+
+        if (rate > 0) {
+
+            if (savedUnit && unit && unit.value !== savedUnit) {
+                unit.add(new Option(savedUnit, savedUnit));
+                unit.value = savedUnit;
+            }
+
+            tr.querySelector(".rate").value = rate.toFixed(2);
+        }
 
     } else if (unit) {
 
@@ -1384,7 +1375,7 @@ window.calcTotals = function () {
         );
 
 
-    const taxable =
+    const net =
         Math.max(
             0,
             subtotal +
@@ -1393,21 +1384,16 @@ window.calcTotals = function () {
         );
 
 
-    const gstAmount =
-        taxable *
-        gstPercent /
-        100;
-
-
-    const grandTotal =
-        taxable +
-        gstAmount;
+    // GST is added on top only for "with image" orders. Normal rates already include it.
+    const taxable = gstIsExtra() ? net : net / (1 + gstPercent / 100);
+    const gstAmount = gstIsExtra() ? net * gstPercent / 100 : net - taxable;
+    const grandTotal = taxable + gstAmount;
 
 
     if (els.sub) {
 
         els.sub.value =
-            subtotal.toFixed(2);
+            taxable.toFixed(2);
     }
 
 
@@ -1901,6 +1887,14 @@ async function () {
     }
 
 
+    const blocked = editBlockReason(loadedOrderData || {}, SAVE_GRACE_MS);
+
+    if (blocked) {
+        alert(blocked);
+        return;
+    }
+
+
     /* -----------------------------------------------------
        ITEMS
     ----------------------------------------------------- */
@@ -1978,8 +1972,14 @@ async function () {
             .filter(
                 item =>
                     item.code ||
-                    item.name
+                item.name
             );
+
+
+    if (items.some(item => !(item.qty > 0))) {
+        alert("Har product ki quantity 0 se zyada honi chahiye.");
+        return;
+    }
 
 
     if (!items.length) {
@@ -2098,6 +2098,8 @@ async function () {
 
             salesman:
                 els.salesman?.value.trim() ||
+                loadedOrderData?.salesman ||
+                loadedOrderData?.partyDetails?.salesman ||
                 "",
 
 
@@ -2113,8 +2115,12 @@ async function () {
 
             party,
 
-            partyDetails:
-                party,
+            // Merge: image orders keep their order number and date only in here.
+            partyDetails: {
+                ...(loadedOrderData?.partyDetails || {}),
+                ...party,
+                notes: els.notes?.value.trim() || ""
+            },
 
 
             partyName:
@@ -2228,27 +2234,20 @@ async function () {
                 Number(
                     els.grand?.value ||
                     0
-                ),
-
-
-            updatedAt:
-                serverTimestamp()
+                )
         };
+
+
+        if (loadedOrderData?.categoryDiscountPercents) {
+            payload.categoryDiscountPercents = Object.fromEntries(
+                Object.entries(payload.categoryDiscounts).map(([key, value]) => [key, value + "% Off"])
+            );
+        }
 
 
         /* -------------------------------------------------
            FIRESTORE UPDATE
         -------------------------------------------------- */
-
-        await updateDoc(
-
-            currentOrderRef,
-
-            payload
-        );
-
-
-        void window.PetroReads?.invalidate();
         /* -------------------------------------------------
            ACTIVITY LOG
         -------------------------------------------------- */
@@ -2273,89 +2272,38 @@ async function () {
         pushChange("Notes", before.notes || before.remarks || "", payload.notes || "");
         if (payload.cancelRemark) pushChange("Hold/Cancel reason", before.cancelRemark || "", payload.cancelRemark);
 
-        try {
+        const statusChange = editChanges.find(c => c.field === "Status");
+        const number = els.orderNo?.value || orderId;
 
-            await addDoc(
-
-                collection(
-                    db,
-                    "order_activities"
-                ),
-
-                {
-
-                    orderId,
-
-                    orderNo:
-                        els.orderNo?.value ||
-                        orderId,
-
-
-                    source:
-                        currentCollectionName,
-
-
-                    action:
-                        "updated",
-
-
-                    message:
-                        `${userName()} updated order ${els.orderNo?.value || orderId}` +
-                        (editChanges.length ? ` (${editChanges.map(c => c.field).join(", ")})` : " (no field changed)"),
-
-                    title:
-                        editChanges.some(c => c.field === "Status")
-                            ? `Order edited · Status ${editChanges.find(c => c.field === "Status").from} → ${editChanges.find(c => c.field === "Status").to}`
-                            : "Order edited",
-
-                    details: {
-                        changes: editChanges,
-                        party: payload.partyName || "",
-                        grandTotal: payload.grandTotal,
-                        reason: payload.cancelRemark || ""
-                    },
-
-                    device:
-                        (navigator.userAgent.match(/Android|iPhone|Windows|Mac OS|Linux/) || ["Device"])[0],
-
-                    clientTime:
-                        new Date().toISOString(),
-
-                    clientTs:
-                        Date.now(),
-
-
-                    user:
-                        userName(),
-
-
-                    role:
-                        role() ||
-                        "unknown",
-
-
-                    timestamp:
-                        serverTimestamp()
+        const saved = await window.PetroOrderQueue.submit({
+            op: "update",
+            collection: currentCollectionName,
+            docId: currentOrderRef.id,
+            base: window.PetroOrderQueue.version(before),
+            data: payload,
+            label: `${number} · ${payload.partyName}`,
+            activity: {
+                orderNo: number,
+                source: currentCollectionName,
+                action: "updated",
+                title: statusChange
+                    ? `Order edited · Status ${statusChange.from} → ${statusChange.to}`
+                    : "Order edited",
+                message: `${userName()} updated order ${number}` +
+                    (editChanges.length ? ` (${editChanges.map(c => c.field).join(", ")})` : " (no field changed)"),
+                details: {
+                    changes: editChanges,
+                    party: payload.partyName || "",
+                    grandTotal: payload.grandTotal,
+                    reason: payload.cancelRemark || ""
                 }
-            );
-
-        } catch (activityError) {
-
-            /*
-             * Activity log fail hone par
-             * main order update fail nahi hoga.
-             */
-
-            console.warn(
-                "Activity log failed:",
-                activityError
-            );
-        }
+            }
+        });
 
 
-        alert(
-            "Order Updated Successfully!"
-        );
+        alert(saved.synced
+            ? "Order Updated Successfully!"
+            : "Badlav phone me save ho gaya. Internet aate hi apne aap server par chala jayega.");
 
 
         window.goBackToOrders();
@@ -2369,9 +2317,7 @@ async function () {
         );
 
 
-        alert(
-            "Update failed. Check Console."
-        );
+        alert("Order update nahi hua: " + (error?.message || "dobara koshish karein."));
 
 
     } finally {

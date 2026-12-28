@@ -36,7 +36,22 @@
 
     <!-- Product Master -->
     <script src="../product.js"></script>
-<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261219.1"></script></head>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261228.2"></script><style>
+/* Phone: each product is a card, so quantity and amount are visible without side-scrolling */
+@media(max-width:640px){
+  table:has(#itemsBody){display:block;min-width:0!important;width:100%!important}
+  table:has(#itemsBody) thead{display:none}
+  #itemsBody{display:block}
+  #itemsBody .item-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;padding:12px;border-bottom:1px solid #dfe8ea}
+  #itemsBody .item-row td{display:block;padding:0;border:0;grid-column:span 2;width:auto;min-width:0}
+  #itemsBody .item-row td::before{content:attr(data-label);display:block;margin-bottom:3px;font-size:11.5px;font-weight:600;color:#5b6b7e}
+  #itemsBody .item-row td:nth-child(2){grid-column:span 4}
+  #itemsBody .item-row td:nth-child(6){grid-column:span 4}
+  #itemsBody .item-row td:last-child{align-self:end}
+  #itemsBody .item-row input,#itemsBody .item-row select{width:100%;min-width:0;padding-inline:9px}
+  #itemsBody .item-row .remove{width:100%;min-height:42px}
+}
+</style></head>
 
 
 <body>
@@ -1258,7 +1273,7 @@
 
     <script
         type="module"
-        src="edit-order.js?v=20261205.merge1"
+        src="edit-order.js?v=20261228.1"
     ></script>
 
 
@@ -1282,7 +1297,8 @@
         src="/js/subscription-manager.js?v=20261212.1"
     ></script>
     <script src="/js/petro-users.js?v=20261219.1"></script>
-    <script src="/js/petro-activity.js?v=20261205.5"></script>
+    <script src="/js/petro-order-queue.js?v=20261228.1"></script>
+    <script src="/js/petro-activity.js?v=20261228.2"></script>
     <script src="/js/petro-profile.js?v=20261117.team1"></script>
 
 

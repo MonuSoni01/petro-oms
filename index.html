@@ -14,7 +14,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/css/oms-home.css?v=20261205.4">
-<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-unified-nav.js?v=20261219.1"></script></head>
+  <link rel="stylesheet" href="/css/petro-login.css?v=20261228.1">
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261228.2"></script></head>
 
 <body>
   <div class="shell">
@@ -46,30 +47,30 @@
           <div class="hero-dots" id="heroDots"></div>
         </div>
         <div class="section-line">
-          <h2>My Performance</h2><span class="live-tag"><i class="fa-solid fa-circle"></i> LIVE</span>
+          <h2>My Performance</h2><span class="live-tag is-loading" id="liveTag" aria-live="polite"><span class="petro-spin" role="status" aria-label="Loading"></span> Loading…</span>
         </div>
         <section class="stats-grid" id="homeStats">
           <div class="stat green">
-            <div class="stat-top"><i class="fa-solid fa-cart-shopping"></i><b id="statTotal">—</b></div><span>Total
+            <div class="stat-top"><i class="fa-solid fa-cart-shopping"></i><b id="statTotal"><span class="petro-spin" role="status" aria-label="Loading"></span></b></div><span>Total
               Orders</span>
           </div>
-          <div class="stat orange">
-            <div class="stat-top"><i class="fa-solid fa-clock"></i><b id="statPending">—</b></div><span>Pending
+          <div class="stat orange ps-card ps-pending">
+            <div class="stat-top"><i class="fa-solid fa-clock"></i><b id="statPending"><span class="petro-spin" role="status" aria-label="Loading"></span></b></div><span>Pending
               Orders</span>
           </div>
-          <div class="stat blue">
-            <div class="stat-top"><i class="fa-solid fa-truck-fast"></i><b id="statDelivered">—</b></div><span>Delivered
+          <div class="stat blue ps-card ps-delivered">
+            <div class="stat-top"><i class="fa-solid fa-circle-check"></i><b id="statDelivered"><span class="petro-spin" role="status" aria-label="Loading"></span></b></div><span>Delivered
               Orders</span>
           </div>
           <div class="stat teal">
-            <div class="stat-top"><i class="fa-solid fa-location-dot"></i><b id="statVisitTotal">—</b></div><span>Total Visits</span>
+            <div class="stat-top"><i class="fa-solid fa-location-dot"></i><b id="statVisitTotal"><span class="petro-spin" role="status" aria-label="Loading"></span></b></div><span>Total Visits</span>
           </div>
           <div class="stat purple">
-            <div class="stat-top"><i class="fa-solid fa-calendar-day"></i><b id="statVisitToday">—</b></div><span>Today Visits</span>
+            <div class="stat-top"><i class="fa-solid fa-calendar-day"></i><b id="statVisitToday"><span class="petro-spin" role="status" aria-label="Loading"></span></b></div><span>Today Visits</span>
           </div>
           <div class="stat red">
-            <div class="stat-top"><i class="fa-solid fa-file-circle-exclamation"></i><b id="statBillPending">—</b></div>
-            <span>Bills Pending</span><small id="statBills">— bills uploaded</small>
+            <div class="stat-top"><i class="fa-solid fa-file-circle-exclamation"></i><b id="statBillPending"><span class="petro-spin" role="status" aria-label="Loading"></span></b></div>
+            <span>Bills Pending</span><small id="statBills">&nbsp;</small>
           </div>
         </section>
         <div class="section-line order-heading">
@@ -93,8 +94,8 @@
           <button type="button" data-recent="orders" aria-pressed="true" class="active">Recent Orders</button>
           <button type="button" data-recent="visits" aria-pressed="false">Recent Visits</button>
         </div>
-        <div class="recent-list" id="recentOrders"><p class="empty">Sign in to view your orders.</p></div>
-        <div class="recent-list" id="recentVisits" hidden><p class="empty">Loading visits…</p></div>
+        <div class="recent-list" id="recentOrders"><div class="petro-load-row"><span class="petro-spin" role="status" aria-label="Loading"></span> Orders load ho rahe hain…</div></div>
+        <div class="recent-list" id="recentVisits" hidden><div class="petro-load-row"><span class="petro-spin" role="status" aria-label="Loading"></span> Visits load ho rahi hain…</div></div>
         <p class="visit-notice" id="homeVisitNotice" aria-live="polite"></p>
         <footer class="footer">PETRO OMS <small>SIMPLE • SMART • STRONGER TOGETHER</small></footer>
       </section>
@@ -117,7 +118,7 @@
               class="fa-solid fa-table-cells-large"></i> Full Dashboard</a>
         </div>
         <div class="list-count" id="orderCount" aria-live="polite"></div>
-        <div class="order-list" id="allOrders"></div>
+        <div class="order-list" id="allOrders"><div class="petro-load-row"><span class="petro-spin" role="status" aria-label="Loading"></span> Orders load ho rahe hain…</div></div>
         <nav id="ordersPagination" class="pagination-bar" aria-label="Orders pagination"></nav><a class="open-full"
           id="ordersManageLink" href="sales-dashboard.html">Open full order management <i
             class="fa-solid fa-arrow-up-right-from-square"></i></a>
@@ -158,7 +159,7 @@
         </div>
         <div class="visit-actions"><button type="button" id="visitTodayFilter">Today</button><button type="button" id="visitReset">Reset</button><button type="button" id="visitRefresh">Refresh</button><a href="/visits/today.html">Upload / sync status</a></div>
         <p id="visitNotice" class="visit-notice" aria-live="polite"></p><p id="visitCount" class="list-count" aria-live="polite"></p>
-        <div id="visitList" class="customer-list"></div><nav id="visitPagination" class="pagination-bar" aria-label="Visit pages"></nav>
+        <div id="visitList" class="customer-list"><div class="petro-load-row"><span class="petro-spin" role="status" aria-label="Loading"></span> Visits load ho rahi hain…</div></div><nav id="visitPagination" class="pagination-bar" aria-label="Visit pages"></nav>
       </section>
       <section id="customersView" class="view">
         <div class="page-heading">
@@ -192,46 +193,37 @@
       <button data-view="customers" class="nav-item"><i class="fa-solid fa-users"></i><span>Customers</span></button>
     </nav>
   </div>
-  <div id="loginOverlay" class="login-overlay" role="dialog" aria-modal="true" aria-labelledby="loginHeading" hidden>
-    <div class="login-panel">
-      <div class="login-identity"><img src="/images/logo.webp" class="login-brand" alt="PETRO"><span>ORDER MANAGEMENT
-          SYSTEM</span></div>
-      <div class="login-art">
-        <div><span class="login-overline">PETRO OMS</span>
-          <h2 id="loginHeading">Welcome to your Sales <span>Workspace</span></h2>
-          <p>Create orders, track progress and manage customers — all in one place.</p>
-        </div><img src="/images/012.png" alt="PETRO product range" loading="lazy">
+  <div id="loginOverlay" class="lx" data-tab="sales" role="dialog" aria-modal="true" aria-labelledby="loginTitle" hidden>
+    <div class="lx-panel">
+      <div class="lx-top"><img src="/images/logo.webp" alt="PETRO"><span>ORDER MANAGEMENT<br>SYSTEM</span></div>
+      <div class="lx-hero">
+        <h2>Welcome to PETRO OMS</h2>
+        <p>Orders, visits and customers in one place</p>
+        <img src="/images/012.png" alt="">
       </div>
-
-      <div class="login-content">
-        <div class="login-title">
-          <h3 id="loginTitle">Sign in to continue</h3>
-          <p id="loginSubtitle">Choose your account type to access your workspace</p>
+      <div class="lx-body">
+        <div class="lx-tabs" id="roleChooser" role="tablist" aria-label="Account type">
+          <button type="button" role="tab" id="tabSales" data-login="sales" aria-controls="loginFrameHolder" aria-selected="true"><i class="fa-solid fa-user-tie"></i> Salesman</button>
+          <button type="button" role="tab" id="tabAdmin" data-login="admin" aria-controls="loginFrameHolder" aria-selected="false" tabindex="-1"><i class="fa-solid fa-shield-halved"></i> Admin</button>
         </div>
-        <div id="roleChooser" class="login-roles"><button data-login="admin"><span class="role-icon admin-icon"><i
-                class="fa-solid fa-shield-halved"></i></span><b>Admin Login</b><small>Manage operations &
-              reports</small><i class="fa-solid fa-chevron-right"></i></button><button data-login="sales"><span
-              class="role-icon sales-icon"><i class="fa-solid fa-users"></i></span><b>Salesman Login</b><small>Orders,
-              customers & performance</small><i class="fa-solid fa-chevron-right"></i></button></div>
-        <div id="loginFrameHolder" hidden><button id="backRoles" class="back-role"><i
-              class="fa-solid fa-arrow-right-arrow-left"></i> Change Role</button>
-          <p class="sales-form-intro">Select your name and enter your password</p><iframe id="loginFrame"
-            title="Secure sign in" loading="eager" scrolling="no"></iframe>
+        <div class="lx-title"><i class="fa-solid fa-user-tie" id="loginTitleIcon"></i>
+          <div><h3 id="loginTitle">Salesman Login</h3><p id="loginSubtitle">Apna naam chunein aur password dalein</p></div>
+        </div>
+        <div id="loginFrameHolder" class="lx-frame" role="tabpanel" aria-labelledby="tabSales">
+          <div class="lx-wait"><span class="petro-spin" role="status" aria-label="Loading"></span> Loading…</div>
+          <iframe data-frame="sales" title="Salesman login"></iframe>
+          <iframe data-frame="admin" title="Admin login" hidden></iframe>
         </div>
       </div>
-      <p class="login-note"><i class="fa-solid fa-lock"></i> Your existing PETRO OMS credentials</p>
-      <div class="login-brand-footer" aria-hidden="true">
-        <div class="factory factory-left"><i class="fa-solid fa-industry"></i></div>
-        <div class="footer-message"><b>PETRO OMS</b><small>SIMPLE · SMART · STRONGER TOGETHER</small></div>
-        <div class="factory factory-right"><i class="fa-solid fa-industry"></i></div>
-      </div>
+      <p class="lx-foot"><i class="fa-solid fa-lock"></i> Password bhool gaye? Admin team se sampark karein.</p>
     </div>
   </div>
   <div id="orderDetailsModal" class="order-modal" hidden role="dialog" aria-modal="true"
     aria-labelledby="orderModalHeading">
     <div class="order-modal-card">
       <div class="order-modal-head">
-        <h2 id="orderModalHeading">Order Details</h2><button id="closeOrderModal" type="button"
+        <h2 id="orderModalHeading">Order Details</h2><button id="editOrderBtn" type="button" hidden
+          aria-label="Edit order" title="Edit order"><i class="fa-solid fa-pen"></i></button><button id="closeOrderModal" type="button"
           aria-label="Close order details"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div id="orderModalBody"></div>
@@ -242,13 +234,16 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
   <script src="/firebaseconfig.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-  <script src="/js/petro-app-tools.js?v=20261205.4"></script>
-  <script src="/js/petro-activity.js?v=20261205.5"></script>
+  <script src="/js/petro-app-tools.js?v=20261228.1"></script>
+  <script src="/js/petro-activity.js?v=20261228.2"></script>
   <script src="/js/petro-users.js?v=20261219.1"></script>
-    <script src="/js/petro-pdf.js?v=20261205.4"></script>
+    <script src="/js/petro-pdf.js?v=20261228.2"></script>
   <script src="/visits/js/app-config.js"></script>
   <script src="/js/petro-sales-visits.js?v=20261205.6"></script>
-  <script src="/js/oms-home.js?v=20261205.4"></script>
+  <script src="/js/petro-order-queue.js?v=20261228.1"></script>
+  <script src="/js/oms-home.js?v=20261228.2"></script>
+  <!-- Sends visits saved offline, without opening the visit form -->
+  <script src="/visits/js/form.js?v=20261228.2"></script>
   <script>
     if (false && "serviceWorker" in navigator) {
       window.addEventListener("load", async function () {
@@ -285,20 +280,6 @@
   </script>
 
 
-  <script>
-  /* PETRO OMS login navigation fallback: independent of dashboard initialization. */
-  (function () {
-    document.querySelectorAll('#roleChooser [data-login]').forEach(function (button) {
-      button.addEventListener('click', function () {
-        // The primary app handler runs first and changes the role chooser.
-        // If it did not run, use the standalone login page.
-        if (!document.getElementById('roleChooser').hidden) {
-          window.location.assign(button.dataset.login === 'admin' ? '/login.html' : '/sales-login.html');
-        }
-      });
-    });
-  })();
-  </script>
   <!-- <script src="/js/subscription-manager.js?v=20261205.6"></script> -->
 </body>
 

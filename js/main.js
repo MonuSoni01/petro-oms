@@ -1,33 +1,5 @@
-import {
-    initializeApp
-}
-    from
-    "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
-
-import {
-    getFirestore,
-    collection,
-    addDoc,
-    setDoc,
-    doc
-}
-    from
-    "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
-
-// ================= FIREBASE INIT =================
-
-const firebaseConfig = {
-    apiKey: "AIzaSyCdfQu5GCsBCyMHM7HX8GRzY-VTZaEMU5M",
-    authDomain: "petro-oms.firebaseapp.com",
-    projectId: "petro-oms",
-    storageBucket: "petro-oms.firebasestorage.app",
-    messagingSenderId: "562472760628",
-    appId: "1:562472760628:web:384f4eda2c862b6e3ce161",
-};
-
-const app = initializeApp(firebaseConfig);
-
-const db = getFirestore(app);
+/* Orders are saved through /js/petro-order-queue.js (phone first, then Firestore), so this
+   page has no network import of its own and keeps working when the phone is offline. */
 
 // Keeps the exact submitted values until PDF/Print/Continue is finished.
 let lastSubmittedOrderForPdf = null;
@@ -97,6 +69,19 @@ if (!document.body.classList.contains('main-page')) {
     }
 }
 
+/* Phone's own calendar date. toISOString() is UTC and shows yesterday until 5:30 AM in India. */
+function localToday() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/* True only when the user picked a date by hand; otherwise the date always follows today. */
+let dateManual = false;
+
+/* Order already saved, print popup still open: do not store it again as a draft. */
+let orderJustSaved = false;
+let formReady = false;
+
 const salesman = document.getElementById("salesman");
 
 const orderNo = document.getElementById("orderNo");
@@ -145,6 +130,10 @@ const SALESMAN_PREFIX = {
 };
 // Salesmen are managed on the Users & Team page (database). The list above is only a fallback.
 if (window.PetroUsers) Object.assign(SALESMAN_PREFIX, window.PetroUsers.prefixMap());
+// The signed-in salesman always has a prefix, even before the team list has loaded.
+if (localStorage.getItem("user_role") === "sales" && localStorage.getItem("salesmanPrefix")) {
+    SALESMAN_PREFIX[localStorage.getItem("loggedSalesman")] = localStorage.getItem("salesmanPrefix");
+}
 if (window.PetroUsers) window.PetroUsers.onChange(() => Object.assign(SALESMAN_PREFIX, window.PetroUsers.prefixMap()));
 
 // ================= SALESMAN → DISTRIBUTOR MAPPING =================
@@ -251,17 +240,34 @@ function populateDistributorDropdown(salesmanName, selectedValue = "") {
 
 
 function autoOrderNo() {
-    const d = new Date();
-    const day = String(d.getDate()).padStart(2, '0');
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const hour = String(d.getHours()).padStart(2, '0');
-    const minute = String(d.getMinutes()).padStart(2, '0');
-    const fyCode = (d.getMonth() + 1 >= 4 ? d.getFullYear() : d.getFullYear() - 1) % 100;
-    const sm = salesman.value.trim();
+    const sm = salesman?.value.trim();
     if (!sm || !SALESMAN_PREFIX[sm]) return "";
     const prefix = SALESMAN_PREFIX[sm];
-    return `${prefix}-${fyCode}-${day}${month}-${hour}${minute}`;
+    const two = n => String(n).padStart(2, "0");
+    const used = (localStorage.getItem("petro_last_order_no") || "").split(",");
+    const d = new Date();
+    let no = "";
+    // Two orders in the same minute must not get the same number.
+    do {
+        const fyCode = (d.getMonth() + 1 >= 4 ? d.getFullYear() : d.getFullYear() - 1) % 100;
+        no = `${prefix}-${fyCode}-${two(d.getDate())}${two(d.getMonth() + 1)}-${two(d.getHours())}${two(d.getMinutes())}`;
+        d.setMinutes(d.getMinutes() + 1);
+    } while (used.includes(no));
+    return no;
 }
+window.petroFreshOrderNo = autoOrderNo;
+/* Numbers already used on this phone (latest 40). */
+window.petroMarkOrderNo = no => localStorage.setItem("petro_last_order_no",
+    [no, ...(localStorage.getItem("petro_last_order_no") || "").split(",").filter(Boolean)].slice(0, 40).join(","));
+
+/* Form left open (or restored) from an earlier day: move date + order number to today. */
+function keepDateCurrent() {
+    if (!orderDate || dateManual || orderDate.value === localToday()) return;
+    orderDate.value = localToday();
+    if (orderNo && salesman?.value) orderNo.value = autoOrderNo();
+}
+orderDate?.addEventListener("change", () => { dateManual = orderDate.value !== localToday(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) keepDateCurrent(); });
 
 function refreshDistributorState(selectedValue = "") {
     if (!distributor) return;
@@ -399,6 +405,9 @@ window.addRow = function (data = {}) {
             option.textContent = unit;
             unitSelect.appendChild(option);
         });
+
+        // Restored draft: keep the unit that belongs to the saved rate.
+        if (data.unit && item.units[data.unit]) unitSelect.value = data.unit;
     }
 
     tbody.appendChild(tr);
@@ -479,6 +488,8 @@ window.addNextProduct = function (btn) {
 
 // Ensure autoSave runs after checking if tbody exists
 window.autoSave = function () {
+    // Not before the saved draft is back on screen, or the empty form would erase it.
+    if (orderJustSaved || !formReady) return;
     // Ensure tbody exists before calling collectData
     const tbody = document.getElementById('tbody');
     if (!tbody) {
@@ -490,6 +501,7 @@ window.autoSave = function () {
     if (data.party && !data.party.type) {
         data.party.type = partyType.value || "";
     }
+    data._dateManual = dateManual;
     localStorage.setItem("petro_order_auto_draft", JSON.stringify(data));
     // console.log("Updated");
 }
@@ -822,6 +834,7 @@ function getCategoryDiscByCode(code) {
 
 
 window.submitTableOrder = async function () {
+    keepDateCurrent();
 
     const btn =
         document.getElementById("submitBtn");
@@ -863,9 +876,7 @@ window.submitTableOrder = async function () {
     // ✅ FUTURE DATE VALIDATION
 
     const today =
-        new Date()
-            .toISOString()
-            .split("T")[0];
+        localToday();
 
     if (orderDate.value > today) {
 
@@ -942,49 +953,43 @@ window.submitTableOrder = async function () {
 
         order.items = validItems;
 
+        order.status = "Pending";
+
         // Snapshot BEFORE reset so PDF always receives the full submitted order.
-        lastSubmittedOrderForPdf = JSON.parse(JSON.stringify(order));
-        window.lastSubmittedOrderForPdf = lastSubmittedOrderForPdf;
-        lastSubmittedOrderForPdf.status = lastSubmittedOrderForPdf.status || "Pending";
+        const pdfCopy = JSON.parse(JSON.stringify(order));
 
-        const newOrderRef = await addDoc(
-            collection(db, "orders"),
-            order
-        );
-
-        void window.PetroReads?.invalidate();
-        // ACTIVITY LOG – order created (never blocks the order)
-        try {
-            if (window.PetroActivity) {
-                window.PetroActivity.log({
-                    orderId: newOrderRef.id,
-                    orderNo: order.orderNo,
-                    source: "orders",
-                    action: "created",
-                    message: `${order.salesman || window.PetroActivity.currentUser()} created order ${order.orderNo} for ${order.party?.name || "-"}`,
-                    details: {
-                        party: [order.party?.name, order.party?.city].filter(Boolean).join(", "),
-                        items: `${order.items.length} product(s)`,
-                        grandTotal: order.grandTotal,
-                        to: "Pending"
-                    }
-                });
-            } else {
-                await addDoc(collection(db, "order_activities"), {
-                    orderId: newOrderRef.id,
-                    orderNo: order.orderNo,
-                    source: "orders",
-                    action: "created",
-                    title: "Order created",
-                    message: `${order.salesman || ""} created order ${order.orderNo} for ${order.party?.name || "-"}`,
-                    user: order.salesman || "",
-                    role: localStorage.getItem("user_role") || "sales",
-                    clientTime: new Date().toISOString(),
-                    timestamp: new Date()
-                });
+        const saved = await window.PetroOrderQueue.submit({
+            collection: "orders",
+            data: order,
+            label: `${order.orderNo} · ${order.party?.name || ""}`,
+            activity: {
+                orderNo: order.orderNo,
+                source: "orders",
+                action: "created",
+                message: `${order.salesman || ""} created order ${order.orderNo} for ${order.party?.name || "-"}`,
+                details: {
+                    party: [order.party?.name, order.party?.city].filter(Boolean).join(", "),
+                    items: `${order.items.length} product(s)`,
+                    grandTotal: order.grandTotal,
+                    to: "Pending"
+                }
             }
-        } catch (logError) {
-            console.warn("Activity log failed:", logError);
+        });
+
+        lastSubmittedOrderForPdf = pdfCopy;
+        window.lastSubmittedOrderForPdf = pdfCopy;
+        window.petroMarkOrderNo(order.orderNo);
+        orderJustSaved = true;
+        ["petro_order_draft", "petro_order_auto_draft", "petro_order_data"].forEach(key => localStorage.removeItem(key));
+
+        if (!saved.synced) {
+            showPetroMessage(
+                "warning",
+                "Order Phone Me Save Ho Gaya",
+                `${order.orderNo} aapke phone me safe hai. Internet aate hi apne aap server par chala jayega. Dobara submit na karein.`
+            );
+            showPostSubmitPrintModal();
+            return;
         }
 
         // FIRST ALERT
@@ -1027,6 +1032,7 @@ window.submitTableOrder = async function () {
 };
 
 function resetOrderFormAfterSubmit() {
+    orderJustSaved = false;
 
     // ✅ Basic fields reset
     salesman.value = localStorage.getItem("user_role") === "sales"
@@ -1035,8 +1041,9 @@ function resetOrderFormAfterSubmit() {
     orderNo.value = salesman.value ? autoOrderNo() : "";
     orderNo.placeholder = "AUTO";
 
-    const today = new Date().toISOString().split("T")[0];
+    const today = localToday();
     orderDate.value = today;
+    dateManual = false;
 
     partyName.value = "";
     partyType.value = "";
@@ -1117,8 +1124,7 @@ window.submitCartOrder = async function () {
 
         for (const item of order.items) {
 
-            await setDoc(
-                doc(db, "products", item.code),
+            await firebase.firestore().collection("products").doc(item.code).set(
 
                 {
                     code: item.code,
@@ -1390,12 +1396,11 @@ function loadDraftFromStorage(storageKey = "petro_order_draft") {
 
     orderNo.value = d.orderNo || "";
 
-    if (d.orderDate) {
-        orderDate.value = d.orderDate;
-    } else {
-        orderDate.value =
-            new Date().toISOString().split("T")[0];
-    }
+    // Keep a hand-picked date only on the day it was picked; an old draft moves to today.
+    const savedOn = d.savedAt ? new Date(d.savedAt) : null;
+    const sameDay = savedOn && savedOn.toDateString() === new Date().toDateString();
+    dateManual = Boolean(d._dateManual && d.orderDate && sameDay);
+    orderDate.value = dateManual ? d.orderDate : localToday();
 
     salesman.value = d.salesman || "";
 
@@ -1431,7 +1436,9 @@ function loadDraftFromStorage(storageKey = "petro_order_draft") {
 
     tbody.innerHTML = "";
 
-    (d.items || []).forEach(addRow);
+    if (!sameDay && salesman.value) orderNo.value = autoOrderNo();
+
+    (d.items || []).forEach(item => addRow(item));
 
     if ((d.items || []).length === 0) {
         addRow();
@@ -1490,11 +1497,10 @@ window.confirmNewOrder = function () {
     orderNo.value = salesman.value ? autoOrderNo() : "";
     orderNo.placeholder = "AUTO";
 
-    const today = new Date()
-        .toISOString()
-        .split("T")[0];
+    const today = localToday();
 
     orderDate.value = today;
+    dateManual = false;
 
     partyName.value = "";
     partyType.value = "";
@@ -1554,26 +1560,12 @@ window.clearAll = window.newOrder;
 
 
 
-// ✅ PWA: Service Worker Registration
-if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./service-worker.js")
-            .then(function (reg) {
-                // console.log("Service Worker registered:", reg.scope);
-            })
-            .catch(function (err) {
-                // console.log("Service Worker registration failed:", err);
-            });
-    });
-}
-
-
-
 // AUTO SAVE ONLY IF TABLE EXISTS
 if (document.getElementById("tbody")) {
 
     setInterval(() => {
 
+        keepDateCurrent();
         if (typeof autoSave === "function") {
             autoSave();
         }
@@ -1617,10 +1609,11 @@ document.addEventListener("change", () => {
 (async function initPage() {
 
     const today =
-        new Date().toISOString().split("T")[0];
+        localToday();
 
     if (orderDate && !orderDate.value) {
         orderDate.value = today;
+    dateManual = false;
     }
 
     await loadAsmDistributorMap();
@@ -1641,6 +1634,10 @@ document.addEventListener("change", () => {
             refreshDistributorState();
         }
     }
+
+    // Salesman select is locked/filled by other scripts; make sure the number exists.
+    if (orderNo && salesman?.value && !orderNo.value) orderNo.value = autoOrderNo();
+    formReady = true;
 
 })();
 

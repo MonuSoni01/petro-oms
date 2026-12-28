@@ -75,6 +75,7 @@ async function load() {
     } else render(await fetchAll());
   } catch (e) {
     console.warn('[Visits]', e);
+    ['erpVisitAll', 'erpVisitToday', 'erpVisitConv'].forEach(id => $(id) && ($(id).textContent = '—'));
     ['erpVisitTrend', 'erpVisitTop', 'erpVisitTodayBox'].forEach(id => $(id) && ($(id).innerHTML = '<p class="pv-empty">Visit sheet not reachable right now. Open Visit Records to retry.</p>'));
   } finally { busy = false; }
 }

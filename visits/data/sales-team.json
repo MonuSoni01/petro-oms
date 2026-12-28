@@ -43,6 +43,7 @@
     },
     {
       "name": "Prince Gupta",
+      "status": "disabled",
       "manager": "Prince Gupta"
     },
     {
@@ -118,6 +119,7 @@
     },
     {
       "name": "Prince Gupta",
+      "status": "disabled",
       "dailyTarget": 20,
       "districts": [],
       "aliases": [
