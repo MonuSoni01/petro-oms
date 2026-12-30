@@ -99,3 +99,10 @@ See TEAM_TARGETS_README.md for configuration, calculations, staging checklist an
 - **Users & Team**: each salesman has two switches, "App login" and "Visit form". Neither removes old orders, visits or reports.
 - **Visit form**: an order with the same mobile and date fills the amount and sends the order PDF. A file chosen by hand is used instead of the PDF. Files are sent only after their visit has been saved on the server.
 - **Activity Logs**: 20/50/100 per page; older logs load in batches of 300.
+
+## Update 2026-12-30
+
+- **`js/petro-order-fields.js`**: the one place that reads an order's salesman, type and state. Orders, Product Sales and Customers use it. A missing or short salesman name is found from the order number prefix.
+- **Orders page**: layout, filters and download popup are in `css/petro-orders-page.css`. An order without a date uses the day it was saved.
+- **Top bar**: "Good morning" shows on the Dashboard only; other pages show their title (`TITLES` in `js/petro-admin-shell.js`).
+- **Visit form**: the date is never kept in the draft. The form opens on today, and changes to the new day if it was left open overnight.

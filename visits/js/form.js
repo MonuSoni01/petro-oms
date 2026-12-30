@@ -120,8 +120,8 @@ async function init() {
     await loadPeopleDropdowns(els);
     await loadCityStateMaster(els);
 
-    setTodayIfEmpty(els.date);
     loadDraft(form);
+    startWithToday(els);
     prefillLoggedVisitUser(els);
     applyOwnerManagerAutomation(els);
     applyCityStateAutomation(els);
@@ -1860,7 +1860,7 @@ function saveDraft(form) {
     try {
         const draft = {};
         [
-            "date", "companyName", "mobile", "city", "state",
+            "companyName", "mobile", "city", "state",
             "customerSalesType", "customerDetails", "leadOwner",
             "leadManager", "orderReceived", "orderAmount", "remark"
         ].forEach((name) => {
@@ -1881,7 +1881,7 @@ function loadDraft(form) {
 
         Object.entries(draft || {}).forEach(([name, value]) => {
             const field = form.elements[name];
-            if (field && name !== "leadManager" && field.type !== "file") field.value = value || "";
+            if (field && name !== "leadManager" && name !== "date" && field.type !== "file") field.value = value || "";
         });
     } catch (_) {
         clearDraft();
@@ -2013,6 +2013,26 @@ function setSubmitState(button, busy, label = "Saving...") {
 function valueOf(form, name) {
     const field = form && form.elements ? form.elements[name] : null;
     return field ? String(field.value || "") : "";
+}
+
+/* The form always opens on today's date. It can be changed by hand for that one visit;
+   if the page was left open and the day has changed, it goes back to the new today. */
+function startWithToday(els) {
+    if (!els.date) return;
+    setTodayIfEmpty(els.date, true);
+    let day = els.date.value;
+    const check = () => {
+        const probe = { value: "" };
+        setTodayIfEmpty(probe, true);
+        if (probe.value === day) return;
+        day = probe.value;
+        els.date.value = day;
+        checkTodayOrder(els);
+    };
+    window.addEventListener("pageshow", event => { if (event.persisted) { day = ""; } check(); });
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+    window.setInterval(check, 30000);
 }
 
 function setTodayIfEmpty(input, force = false) {

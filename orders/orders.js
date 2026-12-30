@@ -340,13 +340,14 @@ function getOrderDateValue(value) {
 
 
 function getOrderDate(order) {
+  // The order's own date. Only if it is missing or unreadable: the day the order was saved.
+  return getOrderDateValue(order?.orderDate) || getOrderDateValue(order?.date) || getSavedDate(order?.savedAt) || getSavedDate(order?.createdAt);
+}
 
-  // Table display and From/To filters must use the actual order date,
-
-  // not the record creation/saved timestamp.
-
-  return getOrderDateValue(order?.orderDate || order?.date);
-
+function getSavedDate(value) {
+  if (typeof value === "string") { const d = new Date(value); return Number.isNaN(d.getTime()) ? "" : localDateToISO(d); }
+  if (typeof value?.seconds === "number" && typeof value.toDate !== "function") return localDateToISO(new Date(value.seconds * 1000));
+  return getOrderDateValue(value);
 }
 
 
@@ -424,19 +425,7 @@ function getSortTime(order) {
 
 
 function getPartyType(order) {
-
-  return (
-
-    order?.party?.type ||
-
-    order?.partyType ||
-
-    order?.type ||
-
-    "Secondary"
-
-  );
-
+  return PetroOrderFields.type(order || {});
 }
 
 
@@ -506,9 +495,7 @@ function getPartyAddress(order) {
 
 
 function getOrderStatus(order) {
-
-  return order?.status || "Pending";
-
+  return PetroStatus.all[PetroStatus.key(order?.status)].label;
 }
 
 
@@ -791,8 +778,11 @@ async function fetchFirstOrdersPage() {
 
 
 
-    populateSalesmanMasterList();
+    await Promise.all([PetroOrderFields.loadCities(), Promise.race([PetroOrderFields.loadTeam(), new Promise(r => setTimeout(r, 1500))])]);
+    readOrderFields();
     populateDistributorMasterList();
+    // Slow team list: names are filled in again when it arrives.
+    PetroOrderFields.loadTeam().then(readOrderFields);
 
     applyFiltersAndRender();
     // Customer → Admin Orders deep link: reuse the existing full viewOrder modal.
@@ -831,66 +821,31 @@ async function fetchFirstOrdersPage() {
 
 
 function populateSalesmanMasterList() {
-
-  if (!salesmanFilterEl) return;
-
-
-
-  const selectedValue = salesmanFilterEl.value;
-
-
-
-  const salesmanSet = new Set();
-
-
-
-  allOrdersMaster.forEach((order) => {
-
-    const name = String(order?.salesman || "").trim();
-
-    if (name) salesmanSet.add(name);
-
-  });
-
-
-
-  const salesmanList = Array.from(salesmanSet).sort((a, b) =>
-
-    a.localeCompare(b, undefined, { sensitivity: "base" })
-
-  );
-
-
-
-  salesmanFilterEl.innerHTML = `<option value="">All Salesmen</option>`;
-
-
-
-  salesmanList.forEach((name) => {
-
-    const option = document.createElement("option");
-
-    option.value = name;
-
-    option.textContent = name;
-
-    salesmanFilterEl.appendChild(option);
-
-  });
-
-
-
-  if (selectedValue && salesmanSet.has(selectedValue)) {
-
-    salesmanFilterEl.value = selectedValue;
-
-  } else {
-
-    salesmanFilterEl.value = "";
-
-  }
-
+  PetroOrderFields.fillSalesmen(salesmanFilterEl, allOrdersMaster, "All salesmen");
 }
+
+/* State comes from the party's city; a state typed on the order wins. */
+function populateStateList() {
+  const el = document.getElementById("stateFilter");
+  if (!el) return;
+  const current = el.value, count = new Map();
+  allOrdersMaster.forEach(o => count.set(o._state, (count.get(o._state) || 0) + 1));
+  el.replaceChildren(new Option("All states", ""), ...[...count].sort((a, b) =>
+    (a[0] === PetroOrderFields.NO_STATE) - (b[0] === PetroOrderFields.NO_STATE) || a[0].localeCompare(b[0])).map(([n, c]) => new Option(`${n} (${c})`, n)));
+  if (count.has(current)) el.value = current;
+}
+
+/* Names, state and type are worked out once per order, so the table, filters and download agree. */
+function readOrderFields() {
+  allOrdersMaster.forEach(o => {
+    if (o._salesman === undefined) o._salesman = String(o.salesman || "");
+    o.salesman = PetroOrderFields.salesman({ ...o, salesman: o._salesman });
+    o._state = PetroOrderFields.stateOf(o);
+  });
+  populateSalesmanMasterList();
+  populateStateList();
+}
+
 function populateDistributorMasterList() {
 
   if (!distributorFilterEl) return;
@@ -900,15 +855,8 @@ function populateDistributorMasterList() {
   const distributors = [
     ...new Set(
       allOrdersMaster
-        .map(order => {
-          return String(
-            order.distributorName ||
-            order.distributor ||
-            order.party?.distributorName ||
-            order.party?.distributor ||
-            ""
-          ).trim();
-        })
+        .map(order => String(getDistributor(order) || "").trim())
+        .filter(name => name !== "-")
         .filter(Boolean)
     )
   ].sort((a, b) =>
@@ -919,7 +867,7 @@ function populateDistributorMasterList() {
 
 
   distributorFilterEl.innerHTML = `
-        <option value="">All Distributors</option>
+        <option value="">All distributors</option>
         ${distributors.map(name => `
             <option value="${escapeHTML(name)}">
                 ${escapeHTML(name)}
@@ -944,10 +892,13 @@ function populateDistributorMasterList() {
 
 
 window.applyFiltersAndRender = function () {
+  markPeriodChip();
+
 
   const searchText = normalizeText(searchBox?.value);
 
   const selectedSalesman = normalizeText(salesmanFilterEl?.value);
+  const selectedState = document.getElementById("stateFilter")?.value || "";
   const selectedDistributor = normalizeText(distributorFilterEl?.value);
 
   const selectedType = normalizeText(typeFilter?.value);
@@ -956,9 +907,10 @@ window.applyFiltersAndRender = function () {
 
 
 
-  const fromDate = dateFrom?.value || "";
-
-  const toDate = dateTo?.value || "";
+  let fromDate = dateFrom?.value || "";
+  let toDate = dateTo?.value || "";
+  // Dates picked in the wrong order are read the right way round.
+  if (fromDate && toDate && fromDate > toDate) [fromDate, toDate] = [toDate, fromDate];
 
 
 
@@ -967,36 +919,6 @@ window.applyFiltersAndRender = function () {
 
 
   if (dateTo) dateTo.setCustomValidity("");
-
-
-
-  if (fromDate && toDate && fromDate > toDate) {
-
-    filteredOrders = [];
-
-    currentPage = 1;
-
-    renderCurrentPage();
-
-    updateFirestorePaginationButtons();
-
-
-
-    if (dateTo) {
-
-      dateTo.setCustomValidity("To Date must be the same as or after From Date.");
-
-      dateTo.reportValidity();
-
-    }
-
-
-
-    showToast("To Date, From Date se pehle nahi ho sakti.");
-
-    return;
-
-  }
 
 
 
@@ -1057,7 +979,9 @@ window.applyFiltersAndRender = function () {
 
 
 
-    if (selectedSalesman && salesman !== selectedSalesman) {
+    if (selectedState && order._state !== selectedState) return false;
+
+    if (selectedSalesman && (salesman || "-") !== selectedSalesman) {
 
       return false;
 
@@ -1149,6 +1073,7 @@ function updateTableSubText() {
   const hasFilters = Boolean(
 
     searchBox?.value ||
+    distributorFilterEl?.value || document.getElementById("stateFilter")?.value ||
 
     salesmanFilterEl?.value ||
 
@@ -1478,9 +1403,9 @@ function renderCurrentPage() {
 
               data-id="${escapeAttr(orderId)}"
 
-              data-source="${escapeAttr(source)}">
+              data-source="${escapeAttr(source)}" title="Edit order" aria-label="Edit order">
 
-              ✏ 
+              <i class="fa-solid fa-pen" aria-hidden="true"></i> 
 
             </button>
 
@@ -1674,7 +1599,21 @@ window.goNextPage = goToNextPage;
 
  let searchDebounceTimer = null;
 
+document.getElementById("stateFilter")?.addEventListener("change", () => runAutoFilter());
+document.getElementById("periodChips")?.addEventListener("click", (event) => {
+    const chip = event.target.closest("[data-p]");
+    if (!chip) return;
+    [dateFrom.value, dateTo.value] = PetroOrderFields.period(chip.dataset.p);
+    runAutoFilter();
+});
+
+function markPeriodChip() {
+    const now = [dateFrom?.value, dateTo?.value].join();
+    document.querySelectorAll("#periodChips [data-p]").forEach(b => b.setAttribute("aria-pressed", String(PetroOrderFields.period(b.dataset.p).join() === now)));
+}
+
 function runAutoFilter() {
+    if (typeof updateActiveKpiCard === "function") updateActiveKpiCard();
     window.applyFiltersAndRender();
 }
 
@@ -1730,6 +1669,7 @@ window.clearAllFilters = function () {
     if (typeFilter) typeFilter.value = "";
     if (salesmanFilterEl) salesmanFilterEl.value = "";
     if (distributorFilterEl) distributorFilterEl.value = "";
+    if (document.getElementById("stateFilter")) document.getElementById("stateFilter").value = "";
     if (dateFrom) dateFrom.value = "";
 
     if (dateTo) {
@@ -5049,6 +4989,11 @@ const exportColumns = [
 
   {
 
+    key: "state",
+    label: "State",
+    get: (order) => order?._state || "-",
+  },
+  {
     key: "address",
 
     label: "Address",
@@ -5256,17 +5201,11 @@ window.renderExportColumns = function () {
 
 
 window.updateSelectedColumns = function () {
-
-  selectedColumnKeys = Array.from(
-
-    document.querySelectorAll(".exportColumnCheck:checked")
-
-  ).map((checkbox) => checkbox.value);
-
-
-
+  // Columns hidden by the search box keep their tick.
+  const picked = new Set(selectedColumnKeys);
+  document.querySelectorAll(".exportColumnCheck").forEach(box => box.checked ? picked.add(box.value) : picked.delete(box.value));
+  selectedColumnKeys = exportColumns.map(c => c.key).filter(k => picked.has(k));
   updateColumnCount();
-
 };
 
 
@@ -5281,7 +5220,10 @@ function updateColumnCount() {
 
   if (countBox) {
 
-    countBox.textContent = `${selectedColumnKeys.length} Selected`;
+    countBox.textContent = `${selectedColumnKeys.length} of ${exportColumns.length} columns`;
+    const ticked = filteredOrders.filter(o => selectedRowIds.has(String(o.id || ""))).length, n = ticked || filteredOrders.length;
+    document.getElementById("exportRowInfo").textContent = `${n.toLocaleString("en-IN")} ${n === 1 ? "order" : "orders"} ${ticked ? "ticked in the table" : n === 1 ? "matches your filters" : "match your filters"}`;
+    document.getElementById("exportDownloadBtn").disabled = !selectedColumnKeys.length || !n;
 
   }
 

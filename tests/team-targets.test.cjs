@@ -72,7 +72,7 @@ assert.equal(run('getTargetSummary(filteredData)').achievementText,'—');
 elem('stateFilter').value='Delhi';
 assert.equal(run('getTargetSummary(filteredData)').subset,true);
 const sc={...c,document:{getElementById:()=>null,createElement:()=>({}),head:{appendChild(){}},addEventListener(){}},window:null};sc.window=sc;vm.createContext(sc);
-vm.runInContext(read('js/petro-status.js'),sc);vm.runInContext(read('js/petro-sales-report.js'),sc);
+vm.runInContext(read('js/petro-status.js'),sc);vm.runInContext(read('js/petro-order-fields.js'),sc);vm.runInContext(read('js/petro-sales-report.js'),sc);
 const R=sc.PetroSalesReport;
 const team=[{name:'Amit Soni',prefix:'AS',status:'active',dailySalesTarget:1000,dailyOrderTarget:2},{name:'New Salesperson',prefix:'NS',status:'active',dailySalesTarget:700,dailyOrderTarget:3},{name:'Gone Quiet',prefix:'GQ',status:'disabled'},{name:'Disabled With Orders',prefix:'DS',status:'disabled',dailySalesTarget:999,dailyOrderTarget:99}];
 const o=(id,no,date,status,amount)=>({id,orderNo:no,orderDate:date,status,items:[{code:'101',amount}]});

@@ -10,33 +10,22 @@
   const esc = v => str(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rs = v => '₹' + num(v).toLocaleString('en-IN', { maximumFractionDigits: 0 });
   const cnt = v => num(v).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-  const NO_STATE = 'State not known';
+  const F = w.PetroOrderFields, stateOf = F.stateOf, period = F.period;
 
   /* ---------- pure data ---------- */
   const amount = i => { const d = i?.amount ?? i?.total ?? i?.totalAmount ?? i?.lineTotal; return d != null && d !== '' && Number.isFinite(Number(d)) ? Number(d) : num(i?.rate ?? i?.price) * num(i?.qty ?? i?.quantity); };
   const cat = v => { const k = low(v).replace(/[\s_-]+/g, ''); return /^(ss|stainless)/.test(k) ? 'stainlesssteel' : /^bath/.test(k) ? 'bathroom' : /^hardware/.test(k) ? 'hardware' : k; };
   const CAT = { hardware: 'Hardware', bathroom: 'Bathroom', stainlesssteel: 'Stainless Steel' };
-  const cityKey = v => low(v).replace(/[^a-z]/g, '');
   const day = o => w.PetroTeamTargets.dateKey(o.orderDate ?? o.date ?? o.createdAt ?? o.savedAt);
   const dmy = k => k ? k.split('-').reverse().join('-') : 'No date';
 
-  function stateOf(o, cities) {
-    const p = o.party || o.partyDetails || {}, own = str(p.state || o.state || o.partyState);
-    if (own) return own;
-    const city = str(p.city || o.city || o.partyCity || p.address || o.address), k = cityKey(city);
-    if (!k) return NO_STATE;
-    if (cities.has(k)) return cities.get(k);
-    for (const part of city.split(/[,/()-]+/).reverse()) if (cities.has(cityKey(part))) return cities.get(cityKey(part));
-    for (const s of new Set(cities.values())) if (k.includes(cityKey(s))) return s; // state typed in the city box
-    return NO_STATE;
-  }
   function toLines(orders, master, cities) {
     const lines = [], seen = new Set();
     for (const o of orders) {
       if (seen.has(o.id)) continue; seen.add(o.id);
       const p = o.party || o.partyDetails || {};
-      const base = { id: o.id, no: str(o.orderNo) || o.id, date: day(o), salesman: str(o.salesman) || 'Not set', party: str(p.name || p.partyName || o.partyName || o.customerName) || 'Unknown party',
-        mobile: str(p.mobile || o.mobile), city: str(p.city || o.city), state: stateOf(o, cities), type: low(p.type || o.partyType || o.type) === 'primary' ? 'Primary' : 'Secondary', status: S.key(o.status) };
+      const base = { id: o.id, no: str(o.orderNo) || o.id, date: day(o), salesman: F.salesman(o) || 'Name missing', party: str(p.name || p.partyName || o.partyName || o.customerName) || 'Unknown party',
+        mobile: str(p.mobile || o.mobile), city: str(p.city || o.city), state: stateOf(o, cities), type: F.type(o), status: S.key(o.status) };
       for (const i of Array.isArray(o.items) ? o.items : []) {
         const code = str(i.code ?? i.productCode ?? i.itemCode).toUpperCase(), m = master[code];
         if (!code && !str(i.name)) continue;
@@ -48,7 +37,7 @@
   const terms = v => low(v).split(',').map(x => x.trim()).filter(Boolean);
   function matches(l, f, skip) {
     const q = skip === 'product' ? [] : f.product;
-    return (!f.from || l.date && l.date >= f.from) && (!f.to || l.date && l.date <= f.to) && (!f.salesman || low(l.salesman) === low(f.salesman)) &&
+    return (!f.from || l.date && l.date >= f.from) && (!f.to || l.date && l.date <= f.to) && (!f.salesman || low(l.salesman) === low(f.salesman === '-' ? 'Name missing' : f.salesman)) &&
       (!f.status || l.status === f.status) && (!f.state || l.state === f.state) && (skip === 'cat' || !f.cat || l.cat === f.cat) && (!f.type || l.type === f.type) &&
       (!f.party || low(l.party + ' ' + l.mobile + ' ' + l.city).includes(f.party)) && (!f.order || low(l.no).includes(f.order)) &&
       (!q.length || q.some(t => f.exact ? low(l.code) === t : low(l.code).includes(t) || low(l.name).includes(t)));
@@ -105,11 +94,6 @@
   function fill(id, values, first) {
     const el = $(id), cur = el.value; el.replaceChildren(new Option(first, ''), ...values.map(v => Array.isArray(v) ? new Option(v[1], v[0]) : new Option(v, v)));
     if ([...el.options].some(o => o.value === cur)) el.value = cur;
-  }
-  function period(p) {
-    const t = w.PetroTeamTargets.today(), shift = n => new Date(Date.parse(t + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10), y = +t.slice(0, 4), m = +t.slice(5, 7);
-    const iso = (yy, mm, dd) => new Date(Date.UTC(yy, mm, dd)).toISOString().slice(0, 10);
-    return { today: [t, t], yesterday: [shift(-1), shift(-1)], week: [shift(-6), t], month: [t.slice(0, 8) + '01', t], last: [iso(y, m - 2, 1), iso(y, m - 1, 0)], all: ['', ''] }[p];
   }
   function markPeriod() { const now = [$('dateFrom').value, $('dateTo').value].join(); document.querySelectorAll('#periodChips button').forEach(b => b.setAttribute('aria-pressed', String(period(b.dataset.p).join() === now))); }
 
@@ -249,11 +233,11 @@
     ready = false; $('report').innerHTML = '<div class="petro-load-row"><span class="petro-spin"></span> Loading orders…</div>';
     try {
       const [snap] = await Promise.all([w.PetroReads.allOrders(w.firebase.firestore(), { force: !!force }),
-        cities.size ? 0 : fetch('/visits/data/city-state.json').then(r => r.json()).then(j => (j.cities || j).forEach(c => cities.set(cityKey(c.city), c.state))).catch(() => {}),
-        w.PetroUsers.loadSalesmen(!!force).catch(() => {})]);
+        F.loadCities().then(m => { cities = m; }),
+        F.loadTeam(force)]);
       orders = snap.docs.map(d => ({ ...d.data(), id: d.id })); team = w.PetroUsers.salesmen(); lines = toLines(orders, w.itemMaster || {}, cities); ready = true;
       const uniq = f => [...new Map(lines.map(f).filter(Boolean).map(v => [low(v), v])).values()].sort((a, b) => a.localeCompare(b));
-      fill('salesmanFilter', uniq(l => l.salesman), 'All salespeople'); fill('stateFilter', uniq(l => l.state), 'All states'); fill('statusFilter', S.keys.map(k => [k, S.all[k].label]), 'All statuses');
+      F.fillSalesmen($('salesmanFilter'), orders, 'All salespeople'); fill('stateFilter', uniq(l => l.state), 'All states'); fill('statusFilter', S.keys.map(k => [k, S.all[k].label]), 'All statuses');
       fill('targetSalesPerson', team.map(t => [t.prefix, t.name + (t.status === 'active' ? '' : ' (disabled)')]), 'Whole team');
       $('productList').innerHTML = Object.entries(w.itemMaster || {}).map(([c, i]) => `<option value="${esc(c)}">${esc(i.name)}</option>`).join('');
       apply(); drawTargets();

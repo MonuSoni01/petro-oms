@@ -1,0 +1,67 @@
+/* PETRO ERP — Orders page: compact layout, filters and download popup (2026-12-30) */
+body.pa-shell #main.orders-page{padding:14px 20px 24px!important}
+body.pa-shell .orders-kpi-section{padding:0!important;margin:0 0 12px!important;background:none!important;border:0!important;box-shadow:none!important}
+body.pa-shell .order-kpi-card{padding:10px 12px!important}
+body.pa-shell .filters-box.of-box{padding:12px 14px 14px!important;margin:0 0 12px!important;border-radius:14px!important}
+.of-box{font-family:Poppins,"Segoe UI",Arial,sans-serif}
+.of-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.of-chips{display:flex;gap:6px;flex-wrap:wrap}
+.of-chips button,.of-clear{height:34px;padding:0 13px;border:1px solid #dbe6ea;border-radius:999px;background:#fff;color:#3b4e62;font:600 12.5px Poppins,"Segoe UI",Arial,sans-serif;white-space:nowrap;cursor:pointer}
+.of-chips button:hover,.of-clear:hover{border-color:#9cc9c5}
+.of-chips button[aria-pressed=true]{background:#0b7a75;border-color:#0b7a75;color:#fff}
+.of-clear{border-radius:10px;flex:none}
+.of-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.of-grid label{display:block;margin:0;min-width:0;font-size:12px;font-weight:600;color:#3b4e62}
+.of-grid input,.of-grid select{display:block;width:100%;min-width:0;height:40px;margin-top:4px;padding:0 10px;border:1px solid #cfdade;border-radius:10px;background-color:#fff;color:#10263a;font:500 13px Poppins,"Segoe UI",Arial,sans-serif}
+.of-grid :is(input,select):focus,.ex-box input[type=search]:focus{outline:2px solid #0b7a7540;border-color:#0b7a75}
+@media(max-width:1560px){.of-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+body.pa-shell .orders-table-card{margin:0!important;padding:12px 14px!important;border-radius:14px!important}
+body.pa-shell .orders-table-card .table-card-head{padding:0 0 10px!important;margin:0!important}
+body.pa-shell .orders-table-card .table-card-head h3{font-size:16px!important;margin:0!important}
+body.pa-shell .orders-table-card .table-card-head p{margin:1px 0 0!important}
+body.pa-shell .orders-table-card .table-card-head .btn{height:38px!important;min-height:0!important;padding:0 14px!important}
+body.pa-shell .orders-table :is(th,td){padding:9px 8px!important}
+body.pa-shell .orders-footer{padding:10px 0 0!important;margin:0!important}
+
+/* download popup */
+#exportModal{padding:16px}
+.modal-box.ex-box{display:flex;flex-direction:column;width:min(100%,720px)!important;max-width:720px!important;max-height:min(88vh,88dvh)!important;padding:0!important;border-radius:18px!important;overflow:hidden!important;font-family:Poppins,"Segoe UI",Arial,sans-serif;text-align:left}
+.ex-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:18px 20px 12px}
+.ex-head h4{margin:0;font-size:19px;font-weight:700;color:#10263a;text-align:left}
+.ex-head p{margin:2px 0 0;font-size:13px;color:#5c6f80;text-align:left}
+.ex-x{flex:none;display:grid;place-items:center;width:40px;height:40px;border:1px solid #dbe6ea;border-radius:11px;background:#fff;color:#3b4e62;font-size:16px;cursor:pointer}
+.ex-tools{display:flex;align-items:center;gap:16px;padding:0 20px 12px}
+.ex-tools input[type=search]{flex:1;min-width:0;height:42px;padding:0 13px;border:1px solid #cfdade;border-radius:11px;font:500 14px Poppins,"Segoe UI",Arial,sans-serif}
+.ex-all{display:flex;align-items:center;gap:8px;margin:0;font-size:13.5px;font-weight:600;color:#10263a;white-space:nowrap;cursor:pointer}
+.ex-box input[type=checkbox]{width:18px;height:18px;flex:none;margin:0;accent-color:#0b7a75}
+.ex-box #exportColumnsList{flex:1;min-height:0;max-height:none!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start;padding:12px 20px!important;overflow-y:auto;border:solid #e6edf0!important;border-width:1px 0!important;border-radius:0!important;background:#f7fafb}
+.ex-box #exportColumnsList label{margin:0!important;padding:0 12px!important;min-height:44px;gap:10px!important;border-radius:10px!important;font-size:13.5px!important;font-weight:500!important;color:#10263a}
+.ex-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 20px}
+.ex-foot b{font-size:13px;font-weight:600;color:#3b4e62}
+.ex-go{height:46px;padding:0 24px;border:0;border-radius:12px;background:#0b7a75;color:#fff;font:600 14.5px Poppins,"Segoe UI",Arial,sans-serif;white-space:nowrap;cursor:pointer}
+.ex-go i{margin-right:7px}.ex-go:hover{background:#086560}.ex-go:disabled{background:#a9bcc0;cursor:not-allowed}
+@media(max-width:900px){.of-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  body.pa-shell #main.orders-page{padding:10px 10px 90px!important}
+  .of-top{align-items:flex-start}.of-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.of-chips button{flex:none}
+  .of-grid input,.of-grid select,.ex-tools input[type=search]{font-size:16px}
+  #exportModal{padding:0;align-items:flex-end!important}
+  .modal-box.ex-box{width:100%!important;max-width:none!important;max-height:92dvh!important;border-radius:18px 18px 0 0!important}
+  .ex-head{padding:16px 16px 10px}.ex-tools{padding:0 16px 12px}
+  .ex-box #exportColumnsList{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 16px!important}
+  .ex-foot{flex-direction:column;align-items:stretch;gap:9px;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}.ex-go{height:50px}
+}
+
+/* cards, table and totals: no wasted space */
+body.pa-shell #main .orders-kpi-grid .order-kpi-card{min-height:0!important;height:auto!important}
+body.pa-shell .order-kpi-card .kpi-top .kpi-icon{align-self:center}
+body.pa-shell .orders-table{width:100%!important;min-width:0!important}
+body.pa-shell .orders-table tr>*{min-width:0!important}
+body.pa-shell .orders-table :is(th,td):is(:nth-child(4),:nth-child(5),:nth-child(9),:nth-child(10),:nth-child(11)){white-space:nowrap}
+body.pa-shell .orders-table td:nth-child(11) .btn{width:32px!important;height:32px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0 2px!important;font-size:12.5px!important}
+body.pa-shell .orders-table td:nth-child(12){font-size:11.5px!important}
+body.pa-shell .orders-totals-bar{display:flex!important;justify-content:flex-end;gap:18px!important;min-height:0!important;margin:0!important;padding:9px 6px!important;border:0!important;background:none!important;box-shadow:none!important}
+body.pa-shell .orders-totals-bar .total-pill{display:flex!important;align-items:baseline;gap:7px;min-width:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;font-size:13px}
+body.pa-shell .orders-totals-bar .total-pill :is(span,b){margin:0!important;font-size:13px!important}
+@media(max-width:1100px){body.pa-shell .orders-table{min-width:980px!important}}

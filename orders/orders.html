@@ -17,7 +17,7 @@
 <!-- Page CSS -->
 <link href="orders.css?v=2026.08.24.5" rel="stylesheet"/>
 <link href="/css/petro-admin-refresh.css?v=20261110.2" rel="stylesheet"/><link href="/css/petro-professional-v16.css?v=16.1" rel="stylesheet"/><link href="/css/petro-oms-final-compact.css?v=20261110.4" rel="stylesheet"/><link rel="stylesheet" href="orders-premium.css?v=20261110.8"/>
-<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261228.2"></script></head>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261230.1"></script><link href="/css/petro-orders-page.css?v=20261230.1" rel="stylesheet"/></head>
 <body data-petro-page="Orders Management">
 <!-- SIDEBAR -->
 <aside id="sidebar">
@@ -211,87 +211,20 @@
 </div>
 </section>
 <!-- FILTER SECTION -->
-<section class="filters-box">
-<div class="filter-card-head">
-<div>
-<h3>
-<i class="fa-solid fa-filter"></i>
-
-                        Search &amp; Filter Orders
-
-                    </h3>
-<p>Use filters to find specific orders quickly.</p>
+<section class="filters-box of-box" aria-label="Order filters">
+<div class="of-top">
+<div class="of-chips" id="periodChips" role="group" aria-label="Period"><button type="button" data-p="today">Today</button><button type="button" data-p="yesterday">Yesterday</button><button type="button" data-p="week">Last 7 days</button><button type="button" data-p="month">This month</button><button type="button" data-p="last">Last month</button><button type="button" data-p="all">All time</button></div>
+<button class="of-clear" id="clearFiltersBtn" onclick="clearAllFilters()" type="button"><i class="fa-solid fa-rotate-left"></i> Clear</button>
 </div>
-<button class="btn btn-clear" id="clearFiltersBtn" onclick="clearAllFilters()">
-<i class="fa-solid fa-xmark"></i>
-
-                    Clear All
-
-                </button>
-</div>
-<div class="filter-divider"></div>
-<div class="filter-grid">
-<div class="filter-field">
-<label for="dateFrom">From Date</label>
-<div class="input-icon-wrap">
-<input class="form-control" id="dateFrom" type="date"/>
-</div>
-</div>
-<div class="filter-field">
-<label for="dateTo">To Date</label>
-<div class="input-icon-wrap">
-<input class="form-control" id="dateTo" type="date"/>
-</div>
-</div>
-<div class="filter-field">
-<label for="filterStatus">Status</label>
-<select class="form-control" id="filterStatus">
-<option value="">All Status</option>
-<option value="Pending">Pending</option>
-<option value="Quotation Sent">Quotation Sent</option>
-<option value="Payment Received">Payment Received</option>
-<option value="Partial Delivered">Partial Delivered</option>
-<option value="Delivered">Delivered</option>
-<option value="Hold">Hold</option>
-<option value="Cancelled">Cancelled</option>
-</select>
-</div>
-<div class="filter-field">
-<label for="filterType">Type</label>
-<select class="form-control" id="filterType">
-<option value="">All Types</option>
-<option value="Primary">Primary</option>
-<option value="Secondary">Secondary</option>
-</select>
-</div>
-<div class="filter-field filter-search">
-<label for="searchBox">Search</label>
-<div class="search-wrap">
-<i class="fa-solid fa-magnifying-glass"></i>
-<input class="form-control" id="searchBox" placeholder="Search Order No / Party Name" type="text"/>
-</div>
-</div>
-<div class="filter-field">
-<label for="salesmanFilter">Salesman</label>
-<select class="form-control" id="salesmanFilter">
-<option value="">All Salesmen</option>
-</select>
-</div>
-<div class="filter-field">
-<label for="distributorFilter">Distributor</label>
-<select class="form-control" id="distributorFilter">
-<option value="">All Distributors</option>
-</select>
-</div>
-<div class="filter-field filter-action">
-<label> </label>
-<button class="btn btn-petro w-100" onclick="applyFiltersAndRender()">
-<i class="fa-solid fa-filter"></i>
-
-                        Apply
-
-                    </button>
-</div>
+<div class="of-grid">
+<label>From date<input id="dateFrom" type="date"/></label>
+<label>To date<input id="dateTo" type="date"/></label>
+<label>Salesman<select id="salesmanFilter"><option value="">All salesmen</option></select></label>
+<label>Status<select id="filterStatus"><option value="">All statuses</option><option>Pending</option><option>Quotation Sent</option><option>Payment Received</option><option>Partial Delivered</option><option>Delivered</option><option>Hold</option><option>Cancelled</option></select></label>
+<label>State<select id="stateFilter"><option value="">All states</option></select></label>
+<label>Type<select id="filterType"><option value="">Primary + Secondary</option><option>Primary</option><option>Secondary</option></select></label>
+<label>Distributor<select id="distributorFilter"><option value="">All distributors</option></select></label>
+<label>Search<input id="searchBox" placeholder="Order no., party, mobile" type="search"/></label>
 </div>
 </section>
 <!-- ORDERS TABLE -->
@@ -363,35 +296,19 @@
 </main>
 <!-- EXPORT MODAL -->
 <div class="modal-overlay" id="exportModal" style="display:none;">
-<div class="modal-box export-modal-box">
-<div class="modal-head">
-<div>
-<h4>Download Custom Report</h4>
-<p>Select columns and download filtered data in CSV format.</p>
+<div class="modal-box export-modal-box ex-box" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+<div class="ex-head">
+<div><h4 id="exportTitle">Download orders</h4><p id="exportRowInfo"></p></div>
+<button aria-label="Close" class="ex-x" onclick="closeExportModal()" type="button"><i class="fa-solid fa-xmark"></i></button>
 </div>
-<button class="btn modal-close-btn" onclick="closeExportModal()">
-<i class="fa-solid fa-xmark"></i>
-</button>
-</div>
-<input class="form-control mb-3" id="columnSearch" oninput="renderExportColumns()" placeholder="Search columns..." type="text"/>
-<div class="export-top-bar">
-<label class="export-select-all">
-<input id="selectAllColumns" onchange="toggleAllColumns(this)" type="checkbox"/>
-
-                    Select All Columns
-
-                </label>
-<b id="selectedColumnCount">0 Selected</b>
+<div class="ex-tools">
+<input id="columnSearch" oninput="renderExportColumns()" placeholder="Search columns" type="search" aria-label="Search columns"/>
+<label class="ex-all"><input id="selectAllColumns" onchange="toggleAllColumns(this)" type="checkbox"/> All columns</label>
 </div>
 <div id="exportColumnsList"></div>
-<div class="export-btn-wrap">
-<button class="btn btn-light w-50" onclick="closeExportModal()">Cancel</button>
-<button class="btn btn-petro w-50" onclick="downloadCustomCSV()">
-<i class="fa-solid fa-download"></i>
-
-                    Download CSV
-
-                </button>
+<div class="ex-foot">
+<b id="selectedColumnCount"></b>
+<button class="ex-go" id="exportDownloadBtn" onclick="downloadCustomCSV()" type="button"><i class="fa-solid fa-download"></i> Download CSV</button>
 </div>
 </div>
 </div>
@@ -441,7 +358,9 @@
 <script src="/js/petro-activity.js?v=20261228.2"></script>
 <script src="/js/petro-users.js?v=20261219.1"></script>
     <script src="/js/petro-profile.js?v=20261117.team1"></script>
-<script src="orders.js?v=20261228.2"></script>
+<script src="/js/petro-team-targets.js?v=20261228.2"></script>
+<script src="/js/petro-order-fields.js?v=20261230.1"></script>
+<script src="orders.js?v=20261230.1"></script>
 <!-- Global OMS Subscription & Renewal Manager -->
 <script src="/js/subscription-manager.js?v=20261212.1"></script>
 <script src="/js/petro-admin-mobile.js?v=20261205.4"></script></body>

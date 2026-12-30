@@ -48,13 +48,41 @@
     return el;
   }
 
+  /* Greeting on the Dashboard only. Other pages show their own title here, not again below. */
+  const TITLES = {
+    '/orders/orders.html': ['Orders', 'Track, filter and manage all customer orders'],
+    '/users/users.html': ['Customers & Parties', 'Customers by mobile number, with their full order history'],
+    '/dashboard/sales.html': ['Product Sales', 'Which product sold how much, by whom, when, and how much is delivered'],
+    '/visits/all-visit.html': ['Visit Records', 'Every field visit, with its selfie and order file'],
+    '/visits/dashboard.html': ['Visit Performance', 'Targets, conversion and salesperson performance'],
+    '/team.html': ['Users & Team', 'Sales accounts, visit team, daily targets and admin access'],
+    '/activity.html': ['Activity Logs', 'Who did what: every order, status, bill and login'],
+    '/admin-profile.html': ['My Profile', 'Your account details'],
+  };
+  const PAGE_HEADS = '.petro-orders-title,.sr-head,.customers-heading,.topbar,.dashboard-head';
+  function headline(first) {
+    const t = TITLES[location.pathname];
+    return t ? `<h1>${esc(t[0])}</h1><small>${esc(t[1])}</small>` : `<b>${greeting()}, ${esc(first)}</b><small>${today()}</small>`;
+  }
+  function liftPageHead(top) {
+    if (!TITLES[location.pathname]) return;
+    const head = document.querySelector(PAGE_HEADS);
+    if (!head) return;
+    const box = head.querySelector('.tb-actions,.head-actions') || head;
+    const actions = [...box.children].filter(x => x.matches('button,a') && !x.matches('.solid'));
+    if (!actions.length || head.matches('.dashboard-head')) { head.classList.add('pa-lifted'); return; }
+    const holder = document.createElement('div'); holder.className = 'pa-page-actions'; holder.append(...actions);
+    actions.forEach(a => { if (!a.title) a.title = a.textContent.trim(); });
+    top.querySelector('.pa-top-right').prepend(holder); head.classList.add('pa-lifted');
+  }
+
   function topbar() {
     const name = ls('adminName') || ls('loggedAdmin') || 'Admin', email = ls('adminEmail'), r = role().replace(/_/g, ' ');
     const el = document.createElement('header');
     el.className = 'pa-top';
     el.innerHTML = `<div class="pa-top-left">
         <button type="button" class="pa-burger" aria-label="Show or hide menu" title="Show / hide menu" aria-expanded="true"><i class="fa-solid fa-bars"></i></button>
-        <div class="pa-hello"><b>${greeting()}, ${esc(name.split(' ')[0])}</b><small>${today()}</small></div>
+        <div class="pa-hello">${headline(name.split(' ')[0])}</div>
       </div>
       <div class="pa-top-right">
         <div class="pa-profile">
@@ -102,18 +130,10 @@
     const scrim = document.createElement('div');
     scrim.className = 'pa-scrim';
     scrim.addEventListener('click', () => b.classList.remove('pa-open'));
-    b.insertBefore(topbar(), b.firstChild);
+    const top = topbar(); liftPageHead(top);
+    b.insertBefore(top, b.firstChild);
     b.insertBefore(sidebar(), b.firstChild);
     b.appendChild(scrim);
-    if (b.classList.contains('pa-visits')) {
-      const heads = { '/visits/all-visit.html': ['Visit Records', 'Every field visit from the Google Sheet — filter, search, open selfie / order files.', 'fa-location-dot'], '/visits/dashboard.html': ['Visit Performance', 'Targets, conversion, map and salesperson performance for field visits.', 'fa-chart-pie'] };
-      const h = heads[location.pathname], box = document.querySelector('.content');
-      if (h && box && !box.querySelector('.pa-page-head') && location.pathname !== '/visits/dashboard.html') {
-        const d = document.createElement('div'); d.className = 'pa-page-head';
-        d.innerHTML = `<span class="pa-page-icon"><i class="fa-solid ${h[2]}"></i></span><div><h1>${esc(h[0])}</h1><p>${esc(h[1])}</p></div>`;
-        box.insertBefore(d, box.firstChild);
-      }
-    }
     window.addEventListener('resize', () => { if (innerWidth > 992) b.classList.remove('pa-open'); });
   }
 

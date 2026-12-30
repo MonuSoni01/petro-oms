@@ -44,18 +44,19 @@
 .visit-field label{min-height:0;margin-bottom:5px;align-items:center}
 .visit-field select.is-locked{appearance:none;-webkit-appearance:none;pointer-events:none;background:#e9f6f4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512' fill='%23087b75'%3E%3Cpath d='M144 144v48h160v-48a80 80 0 0 0-160 0zM80 192v-48a144 144 0 0 1 288 0v48h16a64 64 0 0 1 64 64v192a64 64 0 0 1-64 64H64a64 64 0 0 1-64-64V256a64 64 0 0 1 64-64z'/%3E%3C/svg%3E") no-repeat right 12px center/13px;border-color:#a9d6d0;color:#07564f;font-weight:700}
 @media(max-width:640px){
-  .visit-section{padding:8px 0 20px}
-  .form-card{padding:12px 11px 14px}
-  .visit-grid{gap:11px 10px}
-  .visit-field label{min-height:0;margin-bottom:4px;font-size:13px}
+  .visit-section{padding:12px 0 24px}
+  .form-card{padding:18px 15px 20px}
+  .visit-grid{gap:18px 14px}
+  .visit-field label{min-height:0;margin-bottom:7px;font-size:13.5px;gap:7px}
   .visit-field label>i{margin-top:0}
-  .visit-field input,.visit-field select,.selfie-box,.upload-box{min-height:46px;height:46px;border-radius:11px;font-size:16px}
+  .visit-field input,.visit-field select,.selfie-box,.upload-box{min-height:48px;height:48px;border-radius:12px;font-size:16px}
   .selfie-box,.upload-box{font-size:14px}
-  .visit-field textarea{min-height:76px;padding:10px 12px;font-size:16px}
-  .lookup-row{margin-top:-4px}
-  .visit-footer{margin-top:12px;gap:8px}
-  .visit-submit{min-height:50px;font-size:15px}
+  .visit-field textarea{min-height:88px;padding:12px 14px;font-size:16px}
+  .lookup-row{margin-top:-8px}
+  .visit-footer{margin-top:20px;gap:10px}
+  .visit-submit{min-height:52px;font-size:15.5px}
 }
+@media(max-width:350px){.form-card{padding:14px 11px 16px}.visit-grid{gap:16px 10px}}
 
 /* today's order linked to this visit */
 .visit-field.linked-order{flex-direction:row;align-items:center;gap:11px;padding:11px 12px;border:1px solid #a9e0c0;border-radius:12px;background:#effaf4;color:#0f3b27}
