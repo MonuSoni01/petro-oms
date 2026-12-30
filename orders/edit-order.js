@@ -100,6 +100,20 @@ const els = {
    ROLE
 ========================================================= */
 
+    /* Distributor: only for Secondary orders, only names mapped to the salesman (plus the one already saved). */
+    function fillDistributors(current) {
+        const el = els.distributor;
+        if (!el) return;
+        const who = els.salesman?.value || loadedOrderData?.salesman || loadedOrderData?.partyDetails?.salesman || "";
+        const names = [...(window.PetroUsers?.distributorsFor(who) || [])];
+        const now = String(current || "").trim();
+        if (now && now !== "-" && !names.some(n => n.toLowerCase() === now.toLowerCase())) names.unshift(now);
+        el.replaceChildren(new Option(names.length ? "Select distributor" : "No distributor mapped", ""), ...names.map(n => new Option(n, n)));
+        el.value = names.find(n => n.toLowerCase() === now.toLowerCase()) || "";
+        el.closest(".field").hidden = els.partyType?.value === "Primary";
+    }
+    document.addEventListener("change", e => { if (e.target === els.partyType) fillDistributors(els.distributor?.value); });
+
 function role() {
 
     let r = (
@@ -616,15 +630,10 @@ async function loadOrder() {
         }
 
 
-        if (els.distributor) {
-
-            els.distributor.value =
-                o.distributor ||
-                o.distributorName ||
-                party.distributor ||
-                party.transport ||
-                "";
-        }
+        const transport = String(party.transport || "").trim();
+        const saved = o.distributor || o.distributorName || party.distributor || "";
+        fillDistributors(saved || (window.PetroUsers?.allDistributors().includes(transport) ? transport : ""));
+        window.PetroUsers?.loadDistributorFile().then(() => fillDistributors(els.distributor.value || saved));
 
 
         if (els.city) {
@@ -2061,8 +2070,9 @@ async function () {
 
 
             distributor:
-                els.distributor?.value.trim() ||
-                ""
+                els.partyType?.value === "Primary"
+                    ? ""
+                    : els.distributor?.value.trim() || ""
         };
 
 

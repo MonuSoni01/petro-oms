@@ -116,20 +116,8 @@ const orderNotes = document.getElementById("orderNotes");
 const tbody = document.getElementById('tbody');
 // const money = n => (Number(n) || 0).toFixed(2);
 
-const SALESMAN_PREFIX = {
-    "Sariya Murtuza": "SM",
-    "Roshan Sharma": "RS",
-    "Amit Soni": "AS",
-    "Ankit Kalra": "AK",
-    "Vivek Srivastava": "VS",
-    "Rup Ranjan Bora": "RRB", 
-    "Prince Gupta" : "PG",
-    "Shubham Meena" : "SS",
-    "Sumanta Kumar" : "SK",
-    "Sonia": "SN"
-};
-// Salesmen are managed on the Users & Team page (database). The list above is only a fallback.
-if (window.PetroUsers) Object.assign(SALESMAN_PREFIX, window.PetroUsers.prefixMap());
+// Salesmen, prefixes and distributors come from the Users & Team page (database). Nothing to edit here.
+const SALESMAN_PREFIX = { ...(window.PetroUsers?.prefixMap() || {}) };
 // The signed-in salesman always has a prefix, even before the team list has loaded.
 if (localStorage.getItem("user_role") === "sales" && localStorage.getItem("salesmanPrefix")) {
     SALESMAN_PREFIX[localStorage.getItem("loggedSalesman")] = localStorage.getItem("salesmanPrefix");
@@ -137,67 +125,13 @@ if (localStorage.getItem("user_role") === "sales" && localStorage.getItem("sales
 if (window.PetroUsers) window.PetroUsers.onChange(() => Object.assign(SALESMAN_PREFIX, window.PetroUsers.prefixMap()));
 
 // ================= SALESMAN → DISTRIBUTOR MAPPING =================
-//
-// Mapping is loaded from: Asm-Distributor.json 
-
-let asmDistributorMap = {};
-
+// Mapped on the Users & Team page. Refreshed when the team list changes.
 async function loadAsmDistributorMap() {
-    if (!distributor) return;
-
-    try {
-        const response = await fetch("./Asm-Distributor.json", {
-            cache: "no-store"
-        });
-
-        if (!response.ok) {
-            throw new Error(`Asm-Distributor.json HTTP ${response.status}`);
-        }
-
-        asmDistributorMap = await response.json();
-
-        // Distributors edited on the Users & Team page win over the JSON file
-        if (window.PetroUsers) Object.assign(asmDistributorMap, window.PetroUsers.distributorMap());
-
-        refreshDistributorState();
-
-    } catch (error) {
-        if (window.PetroUsers && Object.keys(window.PetroUsers.distributorMap()).length) {
-            asmDistributorMap = window.PetroUsers.distributorMap();
-            refreshDistributorState();
-            return;
-        }
-        console.warn("Distributor mapping could not be loaded:", error);
-        setTimeout(() => showPetroMessage("warning", "Distributor Mapping Unavailable", "Distributor list could not be loaded. You can still continue with a Primary order."), 0);
-
-        distributor.innerHTML =
-            '<option value="">Distributor Mapping Not Loaded</option>';
-
-        distributor.disabled = true;
-    }
+    if (!distributor || !window.PetroUsers) return;
+    await window.PetroUsers.loadDistributorFile();
+    refreshDistributorState(distributor.value);
 }
-
-function normalizeDistributorList(value) {
-    if (!Array.isArray(value)) return [];
-
-    return value
-        .map(item => {
-            if (typeof item === "string") return item.trim();
-
-            if (item && typeof item === "object") {
-                return String(
-                    item.name ??
-                    item.distributor ??
-                    item.distributorName ??
-                    item.partyName ??
-                    ""
-                ).trim();
-            }
-
-            return "";
-        })
-        .filter(Boolean);
-}
+window.PetroUsers?.onChange(() => refreshDistributorState(distributor?.value));
 
 function populateDistributorDropdown(salesmanName, selectedValue = "") {
     if (!distributor) return;
@@ -212,14 +146,12 @@ function populateDistributorDropdown(salesmanName, selectedValue = "") {
         return;
     }
 
-    const list = normalizeDistributorList(
-        asmDistributorMap?.[salesmanName]
-    );
+    const list = window.PetroUsers?.distributorsFor(salesmanName) || [];
 
     const defaultOption = document.createElement("option");
     defaultOption.value = "";
     defaultOption.textContent =
-        list.length ? "Select Distributor" : "No Distributor Mapped";
+        list.length ? "Select distributor" : "No distributor mapped. Ask admin to add one.";
 
     distributor.appendChild(defaultOption);
 
@@ -275,17 +207,11 @@ function refreshDistributorState(selectedValue = "") {
     const type = partyType?.value?.trim() || "";
     const salesmanName = salesman?.value?.trim() || "";
 
-    // Primary orders do not require a distributor.
-    if (type === "Primary") {
-        distributor.innerHTML = '<option value="">Not Required for Primary</option>';
-        distributor.value = "";
-        distributor.disabled = true;
-        return;
-    }
-
-    // Until Secondary is selected, keep Distributor disabled.
+    // Only Secondary orders have a distributor; the box is hidden for everything else.
+    const box = distributor.closest(".form-field");
+    if (box) box.hidden = type !== "Secondary";
     if (type !== "Secondary") {
-        distributor.innerHTML = '<option value="">Select Party Type First</option>';
+        distributor.innerHTML = '<option value=""></option>';
         distributor.value = "";
         distributor.disabled = true;
         return;

@@ -125,6 +125,7 @@
     if (document.querySelector('.pa-side')) return;
     const b = document.body;
     b.classList.add('pa-shell');
+    const flat = document.createElement('link'); flat.rel = 'stylesheet'; flat.href = '/css/petro-admin-flat.css?v=20261230.2'; document.body.appendChild(flat);
     try { if (localStorage.getItem('petro_admin_sidebar_mini') === '1') b.classList.add('pa-mini'); } catch (_) {}
     if (location.pathname.startsWith('/visits/')) b.classList.add('pa-visits');
     const scrim = document.createElement('div');

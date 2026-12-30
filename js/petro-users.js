@@ -35,7 +35,10 @@
     { name: "Prince Gupta", prefix: "PG" },
     { name: "Shubham Meena", prefix: "SS" },
     { name: "Sumanta Kumar", prefix: "SK" },
-    { name: "Sonia", prefix: "SN" }
+    { name: "Sonia", prefix: "SN" },
+    { name: "Parmeshwar Kumar", prefix: "PK" },
+    { name: "Shubham Das", prefix: "SD" },
+    { name: "Satyam Mishra", prefix: "SP" }
   ];
   /* Old prefixes that may still exist on past orders */
   var EXTRA_PREFIX = { "Roshan Sharma": "RS" };
@@ -134,6 +137,7 @@
       mobile: d.mobile || "",
       email: d.email || "",
       distributors: Array.isArray(d.distributors) ? d.distributors : [],
+      distributorsSet: d.distributorsSet === true,
       hasPassword: !!(d.passwordHash || d.password),
       note: d.note || "",
       dailySalesTarget: Number.isFinite(Number(d.dailySalesTarget)) ? Math.max(0, Number(d.dailySalesTarget)) : 0,
@@ -173,6 +177,27 @@
     var map = {};
     salesmen().forEach(function (s) { if (s.distributors && s.distributors.length) map[s.name] = s.distributors.slice(); });
     return map;
+  }
+
+  /* Distributors come from Users & Team. The old file is used only for a salesman whose list was never saved there. */
+  var fileMap = null, fileLoad = null;
+  function loadDistributorFile() {
+    if (fileMap) return Promise.resolve(fileMap);
+    if (!fileLoad) fileLoad = fetch("/Asm-Distributor.json").then(function (r) { return r.json(); }).then(function (j) { return fileMap = j; }).catch(function () { fileLoad = null; return {}; });
+    return fileLoad;
+  }
+  function distributorsFor(name) {
+    var s = salesmen().filter(function (x) { return x.nameLower === lower(name); })[0];
+    if (s && (s.distributors.length || s.distributorsSet)) return s.distributors.slice();
+    var k = Object.keys(fileMap || {}).filter(function (n) { return lower(n) === lower(name); })[0];
+    return k ? fileMap[k].map(String) : [];
+  }
+  function allDistributors() {
+    var seen = {}, out = [];
+    salesmen().map(function (s) { return s.name; }).concat(Object.keys(fileMap || {})).forEach(function (n) {
+      distributorsFor(n).forEach(function (d) { d = String(d).replace(/\s+/g, " ").trim(); var k = d.toLowerCase().replace(/[^a-z0-9]/g, ""); if (k && !seen[k]) { seen[k] = 1; out.push(d); } });
+    });
+    return out.sort(function (a, b) { return a.localeCompare(b, undefined, { sensitivity: "base" }); });
   }
 
   var loading = null;
@@ -320,6 +345,9 @@
     activeSalesmen: activeSalesmen,
     prefixMap: prefixMap,
     distributorMap: distributorMap,
+    distributorsFor: distributorsFor,
+    allDistributors: allDistributors,
+    loadDistributorFile: loadDistributorFile,
     isManaged: function () { var c = readCache(); return !!(c && isManaged(c.salesmen)); },
     loadSalesmen: loadSalesmen,
     cacheSnapshot: function(snapshot){var list=[];snapshot.forEach(function(d){list.push(normalizeSalesman(d.id,d.data()||{}));});writeCache(list);notify();return list;},

@@ -25,9 +25,9 @@ if(location.pathname==='/orders/edit-order.html'&&!admin()&&!sales()){
 /* v5: one admin shell (sidebar + top bar + profile menu) on every admin page */
 const shellPages=adminOnly.concat(['/visits/all-visit.html','/visits/dashboard.html']);
 if(admin()&&shellPages.includes(location.pathname)){
-  const l=document.createElement('link');l.rel='stylesheet';l.href='/css/petro-admin-shell.css?v=20261230.1';(document.head||document.documentElement).appendChild(l);
+  const l=document.createElement('link');l.rel='stylesheet';l.href='/css/petro-admin-shell.css?v=20261230.2';(document.head||document.documentElement).appendChild(l);
   const f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap';(document.head||document.documentElement).appendChild(f);
-  const s=document.createElement('script');s.src='/js/petro-admin-shell.js?v=20261230.1';(document.head||document.documentElement).appendChild(s);
+  const s=document.createElement('script');s.src='/js/petro-admin-shell.js?v=20261230.2';(document.head||document.documentElement).appendChild(s);
 }
 function mount(){
  if(!admin())return;

@@ -24,7 +24,7 @@
     for (const o of orders) {
       if (seen.has(o.id)) continue; seen.add(o.id);
       const p = o.party || o.partyDetails || {};
-      const base = { id: o.id, no: str(o.orderNo) || o.id, date: day(o), salesman: F.salesman(o) || 'Name missing', party: str(p.name || p.partyName || o.partyName || o.customerName) || 'Unknown party',
+      const base = { id: o.id, no: str(o.orderNo) || o.id, date: day(o), salesman: F.salesman(o) || 'No name on order', party: str(p.name || p.partyName || o.partyName || o.customerName) || 'Unknown party',
         mobile: str(p.mobile || o.mobile), city: str(p.city || o.city), state: stateOf(o, cities), type: F.type(o), status: S.key(o.status) };
       for (const i of Array.isArray(o.items) ? o.items : []) {
         const code = str(i.code ?? i.productCode ?? i.itemCode).toUpperCase(), m = master[code];
@@ -37,7 +37,7 @@
   const terms = v => low(v).split(',').map(x => x.trim()).filter(Boolean);
   function matches(l, f, skip) {
     const q = skip === 'product' ? [] : f.product;
-    return (!f.from || l.date && l.date >= f.from) && (!f.to || l.date && l.date <= f.to) && (!f.salesman || low(l.salesman) === low(f.salesman === '-' ? 'Name missing' : f.salesman)) &&
+    return (!f.from || l.date && l.date >= f.from) && (!f.to || l.date && l.date <= f.to) && (!f.salesman || low(l.salesman) === low(f.salesman === '-' ? 'No name on order' : f.salesman)) &&
       (!f.status || l.status === f.status) && (!f.state || l.state === f.state) && (skip === 'cat' || !f.cat || l.cat === f.cat) && (!f.type || l.type === f.type) &&
       (!f.party || low(l.party + ' ' + l.mobile + ' ' + l.city).includes(f.party)) && (!f.order || low(l.no).includes(f.order)) &&
       (!q.length || q.some(t => f.exact ? low(l.code) === t : low(l.code).includes(t) || low(l.name).includes(t)));
@@ -63,26 +63,11 @@
     }
     return [...m.values()];
   }
-  /** Targets: active team, plus switched-off people who still booked orders in the period. */
-  function targets(orders, team, from, to, person) {
-    const days = w.PetroTeamTargets.workingDays(from, to), acc = new Map(team.map(t => [t.prefix, { orders: 0, value: 0 }])), seen = new Set();
-    for (const o of orders) {
-      const k = day(o); if (seen.has(o.id) || S.key(o.status) === 'cancelled' || !k || k < from || k > to) continue;
-      const px = str(o.orderNo).split('-')[0].toUpperCase(), t = team.find(x => x.prefix === px) || team.find(x => low(x.name) === low(o.salesman));
-      if (!t) continue; seen.add(o.id);
-      const a = acc.get(t.prefix); a.orders++; a.value += (Array.isArray(o.items) ? o.items : []).reduce((n, i) => n + amount(i), 0);
-    }
-    const rows = team.filter(t => (!person || t.prefix === person) && (t.status === 'active' || acc.get(t.prefix).orders)).map(t => {
-      const a = acc.get(t.prefix), on = t.status === 'active';
-      return { name: t.name, on, ...a, saleTarget: on ? num(t.dailySalesTarget) * days : 0, orderTarget: on ? num(t.dailyOrderTarget) * days : 0 };
-    });
-    return { days, rows };
-  }
-  w.PetroSalesReport = { toLines, matches, group, targets, amount, stateOf };
+  w.PetroSalesReport = { toLines, matches, group, amount, stateOf };
   if (!$('report')) return;
 
   /* ---------- page ---------- */
-  let orders = [], lines = [], shown = [], cities = new Map(), team = [], tab = 'product', sort = { by: 'sale', dir: -1 }, page = 1, SIZE = 20, ready = false;
+  let orders = [], lines = [], shown = [], cities = new Map(), tab = 'product', sort = { by: 'sale', dir: -1 }, page = 1, SIZE = 20, ready = false;
   const opened = new Set();
   const COLS = [['orders', 'Orders', g => g.orders.size, cnt], ['qty', 'Quantity', g => g.qty, null], ['sale', 'Sale value', g => g.sale, rs], ['delivered', 'Delivered', g => g.delivered, rs], ['open', 'Not delivered', g => g.open, rs], ['cancelled', 'Cancelled', g => g.cancelled, rs]];
   const units = g => [...g.units].sort((a, b) => b[1] - a[1]).map(([u, q]) => cnt(q) + ' ' + esc(u)).join(', ') || '—';
@@ -169,16 +154,6 @@
     $('trend').innerHTML = `<div class="sr-bars">${keys.map(k => `<div tabindex="0" role="img" aria-label="${name(k)}: ${rs(v[k])}" data-tip="${name(k)}: ${rs(v[k])}"><i style="height:${max > 0 ? Math.max(0, (v[k] || 0) / max * 88) : 0}%"></i></div>`).join('')}</div><div class="sr-x"><span>${name(keys[0])}</span>${keys.length > 4 ? `<span>${name(keys[Math.floor(keys.length / 2)])}</span>` : ''}${keys.length > 1 ? `<span>${name(keys[keys.length - 1])}</span>` : ''}</div>`;
   }
 
-  /* ---------- targets ---------- */
-  function drawTargets() {
-    const from = $('targetSalesFrom').value, to = $('targetSalesTo').value;
-    if (!from || !to || from > to) { $('targetSalesStatus').textContent = '"From date" must be before "To date".'; $('targetSalesBody').innerHTML = ''; return; }
-    const { days, rows } = targets(orders, team, from, to, $('targetSalesPerson').value), pct = (a, t) => t ? (a / t * 100).toFixed(1) + '%' : '—';
-    const none = rows.length && rows.every(r => !r.saleTarget && !r.orderTarget);
-    $('targetSalesStatus').innerHTML = `${days} working days · ${rows.filter(r => r.on).length} active salespeople` + (none ? ' · No targets set yet. Set them in <a href="/team.html?tab=sales">Users &amp; Team</a>.' : '');
-    $('targetSalesBody').innerHTML = rows.sort((a, b) => b.value - a.value || a.name.localeCompare(b.name)).map(r => `<tr><td><b>${esc(r.name)}</b>${r.on ? '' : '<span class="sr-off">Disabled</span>'}</td><td class="n">${rs(r.value)}</td><td class="n">${r.saleTarget ? rs(r.saleTarget) : '—'}</td><td class="n">${pct(r.value, r.saleTarget)}</td><td class="n">${r.saleTarget ? rs(Math.max(0, r.saleTarget - r.value)) : '—'}</td><td class="n">${cnt(r.orders)}</td><td class="n">${r.orderTarget ? cnt(r.orderTarget) : '—'}</td><td class="n">${pct(r.orders, r.orderTarget)}</td></tr>`).join('') || '<tr><td colspan="8" class="sr-empty">No salespeople found.</td></tr>';
-  }
-
   /* ---------- export (current tab, all rows) ---------- */
   function table() {
     const plain = g => [...g.units].map(([u, q]) => q + ' ' + u).join(', ');
@@ -227,24 +202,21 @@
     else if (p) { page = +p.dataset.page; report(); $('tabs').scrollIntoView({ block: 'nearest' }); }
     else if (o) { const k = o.dataset.open; opened.has(k) ? opened.delete(k) : opened.add(k); report(); $('report').querySelector(`[data-open="${CSS.escape(k)}"]`)?.focus(); }
   });
-  ['targetSalesFrom', 'targetSalesTo', 'targetSalesPerson'].forEach(id => $(id).addEventListener('change', drawTargets));
 
   async function load(force) {
     ready = false; $('report').innerHTML = '<div class="petro-load-row"><span class="petro-spin"></span> Loading orders…</div>';
     try {
-      const [snap] = await Promise.all([w.PetroReads.allOrders(w.firebase.firestore(), { force: !!force }),
+      const [list] = await Promise.all([F.loadOrders(w.firebase.firestore(), { force: !!force }),
         F.loadCities().then(m => { cities = m; }),
         F.loadTeam(force)]);
-      orders = snap.docs.map(d => ({ ...d.data(), id: d.id })); team = w.PetroUsers.salesmen(); lines = toLines(orders, w.itemMaster || {}, cities); ready = true;
+      orders = list; lines = toLines(orders, w.itemMaster || {}, cities); ready = true;
       const uniq = f => [...new Map(lines.map(f).filter(Boolean).map(v => [low(v), v])).values()].sort((a, b) => a.localeCompare(b));
       F.fillSalesmen($('salesmanFilter'), orders, 'All salespeople'); fill('stateFilter', uniq(l => l.state), 'All states'); fill('statusFilter', S.keys.map(k => [k, S.all[k].label]), 'All statuses');
-      fill('targetSalesPerson', team.map(t => [t.prefix, t.name + (t.status === 'active' ? '' : ' (disabled)')]), 'Whole team');
       $('productList').innerHTML = Object.entries(w.itemMaster || {}).map(([c, i]) => `<option value="${esc(c)}">${esc(i.name)}</option>`).join('');
-      apply(); drawTargets();
+      apply();
     } catch (e) {
-      console.error(e); $('report').innerHTML = '<div class="sr-empty">Orders could not be loaded. Check internet, then use ⋮ → Refresh data.</div>'; $('targetSalesStatus').textContent = 'Orders could not be loaded.';
+      console.error(e); $('report').innerHTML = '<div class="sr-empty">Orders could not be loaded. Check internet, then use ⋮ → Refresh data.</div>';
     }
   }
-  [$('targetSalesFrom').value, $('targetSalesTo').value] = period('month');
   load();
 })(window);

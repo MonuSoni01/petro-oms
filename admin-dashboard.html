@@ -17,7 +17,9 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
 <script src="/js/petro-activity.js?v=20261228.2"></script>
-<script src="/js/petro-users.js?v=20261219.1"></script>
+<script src="/js/petro-users.js?v=20261230.2"></script>
+<script src="/js/petro-team-targets.js?v=20261228.2"></script>
+<script src="/js/petro-order-fields.js?v=20261230.2"></script>
     <script src="/js/petro-profile.js?v=20261117.team1"></script>
 <style>
         :root {
@@ -448,7 +450,7 @@
             }
         }
     </style>
-</link><link href="/css/petro-admin-refresh.css?v=20261110.16" rel="stylesheet"/><link href="/css/petro-admin-premium-compact.css?v=20261110.1" rel="stylesheet"/><link href="/css/petro-oms-final-compact.css?v=20261110.4" rel="stylesheet"/><script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261230.1"></script><link rel="stylesheet" href="/css/petro-login.css?v=20261228.1"></head>
+</link><link href="/css/petro-admin-refresh.css?v=20261110.16" rel="stylesheet"/><link href="/css/petro-admin-premium-compact.css?v=20261110.1" rel="stylesheet"/><link href="/css/petro-oms-final-compact.css?v=20261110.4" rel="stylesheet"/><script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261230.2"></script><link rel="stylesheet" href="/css/petro-login.css?v=20261228.1"></head>
 <body data-petro-page="Admin Dashboard">
 <!-- SIDEBAR -->
 <aside id="sidebar">
@@ -509,32 +511,9 @@
  <article class="petro-chart-card"><div class="petro-chart-head"><h3><i class="fa-solid fa-bullseye"></i> Today in the Field</h3><span id="erpVisitSync">Google Sheet</span></div><div id="erpVisitTodayBox"><div class="petro-load-row"><span class="petro-spin" role="status" aria-label="Loading"></span> Loading visits…</div></div></article>
 </section>
 <section class="petro-dashboard-quick" aria-label="Quick links"><h3><i class="fa-solid fa-bolt"></i> Quick Actions</h3><div><a href="/orders/orders.html"><i class="fa-solid fa-boxes-stacked"></i> Manage Orders</a><a href="/users/users.html"><i class="fa-solid fa-users"></i> Customers</a><a href="/dashboard/sales.html"><i class="fa-solid fa-chart-column"></i> Product Sales</a><a href="/index1.html"><i class="fa-solid fa-plus-circle"></i> Create Order</a></div></section>
-<div class="petro-recent-pair">
-<!-- PRODUCTS TABLE -->
-<div class="container-fluid mt-4 petro-recent-section">
-<div class="table-card">
-<h4 class="table-title">Recent Product Orders <a class="petro-recent-view" href="/orders/orders.html">View All <i class="fa-solid fa-arrow-right"></i></a></h4>
-<table class="table table-hover mt-3">
-<thead>
-<tr>
-<th>Order ID</th>
-<th>Party Name</th>
-<th>Party Type</th>
-<th>Grand Total</th>
-<th>Status</th>
-<th>Date</th>
-</tr>
-</thead>
-<tbody id="recentProductsBody">
-<tr>
-<td class="empty-row" colspan="6">Loading product orders...</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
+<div class="petro-recent-one">
 <!-- RECENT ORDERS TABLE -->
-<div class="container-fluid mt-4 mb-5 petro-recent-section">
+<div class="petro-recent-section">
 <div class="table-card">
 <h4 class="table-title">Recent Orders <a class="petro-recent-view" href="/orders/orders.html">View All <i class="fa-solid fa-arrow-right"></i></a></h4>
 <table class="table table-hover mt-3">
@@ -542,6 +521,7 @@
 <tr>
 <th>Order ID</th>
 <th>Party Name</th>
+<th>Salesman</th>
 <th>Party Type</th>
 <th>Grand Total</th>
 <th>Status</th>
@@ -550,7 +530,7 @@
 </thead>
 <tbody id="recentOrdersBody">
 <tr>
-<td class="empty-row" colspan="6">Loading recent orders...</td>
+<td class="empty-row" colspan="7">Loading recent orders...</td>
 </tr>
 </tbody>
 </table>
@@ -699,7 +679,7 @@
 
             // Renewal is handled globally by /js/subscription-manager.js
             listenOrders();
-            listenProductOrders();
+            
 
             setInterval(function () {
                 const expiresAt = Number(localStorage.getItem("sessionExpiresAt") || 0);
@@ -796,20 +776,15 @@
             if (tbody) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" class="empty-row">Loading recent orders...</td>
+                        <td colspan="7" class="empty-row">Loading recent orders...</td>
                     </tr>
                 `;
             }
 
-            PetroReads.allOrders(db).then(
-                    function (snap) {
-                        orders = snap.docs.filter(doc=>doc.data().savedAt!=null).map(function (doc) {
-                            return {
-                                id: doc.id,
-                                ...doc.data()
-                            };
-                        }).sort((a,b)=>PetroReads.millis(b.savedAt)-PetroReads.millis(a.savedAt));
-
+            Promise.all([PetroOrderFields.loadOrders(db), PetroOrderFields.loadTeam()]).then(
+                    function ([list]) {
+                        const when = o => PetroReads.millis(o.savedAt || o.createdAt) || Date.parse(getOrderDateString(o)) || 0;
+                        orders = list.sort((a, b) => when(b) - when(a));
                         loadDashboard();
                         loadRecentOrders();
                     },
@@ -819,7 +794,7 @@
                         if (tbody) {
                             tbody.innerHTML = `
                                 <tr>
-                                    <td colspan="6" class="error-row">
+                                    <td colspan="7" class="error-row">
                                         Unable to load orders. Check Firestore rules or index.
                                     </td>
                                 </tr>
@@ -857,10 +832,9 @@
             const days=Array.from({length:7},(_,i)=>{const d=new Date(now);d.setDate(now.getDate()-(6-i));return d;});
             const counts=days.map(d=>list.filter(o=>getOrderDateString(o)===`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`).length);
             const deliveredCounts=days.map(d=>list.filter(o=>/deliver|dispatch/i.test(String(o.status||''))&&!/partial/i.test(String(o.status||''))&&getOrderDateString(o)===`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`).length);
-            const max=Math.max(1,...counts,...deliveredCounts);const px=i=>34+i*72;const py=v=>156-v/max*120;
+            const trend=document.getElementById('petroOrderTrend');const W=Math.max(300,Math.round(trend?.clientWidth||505));const max=Math.ceil(Math.max(4,...counts,...deliveredCounts)/4)*4;const px=i=>40+i*(W-64)/6;const py=v=>170-v/max*150;
             const points=arr=>arr.map((v,i)=>`${px(i)},${py(v)}`).join(' ');
-            const trend=document.getElementById('petroOrderTrend');
-            if(trend){trend.innerHTML=`<div class="petro-trend-legend"><span><i style="background:#0b8e85"></i> Orders</span><span><i style="background:#53bf66"></i> Delivered</span></div><svg viewBox="0 0 505 195" role="img" aria-label="Orders for the last seven dates" preserveAspectRatio="xMidYMid meet">${[0,.25,.5,.75,1].map(fr=>`<line x1="34" x2="478" y1="${py(fr*max)}" y2="${py(fr*max)}" stroke="#e4ecef" stroke-width="1"/><text x="4" y="${py(fr*max)+4}" font-size="11" fill="#81919e">${Math.round(fr*max)}</text>`).join('')}<polyline points="${points(counts)}" fill="none" stroke="#088c83" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${points(deliveredCounts)}" fill="none" stroke="#55ba62" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${counts.map((v,i)=>`<circle cx="${px(i)}" cy="${py(v)}" r="4.3" fill="#fff" stroke="#088c83" stroke-width="2.5"><title>${v} orders</title></circle>`).join('')}${deliveredCounts.map((v,i)=>`<circle cx="${px(i)}" cy="${py(v)}" r="3.4" fill="#fff" stroke="#55ba62" stroke-width="2"><title>${v} delivered</title></circle>`).join('')}${days.map((d,i)=>`<text x="${px(i)}" y="182" text-anchor="middle" font-size="11" fill="#6e8291">${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</text>`).join('')}</svg>`;}
+            if(trend){trend.innerHTML=`<div class="petro-trend-legend"><span><i style="background:#0b8e85"></i> Orders</span><span><i style="background:#15945a"></i> Delivered</span></div><svg viewBox="0 0 ${W} 200" width="${W}" height="200" style="display:block;max-width:100%" role="img" aria-label="Orders for the last seven dates" preserveAspectRatio="xMinYMid meet">${[0,.25,.5,.75,1].map(fr=>`<line x1="34" x2="${W-14}" y1="${py(fr*max)}" y2="${py(fr*max)}" stroke="#e4ecef" stroke-width="1"/><text x="4" y="${py(fr*max)+4}" font-size="12" fill="#81919e">${Math.round(fr*max)}</text>`).join('')}<polyline points="${points(counts)}" fill="none" stroke="#088c83" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${points(deliveredCounts)}" fill="none" stroke="#15945a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${counts.map((v,i)=>`<circle cx="${px(i)}" cy="${py(v)}" r="3" fill="#fff" stroke="#088c83" stroke-width="2"><title>${v} orders</title></circle>`).join('')}${deliveredCounts.map((v,i)=>`<circle cx="${px(i)}" cy="${py(v)}" r="2.6" fill="#fff" stroke="#15945a" stroke-width="2"><title>${v} delivered</title></circle>`).join('')}${days.map((d,i)=>`<text x="${px(i)}" y="192" text-anchor="middle" font-size="12" fill="#6e8291">${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}</text>`).join('')}</svg>`;}
             const top=document.getElementById('petroAdminTopParties');
             if(top){const m=new Map();list.forEach(o=>{const name=String(o.party?.name||o.partyName||o.customerName||'').trim();if(name)m.set(name,(m.get(name)||0)+parseAmount(o.grandTotal));});const sorted=[...m.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);const high=Math.max(1,...sorted.map(x=>x[1]));const enc=x=>{const a=document.createElement('span');a.textContent=x;return a.innerHTML;};top.innerHTML=sorted.map(([n,v],i)=>`<div class="petro-top-party"><div><b>${i+1}. ${enc(n)}</b><strong>₹${Math.round(v).toLocaleString('en-IN')}</strong></div><span><i style="width:${Math.max(3,v/high*100)}%"></i></span></div>`).join('')||'<p class="petro-empty-chart">No party data available.</p>';}
         }
@@ -872,7 +846,7 @@
             const totalUsersEl = document.getElementById("totalUsers");
 
             const validOrders = orders.filter(function (order) {
-                return order && order.orderNo;
+                return order;
             });
 
             const totalSales = validOrders.reduce(function (sum, order) {
@@ -915,7 +889,6 @@
                 .filter(function (order) {
                     return (
                         order &&
-                        order.orderNo &&
                         Number(parseAmount(order.grandTotal)) >= 0
                     );
                 })
@@ -924,7 +897,7 @@
             if (filteredOrders.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="6" class="empty-row">No recent orders found</td>
+                        <td colspan="7" class="empty-row">No recent orders found</td>
                     </tr>
                 `;
                 return;
@@ -936,19 +909,17 @@
                     const partyName = escapeHtml(order.party?.name || order.partyName || "-");
                     const partyType = escapeHtml(order.party?.type || order.partyType || "-");
                     const grandTotal = parseAmount(order.grandTotal);
-                    const status = escapeHtml(PetroStatus.label(order.status));
-                    const date = escapeHtml(getOrderDateString(order) || "-");
+                                        const date = escapeHtml(getOrderDateString(order) || "-");
 
                     return `
                         <tr>
                             <td><a class="petro-order-no-link" href="/orders/orders.html?order=${encodeURIComponent(order.id)}" title="Open complete order details">${orderNo}</a></td>
                             <td>${partyName}</td>
+                            <td>${escapeHtml(PetroOrderFields.salesman(order) || "-")}</td>
                             <td>${partyType}</td>
                             <td>₹${grandTotal.toLocaleString("en-IN")}/-</td>
                             <td>
-                                <span class="status-badge ${getStatusClass(order.status)}">
-                                    ${status}
-                                </span>
+                                ${PetroStatus.pill(order.status)}
                             </td>
                             <td>${date}</td>
                         </tr>
@@ -956,90 +927,6 @@
                 })
                 .join("");
         }
-
-        /* ==============================
-           PRODUCT ORDERS
-        ============================== */
-
-        function listenProductOrders() {
-            const tbody = document.getElementById("recentProductsBody");
-
-            if (tbody) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="empty-row">Loading product orders...</td>
-                    </tr>
-                `;
-            }
-
-            PetroReads.get(db.collection("products").orderBy("createdAt","desc").limit(10),"admin:products:recent10").then(
-                    function (snapshot) {
-                        productOrders = snapshot.docs.map(function (doc) {
-                            return {
-                                id: doc.id,
-                                ...doc.data()
-                            };
-                        });
-
-                        loadRecentProductOrders();
-                    },
-                    function (error) {
-                        console.error("Products snapshot error:", error);
-
-                        if (tbody) {
-                            tbody.innerHTML = `
-                                <tr>
-                                    <td colspan="6" class="error-row">
-                                        Unable to load product orders. Check Firestore rules or index.
-                                    </td>
-                                </tr>
-                            `;
-                        }
-                    }
-                );
-        }
-
-        function loadRecentProductOrders() {
-            const tbody = document.getElementById("recentProductsBody");
-
-            if (!tbody) return;
-
-            if (!productOrders.length) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="empty-row">No product orders found</td>
-                    </tr>
-                `;
-                return;
-            }
-
-            tbody.innerHTML = productOrders
-                .map(function (order) {
-                    const orderNo = escapeHtml(order.partyDetails?.orderNo || order.orderNo || "-");
-                    const partyName = escapeHtml(order.partyDetails?.partyName || order.partyName || "-");
-                    const partyType = escapeHtml(order.partyDetails?.partyType || order.partyType || "-");
-                    const grandTotal = parseAmount(order.grandTotal);
-                    const orderDate = escapeHtml(order.partyDetails?.orderDate || getProductDateString(order) || "-");
-
-                    return `
-                        <tr>
-                            <td><a class="petro-order-no-link" href="/orders/orders.html?order=${encodeURIComponent(order.partyDetails?.orderNo || order.orderNo || order.id)}" title="Open Admin Orders">${orderNo}</a></td>
-                            <td>${partyName}</td>
-                            <td>${partyType}</td>
-                            <td>₹${grandTotal.toLocaleString("en-IN")}/-</td>
-                            <td>
-                                ${PetroStatus.pill(order.status)}
-                            </td>
-                            <td>${orderDate}</td>
-                        </tr>
-                    `;
-                })
-                .join("");
-        }
-
-        /* ==============================
-           HELPERS
-        ============================== */
 
         function getStatusClass(status) {
             return PetroStatus.cls(status);
@@ -1146,5 +1033,5 @@
 <script src="js/script.js"></script>
 <!-- Global OMS Subscription & Renewal Manager -->
 <script src="/js/subscription-manager.js?v=20261212.1"></script>
-<script src="/js/petro-admin-mobile.js?v=20261205.4"></script><script src="/visits/js/app-config.js?v=20261205.1"></script><script src="/js/petro-visit-store.js?v=20261205.6"></script><script src="/js/petro-visit-summary.js?v=20261205.6"></script></body>
+<script src="/js/petro-admin-mobile.js?v=20261205.4"></script><script src="/visits/js/app-config.js?v=20261205.1"></script><script src="/js/petro-visit-store.js?v=20261205.6"></script><script src="/js/petro-visit-summary.js?v=20261230.2"></script></body>
 </html>

@@ -36,7 +36,7 @@
 
     <!-- Product Master -->
     <script src="../product.js"></script>
-<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261230.1"></script><style>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261230.2"></script><style>
 /* Phone: each product is a card, so quantity and amount are visible without side-scrolling */
 @media(max-width:640px){
   table:has(#itemsBody){display:block;min-width:0!important;width:100%!important}
@@ -51,6 +51,8 @@
   #itemsBody .item-row input,#itemsBody .item-row select{width:100%;min-width:0;padding-inline:9px}
   #itemsBody .item-row .remove{width:100%;min-height:42px}
 }
+
+.field[hidden]{display:none!important}
 </style></head>
 
 
@@ -539,12 +541,7 @@
                         </label>
 
 
-                        <input
-                            id="distributor"
-                            type="text"
-                            placeholder="Distributor name"
-                            autocomplete="off"
-                        >
+                        <select id="distributor"></select>
 
                     </div>
 
@@ -1273,7 +1270,7 @@
 
     <script
         type="module"
-        src="edit-order.js?v=20261228.1"
+        src="edit-order.js?v=20261230.2"
     ></script>
 
 
@@ -1296,7 +1293,7 @@
     <script
         src="/js/subscription-manager.js?v=20261212.1"
     ></script>
-    <script src="/js/petro-users.js?v=20261219.1"></script>
+    <script src="/js/petro-users.js?v=20261230.2"></script>
     <script src="/js/petro-order-queue.js?v=20261228.1"></script>
     <script src="/js/petro-activity.js?v=20261228.2"></script>
     <script src="/js/petro-profile.js?v=20261117.team1"></script>

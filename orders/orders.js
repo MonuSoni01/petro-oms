@@ -451,28 +451,8 @@ function getPartyCity(order) {
 
 
 function getDistributor(order) {
-
-  return (
-
-    order?.party?.distributor ||
-
-    order?.party?.partyDistributor ||
-
-    order?.party?.transport ||
-
-    order?.distributor ||
-
-    order?.partyDistributor ||
-
-    order?.transport ||
-
-    "-"
-
-  );
-
+  return order?._distributor ?? PetroOrderFields.distributor(order || {});
 }
-
-
 
 function getPartyAddress(order) {
 
@@ -758,21 +738,7 @@ async function fetchFirstOrdersPage() {
 
   try {
 
-    const snapshot = await PetroReads.allOrders(db);
-
-
-
-    allOrdersMaster = snapshot.docs.map((doc) => ({
-
-      id: doc.id,
-
-      source: "orders",
-
-      ...doc.data(),
-
-    })).sort((a, b) => getSortTime(b) - getSortTime(a));
-
-
+    allOrdersMaster = (await PetroOrderFields.loadOrders(db)).sort((a, b) => getSortTime(b) - getSortTime(a));
 
     currentPage = 1;
 
@@ -780,7 +746,6 @@ async function fetchFirstOrdersPage() {
 
     await Promise.all([PetroOrderFields.loadCities(), Promise.race([PetroOrderFields.loadTeam(), new Promise(r => setTimeout(r, 1500))])]);
     readOrderFields();
-    populateDistributorMasterList();
     // Slow team list: names are filled in again when it arrives.
     PetroOrderFields.loadTeam().then(readOrderFields);
 
@@ -837,49 +802,25 @@ function populateStateList() {
 
 /* Names, state and type are worked out once per order, so the table, filters and download agree. */
 function readOrderFields() {
+  allOrdersMaster.forEach(o => { delete o._distributor; });
   allOrdersMaster.forEach(o => {
     if (o._salesman === undefined) o._salesman = String(o.salesman || "");
     o.salesman = PetroOrderFields.salesman({ ...o, salesman: o._salesman });
     o._state = PetroOrderFields.stateOf(o);
+    o._distributor = PetroOrderFields.distributor(o);
   });
   populateSalesmanMasterList();
   populateStateList();
+  populateDistributorMasterList();
+  if (allOrdersMaster.length) window.applyFiltersAndRender(true);
 }
 
 function populateDistributorMasterList() {
-
   if (!distributorFilterEl) return;
-
-  const currentValue = distributorFilterEl.value;
-
-  const distributors = [
-    ...new Set(
-      allOrdersMaster
-        .map(order => String(getDistributor(order) || "").trim())
-        .filter(name => name !== "-")
-        .filter(Boolean)
-    )
-  ].sort((a, b) =>
-    a.localeCompare(b, undefined, {
-      sensitivity: "base"
-    })
-  );
-
-
-  distributorFilterEl.innerHTML = `
-        <option value="">All distributors</option>
-        ${distributors.map(name => `
-            <option value="${escapeHTML(name)}">
-                ${escapeHTML(name)}
-            </option>
-        `).join("")}
-    `;
-
-
-  // Preserve selected distributor
-  if (distributors.includes(currentValue)) {
-    distributorFilterEl.value = currentValue;
-  }
+  // Only distributors mapped to a salesman in Users & Team.
+  const current = distributorFilterEl.value, names = PetroUsers.allDistributors();
+  distributorFilterEl.replaceChildren(new Option("All distributors", ""), ...names.map(n => new Option(n, n)));
+  if (names.includes(current)) distributorFilterEl.value = current;
 }
 
 
@@ -891,8 +832,9 @@ function populateDistributorMasterList() {
 
 
 
-window.applyFiltersAndRender = function () {
+window.applyFiltersAndRender = function (keepPage) {
   markPeriodChip();
+  const pageBefore = currentPage;
 
 
   const searchText = normalizeText(searchBox?.value);
@@ -914,7 +856,7 @@ window.applyFiltersAndRender = function () {
 
 
 
-  selectedRowIds.clear();
+  if (keepPage !== true) selectedRowIds.clear();
 
 
 
@@ -1029,7 +971,7 @@ window.applyFiltersAndRender = function () {
     ? kpiOrders.filter((order) => normalizeText(getOrderStatus(order)) === selectedStatus)
     : kpiOrders;
 
-  currentPage = 1;
+  currentPage = keepPage === true ? pageBefore : 1;
   /* Update KPI according to current filters */
   updateOrderKpis();
   renderCurrentPage();
@@ -5050,7 +4992,7 @@ const exportColumns = [
 
     label: "Source",
 
-    get: (order) => order?.source || "orders",
+    get: (order) => order?.source === "products" ? "With image" : "Without image",
 
   },
 

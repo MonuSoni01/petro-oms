@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/css/petro-login.css?v=20261228.1">
 <link rel="stylesheet" href="/css/petro-sales-report.css?v=20261228.2">
 <style>body{margin:0;background:#f3f7f9}</style>
-<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261230.1"></script>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261230.2"></script>
 </head>
 <body data-petro-page="Product Sales Analysis">
 <main class="sr" id="main">
@@ -56,19 +56,6 @@
 
   <section class="sr-card"><h2>Sale value over time</h2><p class="sr-note" id="trendNote"></p><div id="trend"></div></section>
 
-  <section class="sr-card" id="salesTargets" aria-labelledby="salesTargetsTitle">
-    <h2 id="salesTargetsTitle">Sales team targets</h2>
-    <p class="sr-note">Daily target × Monday to Saturday. Sunday orders are counted, but Sunday has no target.</p>
-    <div class="sr-tfil">
-      <div class="sr-f"><label for="targetSalesFrom">From date</label><input type="date" id="targetSalesFrom"></div>
-      <div class="sr-f"><label for="targetSalesTo">To date</label><input type="date" id="targetSalesTo"></div>
-      <div class="sr-f"><label for="targetSalesPerson">Salesperson</label><select id="targetSalesPerson"><option value="">Whole team</option></select></div>
-    </div>
-    <p class="sr-note" id="targetSalesStatus" role="status" style="margin-bottom:10px">Loading…</p>
-    <div class="sr-wrap"><table>
-      <thead><tr><th>Salesperson</th><th class="n">Sale booked</th><th class="n">Sale target</th><th class="n">Achieved</th><th class="n">Remaining</th><th class="n">Orders</th><th class="n">Order target</th><th class="n">Achieved</th></tr></thead>
-      <tbody id="targetSalesBody"></tbody></table></div>
-  </section>
 </main>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
@@ -77,10 +64,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 <script src="/js/petro-activity.js?v=20261228.2"></script>
-<script src="/js/petro-users.js?v=20261219.1"></script>
+<script src="/js/petro-users.js?v=20261230.2"></script>
 <script src="/js/petro-team-targets.js?v=20261228.2"></script>
-<script src="/js/petro-order-fields.js?v=20261230.1"></script>
-<script src="/js/petro-sales-report.js?v=20261230.1"></script>
+<script src="/js/petro-order-fields.js?v=20261230.2"></script>
+<script src="/js/petro-sales-report.js?v=20261230.2"></script>
 <script src="/js/petro-profile.js?v=20261117.team1"></script>
 <script src="/js/subscription-manager.js?v=20261212.1"></script>
 </body>

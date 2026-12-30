@@ -6,14 +6,15 @@
   const str = v => String(v ?? '').replace(/\s+/g, ' ').trim(), low = v => str(v).toLowerCase();
   const NO_STATE = 'State not known', cityKey = v => low(v).replace(/[^a-z]/g, '');
   const party = o => o.party || o.partyDetails || {};
-  let roster = [], member = null;
+  let roster = [], member = null, ownerOnly = new Set();
 
   /* ---------- salesman ---------- */
   function team() {
     if (member) return member;
     const map = w.PetroUsers?.prefixMap?.() || {}, names = new Map(), prefixes = new Map();
+    ownerOnly = new Set();
     Object.entries(map).forEach(([name, prefix]) => { names.set(low(name), str(name)); prefixes.set(str(prefix).toUpperCase(), str(name)); });
-    roster.forEach(r => { const n = names.get(low(r.name)) || str(r.name); names.set(low(r.name), n); (r.aliases || []).forEach(a => { if (!names.has(low(a))) names.set(low(a), n); }); });
+    roster.forEach(r => { if (!r.manager && !names.has(low(r.name))) { ownerOnly.add(low(r.name)); (r.aliases || []).forEach(a => ownerOnly.add(low(a))); } const n = names.get(low(r.name)) || str(r.name); names.set(low(r.name), n); (r.aliases || []).forEach(a => { if (!names.has(low(a))) names.set(low(a), n); }); });
     return member = { names, prefixes };
   }
   w.PetroUsers?.onChange?.(() => { member = null; });
@@ -25,25 +26,24 @@
     if (mine && (!raw || low(mine).startsWith(low(raw) + ' '))) return mine;
     return raw;
   }
-  /** Every salesman: names on orders (with count) first, then the rest of the team with no order yet. */
+  /** Every salesman once, A to Z: the team, lead managers and anyone who has an order. Lead-owner-only people do not take orders. */
   function people(orders) {
-    const found = new Map();
-    orders.forEach(o => { const n = salesman(o); if (!n) return; const k = low(n), x = found.get(k) || { name: n, count: 0 }; x.count++; found.set(k, x); });
-    team().names.forEach(n => { if (!found.has(low(n))) found.set(low(n), { name: n, count: 0 }); });
-    return [...found.values()].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    const map = new Map(), add = n => { if (n) map.set(low(n), map.get(low(n)) || str(n)); };
+    team().names.forEach((n, k) => { if (!ownerOnly.has(k)) add(n); });
+    orders.forEach(o => add(salesman(o)));
+    return [...map.values()].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
   }
   function fillSalesmen(select, orders, first) {
     if (!select) return;
-    const list = people(orders), none = orders.filter(o => !salesman(o)).length, cur = low(select.value);
-    const group = (label, rows) => { const g = document.createElement('optgroup'); g.label = label; g.append(...rows); return g; };
-    const a = list.filter(x => x.count).map(x => new Option(`${x.name} (${x.count})`, x.name)), b = list.filter(x => !x.count).map(x => new Option(x.name, x.name));
-    if (none) a.push(new Option(`Name missing (${none})`, '-'));
-    select.replaceChildren(new Option(first, ''), ...(a.length ? [group('With orders', a)] : []), ...(b.length ? [group('No orders yet', b)] : []));
+    const cur = low(select.value);
+    select.replaceChildren(new Option(first, ''), ...people(orders).map(n => new Option(n, n)));
+    if (orders.some(o => !salesman(o))) select.append(new Option('No name on order', '-'));
     const keep = [...select.options].find(x => low(x.value) === cur); select.value = keep ? keep.value : '';
   }
   /** Users & Team + visit team. Never blocks the page: without internet the saved team is used. */
   async function loadTeam(force) {
     await Promise.all([w.PetroUsers?.loadSalesmen?.(!!force).catch(() => {}), w.PetroTeamTargets?.load?.(!!force).then(r => { roster = r.records || []; }).catch(() => {})]);
+    await w.PetroUsers?.loadDistributorFile?.();
     member = null;
   }
 
@@ -65,11 +65,43 @@
     return NO_STATE;
   }
 
+  /* ---------- distributor ---------- */
+  const distKey = v => low(v).replace(/[^a-z0-9]/g, '');
+  const mapped = () => new Map((w.PetroUsers?.allDistributors?.() || []).map(n => [distKey(n), n]));
+  /** Primary orders have no distributor. The transport box (truck, transport name) counts only when it holds a mapped distributor. */
+  function distributor(o, list = mapped()) {
+    if (type(o) === 'Primary') return '-';
+    const p = party(o), own = [p.distributor, p.partyDistributor, o.distributor, o.partyDistributor, o.distributorName].map(str).find(v => v && v !== '-');
+    if (own) return list.get(distKey(own)) || own;
+    return list.get(distKey(p.transport || o.transport)) || '-';
+  }
+
+  /* ---------- all orders: "Without Image" (orders) + "With Image" (products) ---------- */
+  const num = v => Number.isFinite(Number(v)) ? Number(v) : 0;
+  /** A "With Image" order in the same shape as every other order: rate with GST, amount after category discount. */
+  function fromImage(id, d) {
+    const p = d.partyDetails || {}, raw = Array.isArray(d.items) && d.items.length ? d.items : d.cartItems || [], gst = 1 + num(d.gstPercent ?? 18) / 100;
+    const cat = v => { const k = low(v).replace(/[^a-z]/g, ''); return /^(ss|stainless)/.test(k) ? 'stainlesssteel' : /^bath/.test(k) ? 'bathroom' : 'hardware'; };
+    const off = Object.fromEntries(['hardware', 'bathroom', 'stainlesssteel'].map(k => [k, d.categoryDiscountPercents ? parseFloat(d.categoryDiscountPercents[k]) || 0 : 0]));
+    const lines = raw.map(i => ({ i, c: cat(i.category), qty: num(i.quantity ?? i.qty) })), base = x => num(x.i.price ?? x.i.rate) * x.qty * (1 - off[x.c] / 100);
+    const net = Math.max(0, num(d.grandTotal) - num(d.freight) + num(d.specialDiscount)), sum = lines.reduce((n, x) => n + base(x), 0), k = sum > 0 && net > 0 ? net / sum : gst;
+    const items = lines.map(x => ({ ...x.i, qty: x.qty, rate: +(num(x.i.price ?? x.i.rate) * k).toFixed(2), amount: +(base(x) * k).toFixed(2) }));
+    return { ...d, id, source: 'products', orderNo: str(d.orderNo || p.orderNo), orderDate: d.orderDate || p.orderDate || '', salesman: str(d.salesman || p.salesman), savedAt: d.savedAt || d.createdAt || null, items, cartItems: undefined, categoryDiscounts: off,
+      party: { ...p, ...(d.party || {}), name: str(d.partyName || d.party?.name || p.partyName || p.name), type: str(d.partyType || d.party?.type || p.partyType || p.type), mobile: str(d.party?.mobile || p.mobile || p.partyMobile), city: str(d.party?.city || p.city || p.partyCity), address: str(d.party?.address || p.address || p.partyAddress), gst: str(d.party?.gst || p.gst || p.partyGST) } };
+  }
+  /** Empty records (no number, party or product) are not orders. Every page counts the same way. */
+  const isOrder = o => !!(str(o.orderNo) || str(party(o).name || party(o).partyName || o.partyName) || (o.items || []).length);
+  async function loadOrders(db, options) {
+    const [plain, image] = await Promise.all([w.PetroReads.allOrders(db, options),
+      w.PetroReads.get(db.collection('products').where('partyDetails.orderNo', '>=', ''), 'admin:orders:image', options).catch(e => { console.warn('With Image orders not loaded', e); return { docs: [] }; })]);
+    return [...plain.docs.map(d => ({ ...d.data(), id: d.id, source: 'orders' })), ...image.docs.map(d => fromImage(d.id, d.data()))].filter(isOrder);
+  }
+
   /* ---------- periods for the date chips (India date) ---------- */
   function period(p) {
     const t = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()), y = +t.slice(0, 4), m = +t.slice(5, 7);
     const iso = (yy, mm, dd) => new Date(Date.UTC(yy, mm, dd)).toISOString().slice(0, 10), shift = n => iso(y, m - 1, +t.slice(8) + n);
     return { today: [t, t], yesterday: [shift(-1), shift(-1)], week: [shift(-6), t], month: [t.slice(0, 8) + '01', t], last: [iso(y, m - 2, 1), iso(y, m - 1, 0)], all: ['', ''] }[p];
   }
-  w.PetroOrderFields = { salesman, people, fillSalesmen, loadTeam, type, loadCities, stateOf, period, NO_STATE };
+  w.PetroOrderFields = { loadOrders, fromImage, isOrder, distributor, distKey, salesman, people, fillSalesmen, loadTeam, type, loadCities, stateOf, period, NO_STATE };
 })(window);

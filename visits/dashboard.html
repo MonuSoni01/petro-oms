@@ -730,8 +730,28 @@
                 height: 230px;
             }
         }
+    
+        /* 2026-12-30: 6 filters and 6 cards in a row */
+        body.pa-shell .ft-right{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px}
+        .ft-right b{color:var(--dark)}
+        .ft-reset{height:34px;padding:0 13px;border:1px solid #d1d5db;background:#fff;color:#374151;font-weight:600;font-size:12.5px;cursor:pointer}
+        .ft-reset:disabled{opacity:.5;cursor:default}
+        .quick-chips{align-items:center}
+        .by{display:flex;align-items:center;gap:8px;margin:0 0 0 auto;font-size:12.5px;font-weight:600;color:#374151}
+        .by select{height:36px;border:1px solid #d1d5db;background:#fff;padding:0 10px;font-size:13px}
+        html body.pa-shell.pa-visits .filter-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px}
+        .stats-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+        .stat-card{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:center;column-gap:10px;min-height:0;padding:14px;box-shadow:none}
+        .stat-card::after{content:none}
+        .stat-icon{width:32px;height:32px;margin:0;font-size:14px}
+        .stat-label{margin:0;font-size:12.5px;font-weight:600;text-transform:none;letter-spacing:0;color:#4b5b6b}
+        .stat-value{grid-column:1/-1;margin-top:10px;font-size:23px;font-weight:700;line-height:1.15}
+        .stat-sub{grid-column:1/-1;margin-top:3px;font-size:12px;line-height:1.4}
+        @media(max-width:1350px){.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}html body.pa-shell.pa-visits .filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+        @media(max-width:992px){.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+        @media(max-width:640px){.stats-grid,html body.pa-shell.pa-visits .filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.by{margin-left:0}}
     </style>
-<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261230.1"></script><script src="/visits/js/auth-check.js?v=20261205.1"></script></head>
+<script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261230.2"></script><script src="/visits/js/auth-check.js?v=20261205.1"></script></head>
 
 <body>
 
@@ -823,16 +843,17 @@
             <div class="panel">
                 <div class="panel-title">
                     <h3><i class="fa-solid fa-filter"></i> Smart Filters</h3>
-                    <span id="filterText">Showing all data</span>
+                    <div class="ft-right"><span id="filterText">Showing all data</span><span><b id="filteredCount">0</b> of <b id="loadedCount">0</b> visits</span><button type="button" class="ft-reset" id="resetBtn" onclick="resetFilters()"><i class="fa-solid fa-xmark"></i> Reset</button></div>
                 </div>
 
-                <div class="quick-chips mb-3">
+                <div class="quick-chips">
                     <button class="chip active" data-range="all">All</button>
                     <button class="chip" data-range="today">Today</button>
                     <button class="chip" data-range="yesterday">Yesterday</button>
                     <button class="chip" data-range="last7">Last 7 Days</button>
                     <button class="chip" data-range="last30">Last 30 Days</button>
                     <button class="chip" data-range="month">This Month</button>
+                    <label class="by" for="targetBy">Performance by <select id="targetBy"><option value="manager">Lead Manager</option><option value="owner">Lead Owner</option></select></label>
                 </div>
 
                 <div class="filter-grid">
@@ -863,10 +884,6 @@
                     </div>
 
                     <div class="filter-item">
-                        <label for="targetBy">Performance by</label>
-                        <select id="targetBy"><option value="manager">Lead Manager</option><option value="owner">Lead Owner</option></select>
-                    </div>
-                    <div class="filter-item">
                         <label id="personFilterLabel" for="managerFilter">Lead Manager</label>
                         <select id="managerFilter">
                             <option value="">All Members</option>
@@ -877,16 +894,8 @@
                         <label>Search</label>
                         <input type="text" id="searchInput" placeholder="Company, mobile, city, remark...">
                     </div>
-
-                    <button class="btn-darkx" onclick="resetFilters()">
-                        <i class="fa-solid fa-eraser"></i> Reset
-                    </button>
                 </div>
 
-                <div class="filter-summary">
-                    <span>Total loaded: <strong id="loadedCount">0</strong></span>
-                    <span>Filtered records: <strong id="filteredCount">0</strong></span>
-                </div>
             </div>
 
             <!-- KPI CARDS -->
@@ -895,14 +904,14 @@
                     <div class="stat-icon"><i class="fa-solid fa-list-check"></i></div>
                     <div class="stat-label">Total Visits</div>
                     <div class="stat-value" id="totalVisits">0</div>
-                    <div class="stat-sub">Current filter actual visits</div>
+                    <div class="stat-sub">In the selected filters</div>
                 </div>
 
                 <div class="stat-card blue">
                     <div class="stat-icon"><i class="fa-solid fa-calendar-day"></i></div>
                     <div class="stat-label">Today Visits</div>
                     <div class="stat-value" id="todayVisits">0</div>
-                    <div class="stat-sub">Based on today date</div>
+                    <div class="stat-sub">Submitted today</div>
                 </div>
 
                 <div class="stat-card">
@@ -921,7 +930,7 @@
 
                 <div class="stat-card">
                     <div class="stat-icon"><i class="fa-solid fa-cart-shopping"></i></div>
-                    <div class="stat-label">Order Created</div>
+                    <div class="stat-label">Orders Received</div>
                     <div class="stat-value" id="orderVisits">0</div>
                     <div class="stat-sub" id="orderBreakupSub">New: 0 | Existing: 0</div>
                 </div>
@@ -930,7 +939,7 @@
                     <div class="stat-icon"><i class="fa-solid fa-percent"></i></div>
                     <div class="stat-label">Conversion Rate</div>
                     <div class="stat-value" id="conversionRate">0%</div>
-                    <div class="stat-sub">Order visits / total visits</div>
+                    <div class="stat-sub">Visits that gave an order</div>
                 </div>
 
                 <div class="stat-card blue">
@@ -951,35 +960,28 @@
                     <div class="stat-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
                     <div class="stat-label">Target Gap</div>
                     <div class="stat-value" id="targetGap">0</div>
-                    <div class="stat-sub">Positive means pending</div>
+                    <div class="stat-sub">Visits still needed</div>
                 </div>
 
                 <div class="stat-card blue">
                     <div class="stat-icon"><i class="fa-solid fa-user-tie"></i></div>
                     <div class="stat-label">Active Members</div>
                     <div class="stat-value" id="activeManagers">0</div>
-                    <div class="stat-sub">Managers in filtered data</div>
+                    <div class="stat-sub">With visits in this period</div>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-icon"><i class="fa-solid fa-location-dot"></i></div>
                     <div class="stat-label">Mapped Visits</div>
                     <div class="stat-value" id="mappedVisits">0</div>
-                    <div class="stat-sub">Lat/Lng available</div>
-                </div>
-
-                <div class="stat-card warning">
-                    <div class="stat-icon"><i class="fa-solid fa-location-xmark"></i></div>
-                    <div class="stat-label">Missing Location</div>
-                    <div class="stat-value" id="missingLocation">0</div>
-                    <div class="stat-sub">No valid lat/lng</div>
+                    <div class="stat-sub"><span id="missingLocation">0</span> without location</div>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-icon"><i class="fa-solid fa-chart-simple"></i></div>
                     <div class="stat-label">Avg Daily Visits</div>
                     <div class="stat-value" id="avgDailyVisits">0</div>
-                    <div class="stat-sub">Based on date span</div>
+                    <div class="stat-sub">Average per calendar day</div>
                 </div>
             </div>
 
@@ -2011,6 +2013,7 @@
 
             document.getElementById("filterText").textContent =
                 parts.length ? parts.join(" | ") : "Showing all data";
+            document.getElementById("resetBtn").disabled = !parts.length;
         }
 
         function renderStats() {
@@ -2433,7 +2436,7 @@
                         label: "Visits",
                         data: topStates.map(item => item[1]),
                         backgroundColor: "#0a7f5a",
-                        borderRadius: 7,
+                        borderRadius: 2,
                         barThickness: 34,
                         maxBarThickness: 42
                     }]
@@ -2530,7 +2533,7 @@
                         label: "Conversion %",
                         data: managers.map(item => Number(item.conversionNumber.toFixed(1))),
                         backgroundColor: "#2563eb",
-                        borderRadius: 7,
+                        borderRadius: 2,
                         barThickness: 28,
                         maxBarThickness: 38
                     }]

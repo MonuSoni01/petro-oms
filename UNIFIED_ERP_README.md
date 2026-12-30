@@ -106,3 +106,10 @@ See TEAM_TARGETS_README.md for configuration, calculations, staging checklist an
 - **Orders page**: layout, filters and download popup are in `css/petro-orders-page.css`. An order without a date uses the day it was saved.
 - **Top bar**: "Good morning" shows on the Dashboard only; other pages show their title (`TITLES` in `js/petro-admin-shell.js`).
 - **Visit form**: the date is never kept in the draft. The form opens on today, and changes to the new day if it was left open overnight.
+
+## Update 2026-12-30 (2)
+
+- **Salesmen and distributors live in the database** (Users & Team). `Asm-Distributor.json` and the names in `js/petro-users.js` are only a starting copy; Users & Team offers to add anything missing from them once.
+- **All orders**: `PetroOrderFields.loadOrders()` reads "Without Image" (`orders`) and "With Image" (`products`) together. Dashboard, Orders, Customers and Product Sales use it, so totals match. Empty records are skipped.
+- **Distributor**: only for Secondary orders, only names mapped to the salesman.
+- **Look**: corners, font and borders for all admin pages are in `css/petro-admin-flat.css`.

@@ -267,7 +267,11 @@ async function withoutDisabledLogins(records) {
         await withTimeout(PetroUsers.loadSalesmen(), 5000, "team timeout");
     } catch (_) { /* offline: use the list saved on this phone */ }
     const off = new Set(PetroUsers.salesmen().filter(u => u.status !== "active").map(u => normalizePersonName(u.name)));
-    return records.map(r => off.has(normalizePersonName(r.name)) ? { ...r, status: "disabled" } : r);
+    const known = new Set(records.flatMap(r => [r.name, ...(r.aliases || [])]).map(normalizePersonName));
+    // A salesman added in Users & Team shows here even without a separate visit-team entry.
+    const extra = PetroUsers.isManaged() ? PetroUsers.activeSalesmen().filter(u => !known.has(normalizePersonName(u.name)))
+        .map(u => ({ name: u.name, owner: true, manager: true, assignedManager: "", dailyTarget: 0, aliases: [], status: "active" })) : [];
+    return [...records.map(r => off.has(normalizePersonName(r.name)) ? { ...r, status: "disabled" } : r), ...extra];
 }
 
 async function fetchSalesTeamConfig(fallback) {

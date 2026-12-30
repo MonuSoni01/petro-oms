@@ -1,0 +1,26 @@
+/* PETRO ERP admin — one flat look on every admin page (2026-12-30).
+   One font, small corners, left aligned text, light borders instead of heavy shadows. Loaded last by petro-admin-shell.js. */
+body.pa-shell,body.pa-shell :is(h1,h2,h3,h4,h5,p,span,b,strong,small,label,a,button,input,select,textarea,td,th,li,div,em,option){font-family:Poppins,"Segoe UI",Arial,sans-serif!important}
+body.pa-shell :is(i,span)[class*="fa-"]:not(.fa-brands,.fab){font-family:"Font Awesome 6 Free"!important}
+body.pa-shell :is(.fa-brands,.fab){font-family:"Font Awesome 6 Brands"!important}
+/* dashboard */
+#main .petro-recent-one{padding:0;margin:14px 0 0}
+#main .petro-recent-one .table-card{overflow-x:auto}
+body.pa-shell .petro-recent-one :is(th,td){text-align:left!important;font-size:13px!important;font-weight:500!important;padding:11px 12px!important;white-space:nowrap}
+body.pa-shell .petro-recent-one th{font-weight:600!important}
+body.pa-shell .petro-recent-one table{min-width:760px;margin:0!important}
+/* corners: see the generated list below */
+:is(#a#b#c,body).pa-shell :is(button,select,textarea,input:not([type=checkbox]):not([type=radio]),.btn,.pa-link,.pa-burger,.petro-view-orders,.petro-recent-view,.petro-dashboard-quick a,.pv-today-links a,.pa-page-actions>*,.btn-main,.btn-lightx,.btn-dangerx,.btn-darkx,.btn-back,.btn-custom,.tb-btn,.a,.a.call,.call,.whatsapp,.pick,.ex-x,.ex-go,.of-clear,#pageIndicator){border-radius:5px!important}
+:is(#a#b#c,body).pa-shell :is(.petro-dash-kpi,.petro-dashboard-minor>div,.petro-chart-card,.petro-dashboard-quick,.table-card,.pv-today>div,.order-kpi-card,.filters-box,.orders-table-card,.orders-table-wrap,.modal,.modal-box,#modalBox,#modalBox [class*=card],.customer-kpi,.analytics-card,.customer-filters,.customer-table-panel,.sr-card,.sr-kpi,.sr-wrap,.sr-menu,.content,.filter-card,#tableWrapper,.av-scroll,.av-scroll>table,.panel,.stat-card,.target-box,.breakup-card,.alert-card,#visitMap,.map-side,.banner,.kpi,.toolbar,.tabs,.card,.filters,.pal-item,.pa-item>div,.profile-wrapper,.info-card,.session-note,.pa-menu,.dp-box,#exportColumnsList label){border-radius:6px!important}
+:is(#a#b#c,body).pa-shell :is(.ps,.badge,.badge-status,.pill,.badge-x,.av-pill,.status-chip,.kpi-percentage,.role-badge,.tab em,.chip em,.sr-off){border-radius:4px!important}
+:is(#a#b#c,body).pa-shell :is(.petro-kpi-icon,.kpi-icon,.stat-icon,.a-icon,.petro-dashboard-minor i,.customer-kpi>i,.kpi>i,.c-top .av){border-radius:5px!important}
+:is(#a#b#c,body).pa-shell :is(.petro-top-party span,.petro-top-party i,.pv-track,.pv-track i,.customer-bar,.customer-bar span,.sr-share,.sr-share i){border-radius:2px!important}
+:is(#a#b#c,body).pa-shell .sw{border-radius:5px!important}
+/* light borders, no floating shadows */
+:is(#a#b#c,body).pa-shell :is(.petro-dash-kpi,.petro-chart-card,.petro-dashboard-quick,.petro-dashboard-minor>div,.table-card,.order-kpi-card,.filters-box,.orders-table-card,.customer-kpi,.analytics-card,.customer-filters,.customer-table-panel,.sr-card,.panel,.filter-card,#tableWrapper,.stat-card,.kpi,.toolbar,.card,.filters,.btn,.btn-petro,.pa-link.on,.primary-action){box-shadow:none!important}
+:is(#a#b#c,body).pa-shell :is(.petro-chart-card,.table-card,.filters-box,.orders-table-card,.panel,.kpi,.toolbar,.card,.filters){border:1px solid #dfe8ec!important}
+:is(#a#b#c,body).pa-shell .banner{background:#fff8e8;border-color:#ecd9a8;padding:11px 14px}
+.banner span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+:is(#a#b#c,body).pa-shell :is(#modalBox [class*=badge],#modalBox [class*=pill],#modalBox [class*=status]){border-radius:4px!important}
+:is(#a#b#c,body).pa-shell :is(#modalBox [class*=date],#modalBox [class*=total],#modalBox [class*=icon]){border-radius:6px!important}
+body.pa-shell .customer-kpi>strong{font-size:17px!important}
