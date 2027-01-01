@@ -138,6 +138,8 @@
             }
         }
 
+        .av-bar{display:inline-block;width:110px;height:6px;background:#dbe8ea;margin-right:8px;vertical-align:middle;overflow:hidden}.av-bar i{display:block;height:100%;background:#0b7a75;transition:width .3s}
+        #recordBar{padding:9px 12px!important}
         /* ── LOADING STATE ── */
         #loadingState {
             display: flex;
@@ -423,7 +425,7 @@
 
     </div><!-- /content -->
 
-    <script src="/js/petro-visit-store.js?v=20261205.6"></script>
+    <script src="/js/petro-visit-store.js?v=20261230.3"></script>
     <script src="js/app-config.js?v=20260909-92"></script>
     <script src="/js/petro-team-targets.js?v=20261228.2"></script>
     <script>
@@ -498,7 +500,14 @@
         async function loadAllVisits(force) {
             try {
                 if (!allData.length) { showLoading(); setLoading("Loading Visit Records...", null, "Connecting to Google Sheet..."); }
-                const r = await PetroVisitStore.rows({ force: !!force, onProgress: (d, t) => setLoading("Loading Visit Records...", null, `Downloading page ${d} of ${t}…`) });
+                // First visit of the day: show each part as it arrives instead of waiting for all of it.
+                const live = !allData.length;
+                const r = await PetroVisitStore.rows({ force: !!force, onProgress: (d, t, rows) => {
+                    if (live && rows.length) {
+                        allData = prepare(rows); buildOptions(); hideLoading(); applyFilters(true, true);
+                    }
+                    $("avSync").innerHTML = `<span class="av-bar"><i style="width:${Math.round(d / t * 100)}%"></i></span> ${rows.length.toLocaleString("en-IN")} visits loaded, more are coming (${d} of ${t})`;
+                } });
                 allData = prepare(r.rows);
                 $("avSync").innerHTML = syncText(r.at, r.stale) + (r.error ? " · live sheet not reachable, showing saved data" : "");
                 buildOptions();
@@ -506,6 +515,8 @@
                 applyFilters(true);
             } catch (err) {
                 console.error(err);
+                $("avSync").textContent = allData.length ? "Some visits could not be loaded. Check internet and press Refresh." : "";
+                if (allData.length) return;
                 setLoading("⚠️ Error loading data", null, "Google Sheet not reachable. Press Refresh to try again.");
             }
         }
@@ -528,7 +539,7 @@
         }
 
         /* ── Filters ── */
-        function applyFilters(keepPage) {
+        function applyFilters(keepPage, partial) {
             if (keepPage !== true) currentPage = 1;
             const from = $("fromFilter").value, to = $("toFilter").value;
             const type = $("typeFilter").value, cust = $("customerFilter").value, ord = $("orderFilter").value;
@@ -552,7 +563,7 @@
             });
             const pages = Math.max(1, Math.ceil(filteredData.length / ROWS_PER_PAGE));
             if (currentPage > pages) currentPage = pages;
-            renderTable();
+            partial === true ? renderTableOnly() : renderTable();
         }
         function setRange(kind) {
             const t = todayKey();

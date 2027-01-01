@@ -131,6 +131,7 @@ async function loadAsmDistributorMap() {
     await window.PetroUsers.loadDistributorFile();
     refreshDistributorState(distributor.value);
 }
+window.PetroCity?.attach(partyCity);
 window.PetroUsers?.onChange(() => refreshDistributorState(distributor?.value));
 
 function populateDistributorDropdown(salesmanName, selectedValue = "") {
@@ -146,7 +147,7 @@ function populateDistributorDropdown(salesmanName, selectedValue = "") {
         return;
     }
 
-    const list = window.PetroUsers?.distributorsFor(salesmanName) || [];
+    const list = window.PetroUsers?.distributorChoices(salesmanName) || [];
 
     const defaultOption = document.createElement("option");
     defaultOption.value = "";
@@ -837,6 +838,12 @@ window.submitTableOrder = async function () {
         return;
     }
 
+    // Secondary orders always go through a distributor.
+    if (partyType.value === "Secondary" && distributor && !distributor.value && distributor.options.length > 1) {
+        showPetroMessage("error", "Distributor Required", "Please select a distributor for a Secondary order.", distributor);
+        return;
+    }
+
     // City is mandatory for customer identification and reporting.
     if (!partyCity.value.trim()) {
         showPetroMessage("error", "City Required", "Please enter the customer's city.", partyCity);
@@ -1270,6 +1277,7 @@ function collectData() {
             name: partyName.value.trim() || '',
             type: partyType.value || '',
             city: partyCity.value.trim() || '',
+            state: partyCity.dataset.state || window.PetroCity?.stateOf(partyCity.value) || '',
             gst: partyGST.value.trim() || '',
             mobile: partyMobile.value.trim() || '',
             distributor: distributor?.value || ''

@@ -113,3 +113,15 @@ See TEAM_TARGETS_README.md for configuration, calculations, staging checklist an
 - **All orders**: `PetroOrderFields.loadOrders()` reads "Without Image" (`orders`) and "With Image" (`products`) together. Dashboard, Orders, Customers and Product Sales use it, so totals match. Empty records are skipped.
 - **Distributor**: only for Secondary orders, only names mapped to the salesman.
 - **Look**: corners, font and borders for all admin pages are in `css/petro-admin-flat.css`.
+
+## Update 2026-12-30 (3)
+
+- **City box**: `js/petro-city.js` with `data/india-cities.json` (about 4,000 Indian cities; GeoNames data, CC BY 4.0). Used in both order forms, order edit and the visit form. A city that is not listed can still be typed.
+- **Distributor**: compulsory for Secondary orders. A salesman with no mapped distributor sees all distributors.
+- **Visit Records**: rows show page by page while the sheet is loading (`js/petro-visit-store.js`), newest first.
+- **Salesman app**: one spacing for all tabs and a wide desktop layout, at the end of `css/oms-home.css`.
+
+## Update 2027-01-01: Stainless steel price list 2026
+
+- `product.js`: 105 stainless steel products match the "SS Bath Accessories" sheet (green rows only, Dealer Price). 37 are new; RIVA Black (1561-1572) has rate 0 until a price is given.
+- Photos go in `images/products/stainlesssteel/<code>.webp`; without one the PETRO logo is shown.

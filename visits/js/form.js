@@ -484,18 +484,11 @@ async function loadCityStateMaster(els) {
         if (!Array.isArray(cities)) return;
 
         cityStateMap = new Map();
-        if (els.citySuggestions) els.citySuggestions.innerHTML = "";
         cities.forEach(item => {
             const city = String(item?.city || "").trim();
             const state = String(item?.state || "").trim();
             if (!city || !state) return;
             cityStateMap.set(normalizeCity(city), { city, state });
-            if (els.citySuggestions) {
-                const option = document.createElement("option");
-                option.value = city;
-                option.label = state;
-                els.citySuggestions.appendChild(option);
-            }
         });
     } catch (_) {
         cityStateMap = new Map();
@@ -504,9 +497,16 @@ async function loadCityStateMaster(els) {
 
 function applyCityStateAutomation(els) {
     if (!els.city || !els.state) return;
-    const match = cityStateMap.get(normalizeCity(els.city.value));
-    if (!match) return;
+    const found = window.PetroCity?.stateOf(els.city.value);
+    const match = cityStateMap.get(normalizeCity(els.city.value)) || (found ? { state: found } : null);
+    if (!match) {
+        // The state of the earlier city must not stay on a city we do not know. A state chosen by hand is kept.
+        if (els.state.dataset.auto && els.state.value === els.state.dataset.auto) els.state.value = "";
+        delete els.state.dataset.auto;
+        return;
+    }
     els.state.value = match.state;
+    els.state.dataset.auto = match.state;
     removeError(els.state);
     scheduleDraftSave(els.form);
 }
@@ -538,9 +538,9 @@ function bindFieldEvents(els) {
     }
 
     if (els.city) {
+        window.PetroCity?.attach(els.city, picked => { els.state.value = els.state.dataset.auto = picked.state; removeError(els.state); scheduleDraftSave(els.form); });
         els.city.addEventListener("input", () => applyCityStateAutomation(els));
         els.city.addEventListener("change", () => applyCityStateAutomation(els));
-        els.city.addEventListener("blur", () => applyCityStateAutomation(els));
     }
 
     els.mobile?.addEventListener("input", () => checkTodayOrder(els));

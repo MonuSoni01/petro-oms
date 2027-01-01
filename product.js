@@ -1770,20 +1770,18 @@ window.itemMaster = {
   // ------------------------- //
 
   "1202": {
-    name: "SS Soap Dish",
+    name: "SS Soap Dish Single Elite",
     category: "stainlesssteel",
-
     units: {
       PCS: { rate: 890 },
       BOX: { rate: 890 * 2 },
       CTN: { rate: 890 * 68 }
     },
-
     photo: "/images/products/stainlesssteel/1202.webp"
   },
 
   "1203": {
-    name: "SS Robe Hook",
+    name: "SS Robe Hook Elite",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 530 },
@@ -1794,7 +1792,7 @@ window.itemMaster = {
   },
 
   "1205": {
-    name: "SS Towel Ring",
+    name: "SS Towel Ring Elite",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 890 },
@@ -1805,7 +1803,7 @@ window.itemMaster = {
   },
 
   "1207": {
-    name: "SS Glass Tumbler Holder",
+    name: "SS Glass Tumbler Holder Elite",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 890 },
@@ -1816,7 +1814,7 @@ window.itemMaster = {
   },
 
   "1208": {
-    name: "SS Glass Soap Dispenser",
+    name: "SS Glass Soap Dispenser Elite",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1180 },
@@ -1827,7 +1825,7 @@ window.itemMaster = {
   },
 
   "1209": {
-    name: "SS Double Soap Dish",
+    name: "SS Double Soap Dish Elite",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1140 },
@@ -1838,7 +1836,7 @@ window.itemMaster = {
   },
 
   "1211": {
-    name: "SS Towel Rod (18\")",
+    name: "SS Towel Rod 18\" Elite",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1140 },
@@ -1849,7 +1847,7 @@ window.itemMaster = {
   },
 
   "1212": {
-    name: "SS Towel Rod (24\")",
+    name: "SS Towel Rod 24\" Elite",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1180 },
@@ -1860,7 +1858,7 @@ window.itemMaster = {
   },
 
   "1213": {
-    name: "SS Towel Rack with SS Hook (18\")",
+    name: "SS Towel Rack With Hook 18\" Elite",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 4640 },
@@ -1871,7 +1869,7 @@ window.itemMaster = {
   },
 
   "1214": {
-    name: "SS Towel Rack with SS Hook (24\")",
+    name: "SS Towel Rack With Hook 24\" Elite",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 4850 },
@@ -1882,7 +1880,7 @@ window.itemMaster = {
   },
 
   "1315": {
-    name: "SS Toilet Paper Holder",
+    name: "SS Toilet Paper Holder Deluxe",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1180 },
@@ -1893,7 +1891,7 @@ window.itemMaster = {
   },
 
   "1318": {
-    name: "SS Square Soap Dish Single",
+    name: "SS Soap Dish Single SQ Deluxe",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 630 },
@@ -1904,7 +1902,7 @@ window.itemMaster = {
   },
 
   "1320": {
-    name: "SS Rectangle Soap Dish Single",
+    name: "SS Soap Dish Single Rectangle Deluxe",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 630 },
@@ -1915,7 +1913,7 @@ window.itemMaster = {
   },
 
   "1323": {
-    name: "SS Round Soap Dish Single",
+    name: "SS Soap Dish Single Round Deluxe",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 630 },
@@ -1926,7 +1924,7 @@ window.itemMaster = {
   },
 
   "1330": {
-    name: "SS Round Soap Dish Double",
+    name: "SS Soap Dish Double Round Deluxe",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1220 },
@@ -1937,7 +1935,7 @@ window.itemMaster = {
   },
 
   "1348": {
-    name: "SS Sq Bracket Double Soap Dish",
+    name: "SS Double Soap Dish Square Deluxe",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1140 },
@@ -1945,8 +1943,10 @@ window.itemMaster = {
       CTN: { rate: 1140 * 68 }
     },
     photo: "/images/products/stainlesssteel/1348.webp"
-  }, "1251": {
-    name: "SS Toilet Paper Holder",
+  },
+
+  "1251": {
+    name: "SS Toilet Paper Holder Crown",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 970 },
@@ -1957,7 +1957,7 @@ window.itemMaster = {
   },
 
   "1252": {
-    name: "SS Single Soap Dish",
+    name: "SS Soap Dish Single Crown",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 760 },
@@ -1968,7 +1968,7 @@ window.itemMaster = {
   },
 
   "1259": {
-    name: "SS Double Soap Dish",
+    name: "SS Double Soap Dish Crown",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1160 },
@@ -1979,7 +1979,7 @@ window.itemMaster = {
   },
 
   "1260": {
-    name: "SS Soap Dish + Tumbler Holder",
+    name: "SS Soap Dish & Tumbler Holder Crown",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1350 },
@@ -1990,7 +1990,7 @@ window.itemMaster = {
   },
 
   "1253": {
-    name: "SS Robe Hook",
+    name: "SS Robe Hook Crown",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 460 },
@@ -2001,7 +2001,7 @@ window.itemMaster = {
   },
 
   "1254": {
-    name: "SS Tumbler Holder",
+    name: "SS Tumbler Holder Crown",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 930 },
@@ -2012,7 +2012,7 @@ window.itemMaster = {
   },
 
   "1255": {
-    name: "SS Towel Ring Round",
+    name: "SS Towel Ring Round Crown",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 700 },
@@ -2023,7 +2023,7 @@ window.itemMaster = {
   },
 
   "1258": {
-    name: "SS Glass Soap Dispenser",
+    name: "SS Glass Liquid Soap Disp. Crown",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1050 },
@@ -2034,18 +2034,18 @@ window.itemMaster = {
   },
 
   "1262": {
-    name: "SS Towel Rod (24\")",
+    name: "SS Towel Rod 24\" Crown",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1030 },
       BOX: { rate: 1030 * 2 },
-      CTN: { rate: 1030 * 12 }
+      CTN: { rate: 1030 * 72 }
     },
     photo: "/images/products/stainlesssteel/1262.webp"
   },
 
   "1266": {
-    name: "SS Towel Rack With Hook (24\")",
+    name: "SS Towel Rack With Hook 24\" Crown",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 3540 },
@@ -2055,7 +2055,7 @@ window.itemMaster = {
     photo: "/images/products/stainlesssteel/1266.webp"
   },
   "1276": {
-    name: "SS Toilet Paper Holder",
+    name: "SS Toilet Paper Holder Oasis",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1010 },
@@ -2066,7 +2066,7 @@ window.itemMaster = {
   },
 
   "1277": {
-    name: "SS Single Soap Dish",
+    name: "SS Soap Dish Single Oasis",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 720 },
@@ -2077,18 +2077,18 @@ window.itemMaster = {
   },
 
   "1284": {
-    name: "SS Glass Soap Dispenser",
+    name: "SS Glass Liquid Soap Disp. Oasis",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1050 },
-      BOX: { rate: 1050 * 2 },
+      BOX: { rate: 1050 * 1 },
       CTN: { rate: 1050 * 160 }
     },
     photo: "/images/products/stainlesssteel/1284.webp"
   },
 
   "1285": {
-    name: "SS Double Soap Dish",
+    name: "SS Double Soap Dish Oasis",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1200 },
@@ -2099,7 +2099,7 @@ window.itemMaster = {
   },
 
   "1278": {
-    name: "SS Robe Hook",
+    name: "SS Robe Hook Oasis",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 510 },
@@ -2110,7 +2110,7 @@ window.itemMaster = {
   },
 
   "1279": {
-    name: "SS Tumbler Holder",
+    name: "SS Tumbler Holder Oasis",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 950 },
@@ -2121,7 +2121,7 @@ window.itemMaster = {
   },
 
   "1286": {
-    name: "SS Soap Dish + Tumbler Holder",
+    name: "SS Soap Dish & Tumbler Holder Oasis",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1430 },
@@ -2132,7 +2132,7 @@ window.itemMaster = {
   },
 
   "1288": {
-    name: "SS Towel Rod (24\")",
+    name: "SS Towel Rod 24\" Oasis",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1140 },
@@ -2143,7 +2143,7 @@ window.itemMaster = {
   },
 
   "1280": {
-    name: "SS Towel Ring Rod",
+    name: "SS Towel Ring Rod Oasis",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 740 },
@@ -2154,7 +2154,7 @@ window.itemMaster = {
   },
 
   "1281": {
-    name: "SS Towel Ring Rectangle",
+    name: "SS Towel Ring Rectangle Oasis",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 950 },
@@ -2165,7 +2165,7 @@ window.itemMaster = {
   },
 
   "1292": {
-    name: "SS Towel Rack With Hook (24\")",
+    name: "SS Towel Rack With Hook 24\" Oasis",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 3290 },
@@ -2173,8 +2173,10 @@ window.itemMaster = {
       CTN: { rate: 3290 * 12 }
     },
     photo: "/images/products/stainlesssteel/1292.webp"
-  }, "1351": {
-    name: "SS Toilet Paper Holder",
+  },
+
+  "1351": {
+    name: "SS Toilet Paper Holder Pearl",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1010 },
@@ -2185,7 +2187,7 @@ window.itemMaster = {
   },
 
   "1352": {
-    name: "SS Single Soap Dish",
+    name: "SS Soap Dish Single Pearl",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 720 },
@@ -2196,7 +2198,7 @@ window.itemMaster = {
   },
 
   "1360": {
-    name: "SS Glass Soap Dispenser",
+    name: "SS Glass Liquid Soap Disp. Pearl",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1810 },
@@ -2207,7 +2209,7 @@ window.itemMaster = {
   },
 
   "1361": {
-    name: "SS Double Soap Dish",
+    name: "SS Double Soap Dish Pearl",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1200 },
@@ -2218,7 +2220,7 @@ window.itemMaster = {
   },
 
   "1353": {
-    name: "SS Robe Hook",
+    name: "SS Robe Hook Pearl",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 550 },
@@ -2229,7 +2231,7 @@ window.itemMaster = {
   },
 
   "1354": {
-    name: "SS Tumbler Holder",
+    name: "SS Tumbler Holder Pearl",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 950 },
@@ -2240,7 +2242,7 @@ window.itemMaster = {
   },
 
   "1363": {
-    name: "SS Soap Dish + Tumbler Holder",
+    name: "SS Soap Dish & Tumbler Holder Pearl",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1430 },
@@ -2251,7 +2253,7 @@ window.itemMaster = {
   },
 
   "1365": {
-    name: "SS Towel Rod (24\")",
+    name: "SS Towel Rod 24\" Pearl",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1310 },
@@ -2262,7 +2264,7 @@ window.itemMaster = {
   },
 
   "1355": {
-    name: "SS Towel Ring Rod",
+    name: "SS Towel Ring Rod Pearl",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 800 },
@@ -2273,7 +2275,7 @@ window.itemMaster = {
   },
 
   "1356": {
-    name: "SS Towel Ring Rectangle",
+    name: "SS Towel Ring Rectangle Pearl",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1010 },
@@ -2284,7 +2286,7 @@ window.itemMaster = {
   },
 
   "1369": {
-    name: "SS Towel Rack With Hook (24\")",
+    name: "SS Towel Rack With Hook 24\" Pearl",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 3880 },
@@ -2292,8 +2294,10 @@ window.itemMaster = {
       CTN: { rate: 3880 * 12 }
     },
     photo: "/images/products/stainlesssteel/1369.webp"
-  }, "1376": {
-    name: "SS Toilet Paper Holder",
+  },
+
+  "1376": {
+    name: "SS Toilet Paper Holder Falcon",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1100 },
@@ -2304,7 +2308,7 @@ window.itemMaster = {
   },
 
   "1377": {
-    name: "SS Single Soap Dish",
+    name: "SS Soap Dish Single Falcon",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 760 },
@@ -2315,7 +2319,7 @@ window.itemMaster = {
   },
 
   "1384": {
-    name: "SS Double Soap Dish",
+    name: "SS Double Soap Dish Falcon",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1180 },
@@ -2326,7 +2330,7 @@ window.itemMaster = {
   },
 
   "1385": {
-    name: "SS Soap Dish + Tumbler Holder",
+    name: "SS Soap Dish & Tumbler Holder Falcon",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1480 },
@@ -2337,7 +2341,7 @@ window.itemMaster = {
   },
 
   "1378": {
-    name: "SS Robe Hook",
+    name: "SS Robe Hook Falcon",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 590 },
@@ -2348,7 +2352,7 @@ window.itemMaster = {
   },
 
   "1379": {
-    name: "SS Tumbler Holder",
+    name: "SS Tumbler Holder Falcon",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 950 },
@@ -2359,7 +2363,7 @@ window.itemMaster = {
   },
 
   "1387": {
-    name: "SS Towel Rod (24\")",
+    name: "SS Towel Rod 24\" Falcon",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1430 },
@@ -2370,7 +2374,7 @@ window.itemMaster = {
   },
 
   "1380": {
-    name: "SS Towel Ring Rod",
+    name: "SS Towel Ring Rod Falcon",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 840 },
@@ -2381,7 +2385,7 @@ window.itemMaster = {
   },
 
   "1383": {
-    name: "SS Glass Soap Dispenser",
+    name: "SS Glass Liquid Soap Disp. Falcon",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1100 },
@@ -2392,7 +2396,7 @@ window.itemMaster = {
   },
 
   "1391": {
-    name: "SS Towel Rack With Hook (24\")",
+    name: "SS Towel Rack With Hook 24\" Falcon",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 3370 },
@@ -2403,7 +2407,7 @@ window.itemMaster = {
   },
 
   "1601": {
-    name: "Liquid Soap Dispenser (Chrome)",
+    name: "SS Liquid Soap Disp Chrome",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1000 },
@@ -2414,7 +2418,7 @@ window.itemMaster = {
   },
 
   "1602": {
-    name: "Liquid Soap Dispenser (Gold)",
+    name: "SS Liquid Soap Disp Gold",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1350 },
@@ -2425,7 +2429,7 @@ window.itemMaster = {
   },
 
   "1603": {
-    name: "Liquid Soap Dispenser (Rose Gold)",
+    name: "SS Liquid Soap Disp Rose Gold",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1350 },
@@ -2436,118 +2440,8 @@ window.itemMaster = {
   },
 
 
-  "1376": {
-    name: "SS Toilet Paper Holder",
-    category: "stainlesssteel",
-    units: {
-      PCS: { rate: 1100 },
-      BOX: { rate: 1100 * 1 },
-      CTN: { rate: 1100 * 81 }
-    },
-    photo: "/images/products/stainlesssteel/1376.webp"
-  },
-
-
-  "1377": {
-    name: "SS Single Soap Dish",
-    category: "stainlesssteel",
-    units: {
-      PCS: { rate: 760 },
-      BOX: { rate: 760 * 2 },
-      CTN: { rate: 760 * 320 }
-    },
-    photo: "/images/products/stainlesssteel/1377.webp"
-  },
-
-  "1384": {
-    name: "SS Double Soap Dish",
-    category: "stainlesssteel",
-    units: {
-      PCS: { rate: 1180 },
-      BOX: { rate: 1180 * 2 },
-      CTN: { rate: 1180 * 160 }
-    },
-    photo: "/images/products/stainlesssteel/1384.webp"
-  },
-
-  "1385": {
-    name: "SS Soap Dish + Tumbler Holder",
-    category: "stainlesssteel",
-    units: {
-      PCS: { rate: 1480 },
-      BOX: { rate: 1480 * 2 },
-      CTN: { rate: 1480 * 80 }
-    },
-    photo: "/images/products/stainlesssteel/1385.webp"
-  },
-
-  "1378": {
-    name: "SS Robe Hook",
-    category: "stainlesssteel",
-    units: {
-      PCS: { rate: 590 },
-      BOX: { rate: 590 * 6 },
-      CTN: { rate: 590 * 72 }
-    },
-    photo: "/images/products/stainlesssteel/1378.webp"
-  },
-
-  "1379": {
-    name: "SS Tumbler Holder",
-    category: "stainlesssteel",
-    units: {
-      PCS: { rate: 950 },
-      BOX: { rate: 950 * 2 },
-      CTN: { rate: 950 * 160 }
-    },
-    photo: "/images/products/stainlesssteel/1379.webp"
-  },
-
-  "1387": {
-    name: "SS Towel Rod (24\")",
-    category: "stainlesssteel",
-    units: {
-      PCS: { rate: 1430 },
-      BOX: { rate: 1430 * 2 },
-      CTN: { rate: 1430 * 72 }
-    },
-    photo: "/images/products/stainlesssteel/1387.webp"
-  },
-
-  "1380": {
-    name: "SS Towel Ring Rod",
-    category: "stainlesssteel",
-    units: {
-      PCS: { rate: 840 },
-      BOX: { rate: 840 * 2 },
-      CTN: { rate: 840 * 160 }
-    },
-    photo: "/images/products/stainlesssteel/1380.webp"
-  },
-
-  "1383": {
-    name: "SS Glass Soap Dispenser",
-    category: "stainlesssteel",
-    units: {
-      PCS: { rate: 1100 },
-      BOX: { rate: 1100 * 1 },
-      CTN: { rate: 1100 * 160 }
-    },
-    photo: "/images/products/stainlesssteel/1383.webp"
-  },
-
-  "1391": {
-    name: "SS Towel Rack With Hook (24\")",
-    category: "stainlesssteel",
-    units: {
-      PCS: { rate: 3370 },
-      BOX: { rate: 3370 * 1 },
-      CTN: { rate: 3370 * 12 }
-    },
-    photo: "/images/products/stainlesssteel/1391.webp"
-  },
   "1160": {
-    name: "Toilet Paper Holder",
+    name: "SS Toilet Paper Holder Regal",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 910 },
@@ -2558,7 +2452,7 @@ window.itemMaster = {
   },
 
   "1161": {
-    name: "Single Soap Dish",
+    name: "SS Soap Dish Single Regal",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 590 },
@@ -2569,7 +2463,7 @@ window.itemMaster = {
   },
 
   "1162": {
-    name: "Towel Ring",
+    name: "SS Towel Ring Regal",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 610 },
@@ -2580,7 +2474,7 @@ window.itemMaster = {
   },
 
   "1163": {
-    name: "Double Soap Dish",
+    name: "SS Double Soap Dish Regal",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1100 },
@@ -2588,19 +2482,21 @@ window.itemMaster = {
       CTN: { rate: 1100 * 160 }
     },
     photo: "/images/products/stainlesssteel/1163.webp"
-  }, "1164": {
-    name: "Towel Rod (24 inch)",
+  },
+
+  "1164": {
+    name: "SS Towel Rod 24\" Regal",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 1050 },
-      BOX: { rate: 1050 * 2 },
+      BOX: { rate: 1050 * 6 },
       CTN: { rate: 1050 * 72 }
     },
     photo: "/images/products/stainlesssteel/1164.webp"
   },
 
   "1165": {
-    name: "Towel Rack With Hook (24 inch)",
+    name: "SS Towel Rack With Hook 24\" Regal",
     category: "stainlesssteel",
     units: {
       PCS: { rate: 2660 },
@@ -2610,14 +2506,14 @@ window.itemMaster = {
     photo: "/images/products/stainlesssteel/1165.webp"
   },
   "1201": {
-    name: "Toilet Paper Holder",
-    category: "bathroom",
+    name: "SS Toilet Paper Holder Elite",
+    category: "stainlesssteel",
     units: {
-      PCS: { rate: 1220, pcs: 1 },
-      BOX: { rate: 2440, pcs: 2 },
-      CTN: { rate: 82960, pcs: 68 }
+      PCS: { rate: 1220 },
+      BOX: { rate: 1220 * 2 },
+      CTN: { rate: 1220 * 68 }
     },
-    photo: "/images/products/bathroom/1201.webp"
+    photo: "/images/products/stainlesssteel/1201.webp"
   },
 "710": {
   name: 'Telescopic Channel 10" Zinc PETRO',
@@ -2835,5 +2731,385 @@ window.itemMaster = {
     CTN: { rate: 217 * 50 }
   },
   photo: "/images/products/hardware/823.webp"
-}
+},
+
+  // ---------- Stainless steel, added 2027-01-01 from Price List 2026 ----------
+
+  // Crown
+  "1267": {
+    name: "SS Glass Single Soap Dish Crown",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 800 },
+      BOX: { rate: 800 * 2 }
+    },
+    photo: "/images/products/stainlesssteel/1267.webp"
+  },
+
+  "1268": {
+    name: "SS Glass Double Soap Dish Crown",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 1480 },
+      BOX: { rate: 1480 * 2 }
+    },
+    photo: "/images/products/stainlesssteel/1268.webp"
+  },
+
+  // Oasis
+  "1287": {
+    name: "SS Towel Rod 18\" Oasis",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 1120 },
+      BOX: { rate: 1120 * 2 }
+    },
+    photo: "/images/products/stainlesssteel/1287.webp"
+  },
+
+  // LUXE Gold (Oval)
+  "1521": {
+    name: "SS 304 Single Soap Dish Gold PETRO",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 1480 },
+      BOX: { rate: 1480 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1521.webp"
+  },
+
+  "1522": {
+    name: "SS 304 Double Soap Dish Gold PETRO",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 2740 },
+      BOX: { rate: 2740 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1522.webp"
+  },
+
+  "1523": {
+    name: "SS 304 Glass Tumbler Holder Gold PETRO",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 1900 },
+      BOX: { rate: 1900 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1523.webp"
+  },
+
+  "1524": {
+    name: "SS 304 Glass Tumbler & Soap Gold PETRO",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 3160 },
+      BOX: { rate: 3160 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1524.webp"
+  },
+
+  "1525": {
+    name: "SS 304 Towel Ring Gold PETRO",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 1550 },
+      BOX: { rate: 1550 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1525.webp"
+  },
+
+  "1527": {
+    name: "SS 304 Towel Rod Gold 24\"",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 2910 },
+      BOX: { rate: 2910 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1527.webp"
+  },
+
+  "1529": {
+    name: "SS 304 Towel Rack + Hook Gold 24\"",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 8840 },
+      BOX: { rate: 8840 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1529.webp"
+  },
+
+  "1530": {
+    name: "SS 304 Robe Hook Gold",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 1010 },
+      BOX: { rate: 1010 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1530.webp"
+  },
+
+  "1531": {
+    name: "SS 304 Glass Liquid Soap Disp Gold",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 2360 },
+      BOX: { rate: 2360 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1531.webp"
+  },
+
+  "1532": {
+    name: "SS 304 Toilet Paper Holder Gold",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 2360 },
+      BOX: { rate: 2360 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1532.webp"
+  },
+
+  // RIVA Rose Gold (Square)
+  "1541": {
+    name: "SS 304 Single Soap Dish R/Gold",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 1480 },
+      BOX: { rate: 1480 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1541.webp"
+  },
+
+  "1542": {
+    name: "SS 304 Double Soap Dish R/Gold",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 2740 },
+      BOX: { rate: 2740 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1542.webp"
+  },
+
+  "1543": {
+    name: "SS 304 Glass Tumbler Holder R/Gold",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 1900 },
+      BOX: { rate: 1900 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1543.webp"
+  },
+
+  "1544": {
+    name: "SS 304 Glass Tumbler & Soap Dish R/Gold",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 3160 },
+      BOX: { rate: 3160 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1544.webp"
+  },
+
+  "1545": {
+    name: "SS 304 Towel Ring R/Gold",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 1550 },
+      BOX: { rate: 1550 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1545.webp"
+  },
+
+  "1547": {
+    name: "SS 304 Towel Rod R/Gold 24\"",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 2910 },
+      BOX: { rate: 2910 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1547.webp"
+  },
+
+  "1549": {
+    name: "SS 304 Towel Rack + Hook R/Gold 24\"",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 8840 },
+      BOX: { rate: 8840 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1549.webp"
+  },
+
+  "1550": {
+    name: "SS 304 Robe Hook R/Gold",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 1010 },
+      BOX: { rate: 1010 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1550.webp"
+  },
+
+  "1551": {
+    name: "SS 304 Glass Liquid Soap Disp R/Gold",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 2360 },
+      BOX: { rate: 2360 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1551.webp"
+  },
+
+  "1552": {
+    name: "SS 304 Toilet Paper Holder R/Gold",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 2360 },
+      BOX: { rate: 2360 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1552.webp"
+  },
+
+  // RIVA Black (Square) - no price in the sheet yet, so 0
+  "1561": {
+    name: "SS 304 Single Soap Dish Black",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 0 },
+      BOX: { rate: 0 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1561.webp"
+  },
+
+  "1562": {
+    name: "SS 304 Double Soap Dish Black",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 0 },
+      BOX: { rate: 0 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1562.webp"
+  },
+
+  "1563": {
+    name: "SS 304 Glass Tumbler Holder Black",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 0 },
+      BOX: { rate: 0 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1563.webp"
+  },
+
+  "1564": {
+    name: "SS 304 Glass Tumbler & Soap Dish Black",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 0 },
+      BOX: { rate: 0 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1564.webp"
+  },
+
+  "1565": {
+    name: "SS 304 Towel Ring Black",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 0 },
+      BOX: { rate: 0 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1565.webp"
+  },
+
+  "1567": {
+    name: "SS 304 Towel Rod Black 24\"",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 0 },
+      BOX: { rate: 0 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1567.webp"
+  },
+
+  "1569": {
+    name: "SS 304 Towel Rack + Hook Black 24\"",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 0 },
+      BOX: { rate: 0 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1569.webp"
+  },
+
+  "1570": {
+    name: "SS 304 Robe Hook Black",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 0 },
+      BOX: { rate: 0 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1570.webp"
+  },
+
+  "1571": {
+    name: "SS 304 Glass Liquid Soap Disp Black",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 0 },
+      BOX: { rate: 0 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1571.webp"
+  },
+
+  "1572": {
+    name: "SS 304 Toilet Paper Holder Black",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 0 },
+      BOX: { rate: 0 * 1 }
+    },
+    photo: "/images/products/stainlesssteel/1572.webp"
+  },
+
+  // SS Soap Dispenser
+  "1604": {
+    name: "SS Liquid Soap Disp Black",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 1000 },
+      BOX: { rate: 1000 * 1 },
+      CTN: { rate: 1000 * 16 }
+    },
+    photo: "/images/products/stainlesssteel/1604.webp"
+  },
+
+  // SS Connection Pipe Braided / Shower Tube
+  "2002": {
+    name: "SS Connection Pipe Braided 18\"",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 300 },
+      CTN: { rate: 300 * 80 }
+    },
+    photo: "/images/products/stainlesssteel/2002.webp"
+  },
+
+  "2003": {
+    name: "SS Connection Pipe Braided 24\"",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 350 },
+      CTN: { rate: 350 * 80 }
+    },
+    photo: "/images/products/stainlesssteel/2003.webp"
+  },
+
+  "2008": {
+    name: "Shower Tube 1.5mtr Brass Nut",
+    category: "stainlesssteel",
+    units: {
+      PCS: { rate: 460 },
+      CTN: { rate: 460 * 100 }
+    },
+    photo: "/images/products/stainlesssteel/2008.webp"
+  }
 };

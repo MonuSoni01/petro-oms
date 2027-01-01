@@ -100,12 +100,14 @@ const els = {
    ROLE
 ========================================================= */
 
+    window.PetroCity?.attach(els.city);
+
     /* Distributor: only for Secondary orders, only names mapped to the salesman (plus the one already saved). */
     function fillDistributors(current) {
         const el = els.distributor;
         if (!el) return;
         const who = els.salesman?.value || loadedOrderData?.salesman || loadedOrderData?.partyDetails?.salesman || "";
-        const names = [...(window.PetroUsers?.distributorsFor(who) || [])];
+        const names = [...(window.PetroUsers?.distributorChoices(who) || [])];
         const now = String(current || "").trim();
         if (now && now !== "-" && !names.some(n => n.toLowerCase() === now.toLowerCase())) names.unshift(now);
         el.replaceChildren(new Option(names.length ? "Select distributor" : "No distributor mapped", ""), ...names.map(n => new Option(n, n)));
@@ -1875,6 +1877,12 @@ async function () {
         return;
     }
 
+    if (els.partyType?.value === "Secondary" && els.distributor && !els.distributor.value && els.distributor.options.length > 1) {
+        alert("Please select a distributor for a Secondary order.");
+        els.distributor.focus();
+        return;
+    }
+
 
     if (
         els.status &&
@@ -2047,6 +2055,12 @@ async function () {
             address:
                 els.address?.value.trim() ||
                 "",
+
+
+            state: (() => {
+                const old = loadedOrderData?.party || loadedOrderData?.partyDetails || {}, city = els.city?.value.trim() || "";
+                return els.city?.dataset.state || window.PetroCity?.stateOf(city) || (city && city === String(old.city || "").trim() ? old.state || "" : "");
+            })(),
 
 
             city:

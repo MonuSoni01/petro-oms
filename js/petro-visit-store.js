@@ -29,16 +29,22 @@
     try { const r = await fetch(u, { cache: 'no-store', credentials: 'omit', redirect: 'follow', signal: c.signal }); if (!r.ok) throw Error('HTTP ' + r.status); const j = await r.json(); if (!j || !Array.isArray(j.data)) throw Error((j && j.message) || 'Visit API unavailable'); return j; }
     finally { clearTimeout(t); }
   }
+  const isRow = r => Array.isArray(r) ? String(r[2] || '').toLowerCase() !== 'company name' && String(r[0] || '').toLowerCase() !== 'date' : !!r;
+  const lastRow = p => Math.max(0, ...p.data.map(r => Number(r && r[18]) || 0));
+  const twice = n => page(n).catch(() => page(n));
+  /* onProgress(done, total, rowsSoFar) after every page, so a screen can show rows before all pages are in. */
   async function download(onProgress) {
-    const first = await page(1), pages = Math.min(1000, Math.max(1, Number(first.totalPages) || 1));
-    const rows = first.data.slice();
-    onProgress && onProgress(1, pages);
-    for (let i = 2; i <= pages; i += 3) {
-      const batch = await Promise.all(Array.from({ length: Math.min(3, pages - i + 1) }, (_, j) => page(i + j)));
-      batch.forEach(p => rows.push(...p.data));
-      onProgress && onProgress(Math.min(pages, i + 2), pages);
-    }
-    const clean = rows.filter(r => Array.isArray(r) ? String(r[2] || '').toLowerCase() !== 'company name' && String(r[0] || '').toLowerCase() !== 'date' : !!r);
+    const first = await twice(1), pages = Math.min(1000, Math.max(1, Number(first.totalPages) || 1)), got = [first];
+    let done = 1;
+    const tell = () => { try { onProgress && onProgress(done, pages, got.filter(Boolean).flatMap(p => p.data).filter(isRow)); } catch (e) { console.warn('[VisitStore]', e); } };
+    let todo = Array.from({ length: pages - 1 }, (_, i) => i + 2);
+    if (todo.length) {
+      // The sheet may be oldest first: then the newest visits are on the last page, so work from there.
+      if (lastRow(first) <= first.data.length + 1) todo.reverse(); else tell();
+      await Promise.all(Array.from({ length: Math.min(4, todo.length) }, async () => { while (todo.length) { const n = todo.shift(); got[n - 1] = await twice(n); done++; tell(); } }));
+    } else tell();
+    const rows = got.flatMap(p => p.data);
+    const clean = rows.filter(isRow);
     const entry = { who: who(), at: Date.now(), rows: clean };
     await idb('readwrite', s => s.put(entry, KEY));
     return entry;

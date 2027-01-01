@@ -47,7 +47,7 @@ function renderProducts() {
         // first valid unit price
         let unitPrice = null;
         for (const unit in product.units) {
-            if (product.units[unit]?.rate) {
+            if (product.units[unit]?.rate != null) { // 0 = price not fixed yet, still shown
                 unitPrice = product.units[unit].rate;
                 break;
             }
@@ -81,7 +81,7 @@ function renderProducts() {
             <div class="product-card">
                 <div class="product-image-wrapper">
                     <span class="product-badge">#${key}</span>
-                    <img src="${productImage}" class="product-image" alt="${product.name}">
+                    <img src="${productImage}" class="product-image" alt="${product.name.replace(/"/g, "&quot;")}" onerror="this.onerror=null;this.style.cssText='object-fit:contain;padding:22%';this.src='/images/logo.webp'">
                 </div>
 
                 <div class="product-info">

@@ -988,7 +988,9 @@
             }
 
         }
-    </style>
+    
+        #distributorBox[hidden]{display:none!important}
+</style>
 <script src="/js/petro-read-cache.js?v=20261205.6"></script><script src="/js/petro-status.js?v=20261228.2"></script><script src="/js/petro-unified-nav.js?v=20261230.2"></script></head>
 
 <body class="main-page">
@@ -1127,6 +1129,15 @@
                         <option value="Primary">Primary</option>
                         <option value="Secondary">Secondary</option>
                     </select>
+                </div>
+
+                <div class="petro-col-4" id="distributorBox" hidden>
+                    <label>Distributor <span style="color:#d5284c">*</span></label>
+                    <select id="partyDistributor"></select>
+                </div>
+                <div class="petro-col-4">
+                    <label>City</label>
+                    <input id="partyCity" placeholder="Type city name" autocomplete="off">
                 </div>
 
                 <div class="petro-col-4">
@@ -1341,7 +1352,7 @@
     <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="/js/jquery.appear.js"></script>
     <script src="/js/script.js"></script>
-    <script type="module" src="/js/main.js?v=20261230.2"></script>
+    <script type="module" src="/js/main.js?v=20261230.3"></script>
     <script type="module" src="/js/home-logic.js"></script>
 
     <script type="module">
@@ -1396,6 +1407,9 @@
                     gst: document.getElementById("partyGST")?.value.trim() || "",
                     mobile: document.getElementById("partyMobile")?.value.trim() || "",
                     transport: document.getElementById("partyTransport")?.value.trim() || "",
+                    city: document.getElementById("partyCity")?.value.trim() || "",
+                    state: document.getElementById("partyCity")?.dataset.state || window.PetroCity?.stateOf(document.getElementById("partyCity")?.value) || "",
+                    distributor: document.getElementById("partyType")?.value === "Secondary" ? document.getElementById("partyDistributor")?.value || "" : "",
                     salesman: document.getElementById("salesman")?.value || "",
                     orderNo: document.getElementById("orderNo")?.value || "",
                     orderDate: document.getElementById("orderDate")?.value || "",
@@ -1418,6 +1432,14 @@
 
                 if (!partyDetails.partyName) {
                     alert("❌ Please enter Party Name!");
+                    btn.disabled = false;
+                    btn.innerText = "Submit Order";
+                    return;
+                }
+
+                if (partyDetails.partyType === "Secondary" && !partyDetails.distributor && document.getElementById("partyDistributor").options.length > 1) {
+                    alert("Please select a distributor for a Secondary order.");
+                    document.getElementById("partyDistributor").focus();
                     btn.disabled = false;
                     btn.innerText = "Submit Order";
                     return;
@@ -2431,7 +2453,33 @@
     <!-- Firebase compat SDK for global subscription/renewal manager -->
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
-    <script src="/js/petro-users.js?v=20261230.2"></script>
+    <script src="/js/petro-users.js?v=20261230.3"></script>
+    <script src="/js/petro-city.js?v=20261230.3"></script>
+    <script>
+        /* Distributor (Secondary only) and city of this order. Kept with the party name, so a draft of another party never fills them. */
+        (function () {
+            const $ = id => document.getElementById(id), KEY = "petro_cart_party_extra";
+            const type = $("partyType"), dist = $("partyDistributor"), city = $("partyCity"), who = $("salesman"), party = $("partyName");
+            let seen = "", saved = {};
+            try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { }
+            function draw() {
+                const now = [type.value, who.value, PetroUsers.distributorChoices(who.value).join("|")].join("#");
+                if (now === seen) return; seen = now;
+                $("distributorBox").hidden = type.value !== "Secondary";
+                const names = PetroUsers.distributorChoices(who.value), cur = dist.value || (saved.party === party.value.trim() ? saved.distributor : "");
+                dist.replaceChildren(new Option(names.length ? "Select distributor" : "No distributor added yet", ""), ...names.map(n => new Option(n, n)));
+                dist.value = names.includes(cur) ? cur : "";
+            }
+            function keep() { saved = { party: party.value.trim(), city: city.value, distributor: dist.value }; localStorage.setItem(KEY, JSON.stringify(saved)); }
+            PetroCity.attach(city);
+            [type, who].forEach(el => el.addEventListener("change", draw));
+            [city, dist, party].forEach(el => ["input", "change"].forEach(t => el.addEventListener(t, keep)));
+            PetroUsers.onChange(draw); PetroUsers.loadDistributorFile().then(draw);
+            // The page fills its saved draft by script, which fires no event; look again shortly after it opens.
+            window.addEventListener("load", () => setTimeout(() => { if (!city.value && saved.party && saved.party === party.value.trim()) city.value = saved.city || ""; draw(); }, 400));
+            setInterval(() => { draw(); if (!party.value && !document.hidden && document.activeElement !== city && saved.party) { city.value = ""; dist.value = ""; saved = {}; localStorage.removeItem(KEY); } }, 1500);
+        })();
+    </script>
     <script src="/js/petro-order-queue.js?v=20261228.1"></script>
     <script src="/js/petro-activity.js?v=20261228.2"></script>
     <script src="/js/petro-profile.js?v=20261117.team1"></script>

@@ -52,6 +52,7 @@
   let cities = new Map();
   async function loadCities() {
     if (!cities.size) await fetch('/visits/data/city-state.json').then(r => r.json()).then(j => (j.cities || j).forEach(c => cities.set(cityKey(c.city), c.state))).catch(() => {});
+    if (cities.size < 500) await fetch('/data/india-cities.json?v=20261230.3').then(r => r.json()).then(j => j.cities.forEach(([n, s]) => { if (!cities.has(cityKey(n))) cities.set(cityKey(n), j.states[s]); })).catch(() => {});
     return cities;
   }
   function stateOf(o, map = cities) {

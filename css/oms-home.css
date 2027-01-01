@@ -264,3 +264,67 @@ body{display:flex;justify-content:center;align-items:flex-start;padding:0 0 env(
 .customer-visit-history .visit-card{margin:7px 0;background:#f7fbfb;box-shadow:none;border-color:#e3eeee}
 .customer-visit-history .visit-card>summary.visit-sum{padding:10px 9px!important}
 @media(max-width:380px){.visit-actions-row a{padding:6px 7px;font-size:9.5px}.visit-right{max-width:30%}}
+
+/* ===== 2026-12-30: same spacing on every tab, order boxes on the first screen, wide layout on desktop ===== */
+#appMain{padding:14px 14px 24px!important}
+.view .page-heading{padding:0!important;margin:0 0 10px!important}
+.view .page-heading h1{margin:0!important;font-size:22px!important;line-height:1.25!important;letter-spacing:-.3px}
+.view .page-heading p{margin:1px 0 0!important;font-size:12.5px!important;line-height:1.45}
+.view .search-box{margin:0 0 10px!important;padding:8px 12px!important;min-height:44px}
+.view :is(.order-tools,.customer-tools){margin:0 0 10px!important;padding:10px 12px!important;gap:9px!important}
+.view :is(.visit-actions,.orders-top-controls){margin:0 0 10px!important}
+.view .list-count{margin:0 0 8px!important;padding:0!important;font-size:12px!important}
+.view .visit-notice:not(:empty){margin:0 0 8px!important}
+.view .customer-list{padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important}
+.view :is(.visit-card,.customer-card){margin:0 0 9px!important}
+.view .visit-card>summary.visit-sum,.view .customer-card>summary,.view .order-row{padding:11px 12px!important}
+/* Call, WhatsApp and Location always in one row */
+
+.visit-card .visit-copy{display:contents}
+.visit-card>summary.visit-sum.visit-sum{display:grid!important;grid-template-columns:38px minmax(0,1fr) auto;column-gap:10px!important;row-gap:3px!important;align-items:start!important}
+.visit-card .visit-icon{grid-column:1;grid-row:1/4}
+.visit-card :is(.visit-name,.visit-meta,.order-chips){grid-column:2;justify-self:start}
+.visit-card .visit-right{grid-column:3;grid-row:1/4;max-width:none}
+.visit-card .visit-actions-row{grid-column:1/-1;display:flex;flex-wrap:nowrap;gap:7px;margin-top:7px;width:100%}
+.visit-card .visit-actions-row a{flex:1 1 0;justify-content:center;min-width:0;min-height:36px;padding:0 6px;font-size:12px}
+/* home: order boxes on the first screen */
+#homeView .hero-slider{height:132px!important;border-radius:16px!important}
+#homeView .hero-main{padding:12px 16px!important}
+#homeView :is(.hero-pill,.hero-features){display:none!important}
+#homeView .hero-copy h1{font-size:19px!important;line-height:1.25!important;margin:0 0 4px!important;overflow-wrap:normal;word-break:normal}
+#homeView .hero-copy p{margin:0!important;font-size:12px!important}
+#homeView .banner-slide img{width:100%;height:100%;object-fit:cover}
+#homeView .section-line{margin:12px 0 7px!important}
+#homeView .section-line h2{font-size:16.5px!important;margin:0!important}
+#homeView .section-line p{display:none}
+#homeStats.stats-grid{gap:8px!important;margin:0!important}
+#homeStats .stat{padding:8px 9px!important;min-height:0!important;border-radius:12px!important}
+#homeStats .stat>span{margin:3px 0 0!important;display:block;font-size:11px!important;line-height:1.3!important}
+#homeStats .stat>small{display:none!important}
+#homeView .create-grid{gap:9px!important;margin:0!important}
+#homeView .create-card{display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:10px;min-height:76px!important;height:auto!important;padding:12px!important;border-radius:14px!important}
+#homeView .create-card::before,#homeView .create-card::after{display:none!important}
+#homeView .create-ico{width:40px!important;height:40px!important;margin:0!important;border-radius:11px!important;font-size:19px!important}
+#homeView .create-card h3{margin:0!important;font-size:12.5px!important;line-height:1.35!important}
+#homeView .create-card :is(p,.card-cta){display:none!important}
+#homeView .recent-tabs{margin:14px 0 10px!important}
+@media(max-width:350px){.view .visit-tools label{grid-column:auto!important}.visit-card .visit-actions-row a{font-size:11px;gap:4px;padding:0 3px}#homeView .create-ico{width:32px!important;height:32px!important}#homeView .create-card{column-gap:7px;padding:9px!important}}
+@media(min-width:900px){
+  .shell{width:min(100% - 40px,1080px)!important;max-width:1080px!important;border-radius:16px!important}
+  .bottom-nav{width:min(100% - 40px,1080px)!important;max-width:1080px!important}
+  #appMain{padding:18px 22px 28px!important}
+  #homeView .hero-slider{height:170px!important}
+  #homeView .hero-copy h1{font-size:26px!important;max-width:none!important}
+  #homeView .hero-copy p{font-size:14px!important}
+  #homeView .banner-slide img{object-fit:cover;object-position:center}
+  #homeStats.stats-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:12px!important}
+  #homeStats .stat{padding:12px 14px!important}
+  #homeStats .stat-top b{font-size:20px!important}
+  #homeStats .stat>span{font-size:12.5px!important}
+  #homeView .create-grid{gap:14px!important}
+  #homeView .create-card{min-height:92px!important;padding:16px 20px!important;column-gap:16px}
+  #homeView .create-card h3{font-size:16px!important}
+  .view .visit-tools{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  .visit-card .visit-actions-row{padding-left:48px;box-sizing:border-box}
+  .visit-card .visit-actions-row a{flex:0 0 auto;padding:0 16px}
+}

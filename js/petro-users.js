@@ -200,6 +200,9 @@
     return out.sort(function (a, b) { return a.localeCompare(b, undefined, { sensitivity: "base" }); });
   }
 
+  /** What the order form offers: the salesman's own distributors, or all of them when none is mapped yet. */
+  function distributorChoices(name) { var own = distributorsFor(name); return own.length ? own : allDistributors(); }
+
   var loading = null;
   /** Load from Firestore and refresh cache */
   function loadSalesmen(force) {
@@ -347,6 +350,7 @@
     distributorMap: distributorMap,
     distributorsFor: distributorsFor,
     allDistributors: allDistributors,
+    distributorChoices: distributorChoices,
     loadDistributorFile: loadDistributorFile,
     isManaged: function () { var c = readCache(); return !!(c && isManaged(c.salesmen)); },
     loadSalesmen: loadSalesmen,
